@@ -1,0 +1,96 @@
+# Changelog
+
+## v0.1.21-dev — 2026-12-06
+- Fixes the authentication handler ReferenceError by declaring parentStageCompleted in Console state before use.
+- Allows the confirmed authentication handler to proceed to the NAS POST /api/authentication/start request.
+- Retains the v0.1.20 authentication progress messaging, request diagnostics, stage-message handling, styling, and configured endpoints.
+
+## v0.1.20-dev — 2026-12-06
+- Fix discovery rendering so routine snapshots no longer overwrite authentication and ownership stage feedback.
+- Clear prior stage feedback only when a new network discovery run is explicitly started.
+- Show immediate authentication request progress, confirm the NAS accepted the request, and display request/workflow errors.
+- Add browser-console diagnostics for the authentication request and NAS response.
+- Preserve the v0.1.19 primary-blue action button styling and all configured endpoints.
+
+## v0.1.19-dev — 2026-12-06
+- Styles the Run Authentication and Reconcile Hubitat Ownership actions as primary blue buttons for visual consistency with Discover.
+- Preserves authentication, ownership, discovery, and all configured endpoints.
+
+## v0.1.18-dev — 2026-12-06
+- Centralizes the Console runtime version in version.js; sidebar and footer read the same value.
+- Derives the app.js cache-busting query from the centralized version.
+- Preserves the configured Hubitat Parent API URL (192.168.1.36/apps/api/1030) and Console API URL (mykasa:4180).
+- Preserves the expected inventory reference count and existing workflow behavior.
+
+## v0.1.16-dev
+- Split network discovery, KLAP authentication, and Hubitat ownership into independent actions.
+- Renamed network discovery actions and made Device Inventory refresh after each stage.
+- Authentication now uses the credentials stored in the Hubitat Parent without rerunning discovery.
+- Removed the redundant Parent discovery/reconciliation controls from Settings; the shared Device Inventory remains visible across pages.
+
+## v0.1.15-dev
+- Restores the missing Hubitat Parent connection badge and connection message in the Overview's Hubitat Managed Currently metric.
+- The badge reflects the Parent connection state; the message displays the Parent-reported connection message.
+- Makes the shared badge renderer ignore absent optional elements so a missing display element cannot abort the entire Console render.
+- Adds the root favicon reference; include the supplied favicon.ico in the Web Station root.
+- No NAS API, Hubitat Parent, driver, discovery, authentication, installation, or device-control logic changed.
+
+## v0.1.14-dev
+- Rejects delayed discovery snapshots from an older scan or an earlier nonterminal state of the same scan.
+- Applies the same scan-freshness check to live progress messages.
+- Keeps the newest NAS discovery completion state when Server-Sent Events and authenticated snapshot polling arrive out of order.
+- No NAS API, Hubitat Parent, driver, discovery protocol, authentication, installation, or device-control logic changed.
+
+
+## v0.1.12-dev
+- Uses actual NAS-reported overall discovery percentage across ICMP and KLAP phases; removes the hardcoded 2% running indicator.
+- Displays live reachable, unanswered, identified, and unidentified counts during discovery.
+- Preserves visibility of Parent authentication and ownership results when NAS inventory rows contain placeholder values.
+- Retains Parent inventory rows as a fallback if the NAS inventory payload is temporarily empty.
+- Displays the Console version as v0.1.12-dev.
+
+# Kasa Web Console v0.1.10-dev
+
+## v0.1.8-dev (included baseline)
+
+- Overview now labels the network scan count as Discovered Devices in Range, with a direct bookmark link to Network Discovery settings.
+- Replaces the misleading Hubitat reconciled metric with Hubitat Managed Currently, counting discovered devices matched to existing Hubitat records.
+- Ready for Installation now counts only authenticated Parent inventory records with AVAILABLE status and no existing Hubitat owner/name.
+- Discovery Status now presents four distinct stages: IP Discovery, Protocol & Ownership, Authentication, and Naming.
+- Adds a last IP discovery timestamp and a Refresh Discovery action that starts a new NAS network discovery scan.
+- Improves typography, contrast, card density, and responsive layout through local CSS overrides in index.html. Existing styles.css is not modified.
+- No NAS API, Hubitat Parent, driver, discovery protocol, authentication, or installation logic changed.
+
+
+## v0.1.9-dev
+- Removed Device Inventory from primary navigation and made the complete inventory block available at the bottom of every page.
+- Moved Installation History, Recently Identified Devices, Latest Activity, and Management Event History into separate Monitoring & Diagnostics collapsible sections; all start collapsed.
+- Made all eight Device Inventory columns sortable.
+- Preserved existing discovery, authentication, reconciliation, installation, settings, and event data flows.
+
+## v0.1.10-dev
+- Removes the Overview Management connections panel and replaces the top-bar Live updates label with a Status button and three-dot status popup for NAS Console Service, Hubitat Parent, and Universal Driver.
+- Moves the primary Discover Devices action from Overview to the Device Inventory header, replacing the former Run discovery control.
+- Expands the Overview Discovery Status panel to the full content width.
+- Moves IP observations from Discovery into a collapsed Monitoring & Diagnostics subsection.
+- Makes sortable inventory headings visibly button-like and adds a sorting hint.
+- Displays KLAP transport alongside the application protocol where deviceType identifies the legacy IoT or Smart protocol (for example, KLAP + IoT).
+- Increases small supporting text sizes by approximately 10%.
+- No NAS API, Hubitat Parent, driver, device-control, authentication, or installation behavior changed.
+
+
+## v0.1.11-dev
+- Restores the missing network-discovery action handler used by both Discover Devices buttons and the Overview Refresh Discovery control. The handler POSTs to the existing NAS `/api/discovery/start` endpoint, waits for completion, refreshes the snapshot, and displays errors in the Console.
+- Keeps the primary Discover Devices action on the shared Device Inventory block without unexpectedly navigating away from the current page.
+- Builds Device Inventory from the union of NAS-discovered devices and Parent inventory, matching records by normalized MAC and merging authentication/ownership fields. This prevents Parent configuration from hiding network-discovered devices that are not yet in Parent inventory.
+- Updates the Console version label to v0.1.11-dev.
+- No NAS API, Docker, persistent data, Hubitat Parent, or driver changes.
+
+
+## v0.1.13-dev
+- Forces authenticated API reads to bypass browser caching so discovery polling always reads the current NAS snapshot.
+- Refreshes the snapshot when the live event stream opens or reconnects.
+- Prevents late progress events from regressing a completed or failed discovery state.
+- Polls discovery completion every two seconds and requires the NAS scan-running flag to be clear before treating Step 1 as complete.
+- Adds a versioned app.js URL so browsers do not continue using a cached prior Console script after deployment.
+- No NAS API, Hubitat Parent, driver, discovery, authentication, installation, or device-control logic changed.

@@ -1,0 +1,12 @@
+services:
+  kasa-tplink-console-dev:
+    build: .
+    container_name: kasa-tplink-console-dev
+    network_mode: host
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    # Host networking is required for direct LAN UDP discovery.
+    # Do not add a ports: section when network_mode is host.

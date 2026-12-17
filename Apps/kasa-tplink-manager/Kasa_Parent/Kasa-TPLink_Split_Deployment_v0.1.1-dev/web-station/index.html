@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172333">
+  <title>Kasa-TPLink Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">K</div><div class="eyebrow">LOCAL DEVICE MANAGEMENT</div>
+      <h1>Kasa-TPLink Console</h1><p>Sign in to your local management console.</p>
+      <label for="accessToken">Console access token</label>
+      <input id="accessToken" type="password" autocomplete="current-password" required>
+      <button class="primary full" type="submit">Sign in</button><div id="loginError" class="error-text"></div>
+      <div class="login-foot">Local network · No Kasa cloud dependency</div>
+    </form>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark small">K</div><div><strong>Kasa-TPLink</strong><span>Console</span></div></div>
+      <div class="nav-caption">MANAGEMENT</div>
+      <nav id="navigation">
+        <button class="nav-item active" data-page="overview"><span>◫</span>Overview</button>
+        <button class="nav-item" data-page="discovery"><span>⌕</span>Discovery</button>
+        <button class="nav-item" data-page="inventory"><span>▤</span>Device Inventory</button>
+        <button class="nav-item" data-page="installation"><span>⇧</span>Installation</button>
+        <button class="nav-item" data-page="diagnostics"><span>◷</span>Monitoring &amp; Diagnostics</button>
+      </nav>
+      <div class="nav-caption lower">SYSTEM</div>
+      <button class="nav-item" data-page="settings"><span>⚙</span>Settings</button>
+      <div class="sidebar-bottom"><div class="connection-dot"></div><div><strong>NAS Console</strong><span id="sidebarVersion">v0.1.0-dev</span></div><button id="logoutButton" title="Sign out">↪</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div><div class="eyebrow" id="crumb">MANAGEMENT / OVERVIEW</div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="live-pill"><i></i> Live updates</span><span class="top-date" id="clock"></span></div></header>
+
+      <section class="page active" id="page-overview">
+        <div class="welcome-row"><div><h2>Device management at a glance</h2><p>Discovery, identification, ownership, and installation readiness.</p></div><button class="primary" data-go="discovery">＋ Discover Devices</button></div>
+        <div class="metric-grid">
+          <article class="metric"><span class="metric-label">Discovered devices</span><strong id="metricDiscovered">—</strong><span class="metric-note">Identified on the local network</span></article>
+          <article class="metric"><span class="metric-label">KLAP discovered</span><strong id="metricKlap">—</strong><span class="metric-note">Observed protocol, not control validation</span></article>
+          <article class="metric"><span class="metric-label">Hubitat reconciled</span><strong id="metricHubitat">—</strong><span class="metric-note" id="hubitatMetricNote">Parent API not connected</span></article>
+          <article class="metric"><span class="metric-label">Ready for installation</span><strong id="metricReady">—</strong><span class="metric-note">Requires Hubitat ownership reconciliation</span></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-head"><div><h3>Discovery status</h3><p>Most recent network discovery</p></div><span id="discoveryBadge" class="status neutral">Not started</span></div>
+            <div class="status-block"><div class="status-icon">⌕</div><div><strong id="discoveryPhase">Waiting for discovery</strong><span id="discoveryProgress">Use Discover Devices to begin.</span></div></div>
+            <div class="progress-track"><div id="progressBar"></div></div><div class="panel-foot"><span id="discoveryTime">No completed scan</span><button class="text-button" data-go="discovery">View details →</button></div>
+          </article>
+          <article class="panel"><div class="panel-head"><div><h3>Management connections</h3><p>Integration status</p></div></div>
+            <div class="connection-row"><div class="connection-symbol">N</div><div><strong>NAS Console Service</strong><span>Local service and inventory</span></div><span class="status good">Online</span></div>
+            <div class="connection-row"><div class="connection-symbol muted">H</div><div><strong>Hubitat Parent</strong><span id="hubitatConnectionText">Management API not yet connected</span></div><span id="hubitatConnectionBadge" class="status neutral">Pending</span></div>
+            <div class="connection-row"><div class="connection-symbol muted">D</div><div><strong>Universal Driver</strong><span>Runtime device operation remains in Hubitat</span></div><span class="status neutral">Separate layer</span></div>
+          </article>
+        </div>
+        <article class="panel table-panel"><div class="panel-head"><div><h3>Recently identified devices</h3><p>Latest discovery results</p></div><button class="text-button" data-go="inventory">Full inventory →</button></div><div id="recentDevices" class="empty-state">No devices discovered yet.</div></article>
+      </section>
+
+      <section class="page" id="page-discovery">
+        <div class="page-intro"><div><h2>Network discovery</h2><p>One action performs the reachability sweep followed by sequential KLAP discovery. It does not authenticate or control devices.</p></div><button id="discoverButton" class="primary">⌕ Discover Devices</button></div>
+        <div class="panel discovery-panel"><div class="panel-head"><div><h3>Discovery progress</h3><p id="discoveryRange">Configured network range</p></div><span id="discoveryBadge2" class="status neutral">Not started</span></div>
+          <div class="big-progress"><div class="progress-track"><div id="progressBar2"></div></div><div class="progress-labels"><span id="progressPhase">Ready</span><strong id="progressPercent">0%</strong></div></div>
+          <div class="discovery-stats"><div><strong id="scanReachable">—</strong><span>Reachable</span></div><div><strong id="scanUnreachable">—</strong><span>Unreachable</span></div><div><strong id="scanIdentified">—</strong><span>Identified</span></div><div><strong id="scanUnidentified">—</strong><span>No KLAP identity</span></div></div>
+          <div id="discoveryMessage" class="info-banner">Discovery is read-only. It does not change device settings or send device-control commands.</div>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h3>Latest activity</h3><p>Live progress and phase events</p></div></div><div id="discoveryEvents" class="event-list empty-state">No discovery activity yet.</div></article>
+      </section>
+
+      <section class="page" id="page-inventory">
+        <div class="page-intro"><div><h2>Device inventory</h2><p>Discovered network devices and their management status. Expected inventory is shown separately from observed discovery data.</p></div><button class="secondary" data-go="discovery">Run discovery</button></div>
+        <div class="filter-row"><input id="inventorySearch" placeholder="Search name, IP, model, or MAC…"><select id="inventoryFilter"><option value="all">All devices</option><option value="klap">KLAP observed</option><option value="unreconciled">Not reconciled</option><option value="expected">In expected inventory</option></select><span id="inventoryCount" class="count-label">0 devices</span></div>
+        <article class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Device name</th><th>IP address</th><th>Model</th><th>MAC</th><th>Protocol</th><th>Authentication</th><th>Hubitat ownership</th><th>Management status</th></tr></thead><tbody id="inventoryRows"><tr><td colspan="8" class="empty-state">No discovered devices.</td></tr></tbody></table></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Expected inventory</h3><p>Reference data from the supplied inventory CSV; protocol assignments remain assumptions until independently verified.</p></div><span class="status neutral" id="expectedCount">13 reference devices</span></div><div id="expectedInventory" class="expected-list"></div></article>
+      </section>
+
+      <section class="page" id="page-installation">
+        <div class="page-intro"><div><h2>Installation management</h2><p>Device adoption and migration are intentionally disabled until Hubitat ownership reconciliation is available.</p></div></div>
+        <div class="panel empty-state large-empty"><div class="empty-icon">⇧</div><h3>Waiting for Hubitat integration</h3><p>The Console must first know which devices are already managed by the legacy Kasa integration, legacy Tapo integration, or this project. It will not label a device Available based only on its absence from a partial inventory.</p><span class="status neutral">Installation actions not enabled</span></div>
+      </section>
+
+      <section class="page" id="page-diagnostics">
+        <div class="page-intro"><div><h2>Monitoring &amp; Diagnostics</h2><p>Management-service events and discovery diagnostics. Driver runtime health will be supplied by the Hubitat integration.</p></div><button id="clearEventView" class="secondary">Clear view</button></div>
+        <article class="panel"><div class="panel-head"><div><h3>Management event history</h3><p>Newest events first</p></div></div><div id="allEvents" class="event-list"></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>Integration boundaries</h3></div></div><div class="boundary-note"><strong>NAS Console</strong><span>Discovery and management only. No normal device command or state-reporting proxy.</span></div><div class="boundary-note"><strong>Hubitat universal driver</strong><span>Direct KLAP/XOR device communication, commands, state reporting, and health monitoring.</span></div></article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro"><div><h2>Settings</h2><p>Network discovery configuration. Changes are saved in the NAS Console data directory.</p></div></div>
+        <form id="settingsForm" class="panel settings-form">
+          <div class="panel-head"><div><h3>Network discovery</h3><p>Inclusive IPv4 host range</p></div></div>
+          <label>LAN subnet<input id="lanSubnet" required placeholder="192.168.1"></label>
+          <div class="two-col"><label>First host<input id="lowIp" type="number" min="1" max="254" required></label><label>Last host<input id="highIp" type="number" min="1" max="254" required></label></div>
+          <div class="two-col"><label>Ping timeout (seconds)<input id="pingTimeout" type="number" min="1" max="5" required></label><label>KLAP response timeout (ms)<input id="klapTimeout" type="number" min="500" max="10000" step="100" required></label></div>
+          <div class="form-foot"><span id="settingsMessage"></span><button class="primary" type="submit">Save settings</button></div>
+        </form>
+        <article class="panel"><div class="panel-head"><div><h3>Security</h3><p>Initial development configuration</p></div></div><p class="security-copy">The Console requires an administrator token and uses an HttpOnly, SameSite session cookie. Keep the service behind your trusted LAN or an authenticated reverse proxy. Do not expose this development build directly to the public internet.</p></article>
+      </section>
+      <footer> Kasa-TPLink Console <span>·</span> v0.1.0-dev <span>·</span> Management UI only</footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

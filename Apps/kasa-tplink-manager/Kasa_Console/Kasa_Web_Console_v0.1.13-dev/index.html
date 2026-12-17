@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172333">
+  <title>Kasa-TPLink Console</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* v0.1.8 readability and density refinements; existing styles.css remains untouched. */
+    :root { color-scheme: light; }
+    body, button, input, select, textarea {
+      font-family: "Segoe UI", Arial, sans-serif !important;
+      -webkit-font-smoothing: auto;
+      text-rendering: optimizeLegibility;
+    }
+    body { color: #263548 !important; font-size: 15px !important; line-height: 1.45 !important; }
+    .main { padding: 22px 28px !important; }
+    .topbar { margin-bottom: 18px !important; }
+    .topbar h1 { font-size: 25px !important; letter-spacing: -.25px; }
+    .welcome-row { margin-bottom: 16px !important; }
+    .welcome-row h2, .page-intro h2 { font-size: 21px !important; line-height: 1.25 !important; color: #1d2c3e !important; }
+    .welcome-row p, .page-intro p, .panel-head p { font-size: 14px !important; color: #596b80 !important; line-height: 1.45 !important; }
+    .metric-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; margin: 14px 0 16px !important; }
+    .metric { min-width: 0; padding: 16px 18px !important; border: 1px solid #dce4ed !important; border-radius: 12px !important; box-shadow: 0 1px 2px rgba(23,35,51,.04) !important; }
+    .metric-label { display: block; color: #43566d !important; font-size: 13px !important; font-weight: 650 !important; letter-spacing: 0 !important; }
+    .metric strong { display: block; margin: 7px 0 4px !important; color: #172b42 !important; font-size: 31px !important; line-height: 1.1 !important; font-weight: 700 !important; }
+    .metric-note { color: #586a7e !important; font-size: 12px !important; line-height: 1.4 !important; }
+    .content-grid { gap: 12px !important; margin-bottom: 14px !important; }
+    .panel { border: 1px solid #dce4ed !important; border-radius: 12px !important; box-shadow: 0 1px 2px rgba(23,35,51,.035) !important; padding: 17px 18px !important; }
+    .panel-head { margin-bottom: 12px !important; }
+    .panel-head h3 { color: #24364b !important; font-size: 16px !important; font-weight: 650 !important; }
+    .status-block { gap: 12px !important; }
+    .status-block strong { color: #26384d !important; font-size: 14px !important; }
+    .status-block span, .panel-foot, .subtext, .empty-state { color: #596b80 !important; font-size: 13px !important; }
+    .metric-grid + .content-grid { margin-top: 0 !important; }
+    .text-button, .inline-link { color: #155c9a !important; font-weight: 650 !important; text-decoration: underline; text-underline-offset: 2px; }
+    .inline-link { cursor: pointer; }
+    .overview-refresh-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 4px 0 12px; }
+    .overview-refresh-row .last-gather { color:#53677d; font-size:13px; font-weight:550; }
+    .stage-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:10px; }
+    .stage-item { display:flex; align-items:flex-start; gap:10px; min-width:0; padding:10px 11px; border:1px solid #e0e7ef; border-radius:9px; background:#f8fafc; }
+    .stage-marker { flex:0 0 9px; width:9px; height:9px; margin-top:5px; border-radius:50%; background:#9aa8b8; }
+    .stage-item.done .stage-marker { background:#23865b; }
+    .stage-item.active .stage-marker { background:#c27a16; }
+    .stage-item.error .stage-marker { background:#b64242; }
+    .stage-copy { min-width:0; }
+    .stage-copy strong { display:block; color:#293d53; font-size:13px; font-weight:650; line-height:1.3; }
+    .stage-copy span { display:block; margin-top:3px; color:#5b6d81; font-size:12px; line-height:1.35; }
+    .overview-refresh-row .secondary { white-space:nowrap; }
+    .shared-inventory { margin-top: 28px; padding-top: 20px; border-top: 2px solid #d8e1eb; }
+    .shared-inventory .page-intro { margin-bottom: 12px; }
+    .sort-header { display:inline-flex; align-items:center; gap:5px; border:0; padding:3px 0; background:transparent; color:#26384d; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .sort-header:hover { color:#155c9a; }
+    .sort-header span { color:#155c9a; min-width:9px; }
+    .history-section, .expected-inventory-section { margin: 10px 0; }
+    .history-section summary, .expected-inventory-section summary { display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; color:#24364b; font-weight:700; list-style:none; }
+    .history-section summary::-webkit-details-marker, .expected-inventory-section summary::-webkit-details-marker { display:none; }
+    .history-section summary::before, .expected-inventory-section summary::before { content:'＋'; color:#155c9a; margin-right:2px; }
+    .history-section[open] summary::before, .expected-inventory-section[open] summary::before { content:'−'; }
+    .history-section[open] summary, .expected-inventory-section[open] summary { margin-bottom:12px; }
+    .recent-device-list { margin-top:12px; }
+    @media (max-width: 900px) {
+      .main { padding:18px !important; }
+      .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    }
+    @media (max-width: 520px) {
+      .main { padding:14px !important; }
+      .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+      .metric { padding:12px !important; }
+      .metric strong { font-size:27px !important; }
+      .metric-note { font-size:11px !important; }
+      .stage-grid { grid-template-columns:1fr; }
+      .overview-refresh-row { align-items:flex-start; flex-direction:column; }
+      .overview-refresh-row .secondary { width:100%; }
+    }
+
+    /* v0.1.10 status control, denser layout, and clearer table affordances */
+    .content-grid { grid-template-columns:minmax(0,1fr) !important; }
+    #page-overview .content-grid > .panel { width:100%; }
+    .top-actions { display:flex; align-items:center; gap:16px; }
+    .status-control { position:relative; }
+    .status-trigger { display:inline-flex; align-items:center; gap:8px; border:1px solid #d5dee8; border-radius:999px; background:#fff; color:#26384d; padding:8px 13px; font:600 14px "Segoe UI",Arial,sans-serif; cursor:pointer; box-shadow:0 1px 2px rgba(23,35,51,.05); }
+    .status-dot { display:inline-block; width:10px; height:10px; min-width:10px; border-radius:50%; background:#b64242; box-shadow:0 0 0 2px rgba(182,66,66,.12); }
+    .status-dot.good { background:#23865b; box-shadow:0 0 0 2px rgba(35,134,91,.13); }
+    .status-dot.bad { background:#b64242; box-shadow:0 0 0 2px rgba(182,66,66,.12); }
+    .status-popup { position:absolute; z-index:30; right:0; top:calc(100% + 9px); width:245px; padding:8px 13px; background:#fff; border:1px solid #d8e1eb; border-radius:11px; box-shadow:0 8px 24px rgba(23,35,51,.16); }
+    .status-popup.hidden { display:none; }
+    .status-popup-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 2px; color:#26384d; font-size:14px; font-weight:600; }
+    .status-popup-row + .status-popup-row { border-top:1px solid #edf1f5; }
+    .discovery-panel { width:100%; }
+    .sort-hint { color:#455a70; font-size:13px; font-weight:650; white-space:nowrap; }
+    .sort-header { position:relative; padding:7px 9px !important; margin:-4px -9px; border-radius:6px !important; background:#eef4fa !important; border:1px solid #d6e1ed !important; }
+    .sort-header::after { content:'↕'; color:#155c9a; font-size:13px; margin-left:3px; }
+    .sort-header span { font-weight:800; }
+    .sort-header:hover { background:#e2edf8 !important; }
+    .shared-inventory { margin-top:22px; }
+    /* Increase only the small supporting text by approximately 10%. */
+    .metric-note { font-size:13.2px !important; }
+    .stage-copy span, .overview-refresh-row .last-gather, .status-block span, .panel-foot, .subtext, .empty-state { font-size:14.3px !important; }
+    .sort-hint { font-size:14.3px; }
+    .history-section summary .subtext { font-size:13.2px !important; }
+\n  </style>
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">K</div><div class="eyebrow">LOCAL DEVICE MANAGEMENT</div>
+      <h1>Kasa-TPLink Console</h1><p>Sign in to your local management console.</p>
+      <label for="accessToken">Console access token</label>
+      <input id="accessToken" type="password" autocomplete="current-password" required>
+      <button class="primary full" type="submit">Sign in</button><div id="loginError" class="error-text"></div>
+      <div class="login-foot">Local network · No Kasa cloud dependency</div>
+    </form>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark small">K</div><div><strong>Kasa-TPLink</strong><span>Console</span></div></div>
+      <div class="nav-caption">MANAGEMENT</div>
+      <nav id="navigation">
+        <button class="nav-item active" data-page="overview"><span>◫</span>Overview</button>
+        <button class="nav-item" data-page="discovery"><span>⌕</span>Discovery</button>
+        <button class="nav-item" data-page="installation"><span>⇧</span>Installation</button>
+        <button class="nav-item" data-page="diagnostics"><span>◷</span>Monitoring &amp; Diagnostics</button>
+      </nav>
+      <div class="nav-caption lower">SYSTEM</div>
+      <button class="nav-item" data-page="settings"><span>⚙</span>Settings</button>
+      <div class="sidebar-bottom"><div class="connection-dot"></div><div><strong>NAS Console</strong><span id="sidebarVersion">v0.1.13-dev</span></div><button id="logoutButton" title="Sign out">↪</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div><div class="eyebrow" id="crumb">MANAGEMENT / OVERVIEW</div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><div class="status-control"><button id="statusButton" class="status-trigger" type="button" aria-expanded="false" aria-controls="statusPopup"><i id="overallStatusDot" class="status-dot bad"></i>Status</button><div id="statusPopup" class="status-popup hidden" role="dialog" aria-label="Management status"><div class="status-popup-row"><span>NAS Console Service</span><i id="nasStatusDot" class="status-dot good" title="Snapshot service responding"></i></div><div class="status-popup-row"><span>Hubitat Parent</span><i id="parentStatusDot" class="status-dot bad" title="Parent connection status"></i></div><div class="status-popup-row"><span>Universal Driver</span><i id="driverStatusDot" class="status-dot bad" title="Driver runtime status"></i></div></div></div><span class="top-date" id="clock"></span></div></header>
+
+      <section class="page active" id="page-overview">
+        <div class="welcome-row"><div><h2>Device management at a glance</h2><p>Discovery, identification, ownership, and installation readiness.</p></div></div>
+        <div class="metric-grid">
+          <article class="metric"><span class="metric-label">Discovered Devices in <a class="inline-link" href="#network-settings" id="rangeSettingsLink">Range</a></span><strong id="metricDiscovered">—</strong><span class="metric-note">Identified during the latest IP scan</span></article>
+          <article class="metric"><span class="metric-label">Hubitat Managed Currently</span><strong id="metricHubitat">—</strong><span class="metric-note" id="hubitatMetricNote">Existing Hubitat device matches</span></article>
+          <article class="metric"><span class="metric-label">Ready for Installation</span><strong id="metricReady">—</strong><span class="metric-note">Authenticated and not currently managed</span></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-head"><div><h3>Discovery Status</h3><p>Four stages of device identification and readiness</p></div><span id="discoveryBadge" class="status neutral">Not started</span></div>
+            <div class="overview-refresh-row"><span class="last-gather" id="discoveryTime">Last data gather: not yet run</span><button class="secondary" id="refreshDiscoveryButton" type="button">↻ Refresh Discovery</button></div>
+            <div class="stage-grid" id="overviewStages">
+              <div class="stage-item" id="stageIp"><i class="stage-marker"></i><div class="stage-copy"><strong>1. IP Discovery</strong><span id="stageIpDetail">Waiting for scan</span></div></div>
+              <div class="stage-item" id="stageProtocol"><i class="stage-marker"></i><div class="stage-copy"><strong>2. Protocol &amp; Ownership</strong><span id="stageProtocolDetail">Waiting for identification</span></div></div>
+              <div class="stage-item" id="stageAuthentication"><i class="stage-marker"></i><div class="stage-copy"><strong>3. Authentication</strong><span id="stageAuthenticationDetail">Waiting for authentication</span></div></div>
+              <div class="stage-item" id="stageNaming"><i class="stage-marker"></i><div class="stage-copy"><strong>4. Naming</strong><span id="stageNamingDetail">Waiting for device names</span></div></div>
+            </div>
+            <div class="panel-foot"><span id="discoveryProgress">Use Refresh All Stages to begin.</span><button class="text-button" data-go="discovery">View details →</button></div>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="page" id="page-discovery">
+        <div class="page-intro"><div><h2>Network discovery</h2><p>One action performs the reachability sweep followed by sequential KLAP discovery. It does not authenticate or control devices.</p></div><button id="discoverButton" class="primary">⌕ Discover Devices</button></div>
+        <div class="panel discovery-panel"><div class="panel-head"><div><h3>Discovery progress</h3><p id="discoveryRange">Configured network range</p></div><span id="discoveryBadge2" class="status neutral">Not started</span></div>
+          <div class="big-progress"><div class="progress-track"><div id="progressBar2"></div></div><div class="progress-labels"><span id="progressPhase">Ready</span><strong id="progressPercent">0%</strong></div></div>
+          <div class="discovery-stats"><div><strong id="scanReachable">—</strong><span>Reachable</span></div><div><strong id="scanUnreachable">—</strong><span>Unreachable</span></div><div><strong id="scanIdentified">—</strong><span>Identified</span></div><div><strong id="scanUnidentified">—</strong><span>No KLAP identity</span></div></div>
+          <div id="discoveryMessage" class="info-banner">Discovery is read-only. It does not change device settings or send device-control commands.</div>
+          <div class="two-col" style="margin-top:14px"><button class="secondary" id="runParentAuthButton" type="button">Run Hubitat Discovery + Authentication</button><button class="secondary" id="runOwnershipButton" type="button">Reconcile Hubitat Ownership</button></div>
+          <div id="parentStageMessage" class="subtext" style="margin-top:8px">Parent discovery automatically runs sequential KLAP authentication when Kasa credentials are configured. Ownership reconciliation is a separate read-only comparison.</div>
+
+        </div>
+      </section>
+
+      <section class="page" id="page-installation">
+        <div class="page-intro"><div><h2>Installation management</h2><p>Select an eligible, authenticated KS200. The Console sends the request through the NAS API; the Hubitat Parent validates and creates the child device.</p></div><button id="refreshInstallButton" class="secondary" type="button">Refresh eligibility</button></div>
+        <div class="panel settings-form">
+          <div class="panel-head"><div><h3>Install KS200</h3><p>First supported model · one device per installation request</p></div><span id="installReadiness" class="status neutral">Checking readiness</span></div>
+          <label>Eligible device<select id="installDevice" required><option value="">Select an eligible KS200</option></select></label>
+          <label>Hubitat device label<input id="installLabel" maxlength="80" placeholder="Uses the discovered device name when blank"></label>
+          <div class="info-banner">Installation creates a new manager-owned Hubitat child. It does not replace or modify legacy Kasa/Tapo device records and does not turn the physical switch on or off.</div>
+          <div class="form-foot"><span id="installMessage">Complete discovery, authentication, and ownership reconciliation first.</span><button id="installButton" class="primary" type="button" disabled>Install selected KS200</button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-diagnostics">
+        <div class="page-intro"><div><h2>Monitoring &amp; Diagnostics</h2><p>Management-service events and discovery diagnostics. Driver runtime health will be supplied by the Hubitat integration.</p></div><button id="clearEventView" class="secondary">Clear view</button></div>
+        <details class="panel history-section"><summary><span>Installation History</span><span class="subtext">Results returned by the Hubitat Parent</span></summary><div id="installationHistory" class="event-list empty-state">No installation requests yet.</div></details>
+        <details class="panel history-section"><summary><span>Recently Identified Devices</span><span class="subtext">Latest discovered device records</span></summary><div id="recentDevices" class="recent-device-list empty-state">No devices discovered yet.</div></details>
+        <details class="panel history-section"><summary><span>Latest Activity</span><span class="subtext">Recent discovery and phase events</span></summary><div id="discoveryEvents" class="event-list empty-state">No discovery activity yet.</div></details>
+        <details class="panel history-section"><summary><span>Management Event History</span><span class="subtext">Newest events first</span></summary><div id="allEvents" class="event-list"></div></details>
+        <details class="panel history-section"><summary><span>IP Observations</span><span class="subtext">Unanswered and unidentified responding addresses</span></summary><div id="ipObservations" class="event-list empty-state">No IP observations yet.</div></details>
+        <article class="panel"><div class="panel-head"><div><h3>Integration boundaries</h3></div></div><div class="boundary-note"><strong>NAS Console</strong><span>Discovery and management only. No normal device command or state-reporting proxy.</span></div><div class="boundary-note"><strong>Hubitat universal driver</strong><span>Direct KLAP/XOR device communication, commands, state reporting, and health monitoring.</span></div></article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro"><div><h2>Settings</h2><p>Network discovery configuration. Changes are saved in the NAS Console data directory.</p></div></div>
+        <form id="hubitatForm" class="panel settings-form">
+          <div class="panel-head"><div><h3>Hubitat Parent connection</h3><p>Connect to the OAuth API exposed by the Kasa-TPLink Device Manager app</p></div><span id="hubitatSettingsBadge" class="status neutral">Not tested</span></div>
+          <label>Parent API Base URL<input id="hubitatBaseUrl" required value="http://192.168.1.36/apps/api/1030" placeholder="http://192.168.1.36/apps/api/1030"></label>
+          <label>Parent OAuth access token<input id="hubitatAccessToken" type="password" autocomplete="off" placeholder="Paste the Access Token from Hubitat"></label>
+          <div class="subtext" id="hubitatTokenHint">Token is stored in the NAS data directory after saving.</div>
+          <div class="form-foot"><span id="hubitatMessage"></span><button class="primary" type="submit">Save &amp; Test Connection</button></div>
+          <div class="two-col"><button class="secondary" id="hubitatRefreshButton" type="button">Refresh Parent Status</button><button class="secondary" id="hubitatDiscoveryButton" type="button">Start Hubitat Discovery</button></div>
+          <div class="form-foot"><span></span><button class="secondary" id="hubitatReconcileButton" type="button">Reconcile Hubitat Inventory</button></div>
+        </form>
+        <form id="settingsForm" class="panel settings-form">
+          <div class="panel-head" id="network-settings"><div><h3>Network discovery</h3><p>Inclusive IPv4 host range</p></div></div>
+          <label>LAN subnet<input id="lanSubnet" required placeholder="192.168.1"></label>
+          <div class="two-col"><label>First host<input id="lowIp" type="number" min="1" max="254" required></label><label>Last host<input id="highIp" type="number" min="1" max="254" required></label></div>
+          <div class="two-col"><label>Ping timeout (seconds)<input id="pingTimeout" type="number" min="1" max="5" required></label><label>KLAP response timeout (ms)<input id="klapTimeout" type="number" min="500" max="10000" step="100" required></label></div>
+          <div class="form-foot"><span id="settingsMessage"></span><button class="primary" type="submit">Save settings</button></div>
+        </form>
+        <article class="panel"><div class="panel-head"><div><h3>Security</h3><p>Initial development configuration</p></div></div><p class="security-copy">The Console requires an administrator token and uses an HttpOnly, SameSite session cookie. Keep the service behind your trusted LAN or an authenticated reverse proxy. Do not expose this development build directly to the public internet.</p></article>
+      </section>
+      <section class="shared-inventory" aria-label="Device inventory">
+        <div class="page-intro"><div><h2>Device Inventory</h2><p>Current discovered devices, authentication, Hubitat ownership, and management status.</p></div><button id="inventoryDiscoverButton" class="primary" type="button">＋ Discover Devices</button></div>
+        <div class="filter-row"><span class="sort-hint">↕ Select any column heading to sort</span><input id="inventorySearch" placeholder="Search name, IP, model, or MAC…"><select id="inventoryFilter"><option value="all">All devices</option><option value="klap">KLAP observed</option><option value="unreconciled">Not reconciled</option><option value="expected">In expected inventory</option></select><span id="inventoryCount" class="count-label">0 devices</span></div>
+        <article class="panel table-panel"><div class="table-scroll"><table><thead><tr><th><button class="sort-header" data-sort="name">Device name <span></span></button></th><th><button class="sort-header" data-sort="ip">IP address <span></span></button></th><th><button class="sort-header" data-sort="model">Model <span></span></button></th><th><button class="sort-header" data-sort="mac">MAC <span></span></button></th><th><button class="sort-header" data-sort="protocol">Protocol <span></span></button></th><th><button class="sort-header" data-sort="authenticationStatus">Authentication <span></span></button></th><th><button class="sort-header" data-sort="ownership">Hubitat ownership <span></span></button></th><th><button class="sort-header" data-sort="managementStatus">Management status <span></span></button></th></tr></thead><tbody id="inventoryRows"><tr><td colspan="8" class="empty-state">No discovered devices.</td></tr></tbody></table></div></article>
+        <details class="panel expected-inventory-section"><summary><span>Expected Inventory</span><span class="subtext" id="expectedCount">13 reference devices</span></summary><div id="expectedInventory" class="expected-list"></div></details>
+      </section>
+      <footer> Kasa-TPLink Console <span>·</span> v0.1.13-dev <span>·</span> Management UI</footer>
+    </main>
+  </div>
+  <script src="/app.js?v=0.1.13-dev"></script>
+</body>
+</html>

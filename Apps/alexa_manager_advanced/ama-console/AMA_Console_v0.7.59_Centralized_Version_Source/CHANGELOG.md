@@ -1,0 +1,91 @@
+
+## v0.7.59 — Centralized Console Version Source
+- Added `console-version.js` as the single authoritative source for the Console release version.
+- The browser title and visible footer now read from that source instead of independently hard-coded strings.
+- Removed the stale v0.7.57 display strings that remained in the v0.7.58 package.
+- Future releases need only update `console-version.js`; the release package name and changelog remain release metadata.
+## v0.7.58 — Complete Alexa Group room coverage and two-column review
+
+- Expands the Hubitat Rooms intelligence card to account for every actual Alexa Group, not only Groups already matched to a Hubitat room.
+- Keeps Hubitat-reported rooms as editable mapping rows; exact-name matches are preselected and saved overrides remain authoritative.
+- Adds an Alexa-only row for each Group without a corresponding Hubitat room, showing `— — —` for Hubitat Room and an orange `No confident match` status.
+- Splits the review into two balanced side-by-side columns on wider screens and stacks them on narrower screens.
+- Sorts Alexa Groups alphabetically and continues to display only their actual names.
+- Does not create Groups or change NAS / Hubitat Parent behavior.
+
+## v0.7.57 — Simplified Hubitat Room to Alexa Group intelligence
+
+- Uses every actual Alexa Group as a valid room-mapping choice; no Group is hidden because it has child Groups.
+- Matches Hubitat room names to exact Alexa Group names first, including groups such as Bathroom, Downstairs, and Upstairs.
+- Sorts Alexa Group choices alphabetically and displays only the actual Group name.
+- Removes synthetic hierarchy-decorated labels such as `Bathroom · Upstairs` and removes parent/leaf terminology from the room-mapping summary.
+- Applies the same complete, alphabetized Group list to per-device Group overrides.
+- Preserves existing saved room mappings and per-device overrides; no NAS or Hubitat Parent update required.
+
+## v0.7.56 — Dedicated Alexa Groups and leaf-level assignment
+- Reads Alexa Groups from the dedicated NAS `/v1/amazon/groups` endpoint, not the Amazon household device inventory.
+- Preserves all Groups and `childIds` hierarchy in the Console data model.
+- Restricts room and per-device assignment choices to lowest-level Groups (Groups with no child Groups).
+- Displays parent-group context alongside eligible leaf-group choices.
+
+## v0.7.55 — Stage 3 room inference runtime fix
+- Fixes the `inferred is not defined` ReferenceError in `roomAssignment` by calculating the inferred room candidate before using it in the returned assignment record.
+- Keeps Hubitat room assignments authoritative, AMA per-device overrides second, and inferred room candidates as fallback suggestions.
+- No NAS or Hubitat Parent update required.
+
+# AMA Console Changelog
+
+## v0.7.54 — Stage 3 room mapping runtime fix
+- Fixes the undefined `id` reference that stopped Console inventory rendering when the Hubitat Rooms intelligence table was rendered.
+- Fixes the room mapping dropdown to persist the selected Alexa Group against the Hubitat room, using `saveRoomGroupMapping`.
+- Corrects release documentation to show Stage 3 order: 3A Rooms, 3B Voice, 3C Naming.
+- No NAS or Hubitat Parent update required.
+
+
+## v0.7.53 — Stage 3 room/group assignment and corrected workflow order
+
+- Corrects Stage 3 order to 3A Rooms, 3B Voice, 3C Naming. Final Alexa naming follows room assignment and voice review.
+- Adds an Intelligence > Exposure & Approval room-to-group mapping table driven by observed Hubitat room names and explicitly identifiable Alexa Group records in the Amazon inventory.
+- Provides automatic exact/normalized room-to-group suggestions and persistent user overrides.
+- Adds Alexa Group assignment to the active Stage 3 device review table; device rows inherit the room-level mapping and permit an independently persisted per-device override.
+- Adds the room-to-group mapping setting to NAS-persisted Console settings.
+- Preserves existing room assignments, three independent name fields, Stage 1/2 workflows, and exposure inventory behavior.
+- Does not create Alexa Groups or expose devices. If the current Amazon inventory response does not explicitly identify groups, the selector remains unassigned rather than treating ordinary devices as groups.
+
+
+## v0.7.52 — Stage 3 room intelligence and workflow structure
+
+- Reorganizes Stage 03 into Step 3A — Rooms, Step 3B — Naming, and Step 3C — Voice.
+- Moves the Stage 3 Save control to the top of the stage, matching the established Stage 1/2 workflow pattern.
+- Adds a Hubitat Room Inventory view using roomName/roomId already preserved in the direct Hubitat inventory.
+- Adds conservative room-name inference from recognizable room prefixes or explicit name delimiters; inferred values remain suggestions, not authoritative room assignments.
+- Adds per-device AMA room overrides, persisted independently from Hubitat Device Name, Hubitat Label, and Alexa Device Name.
+- Groups devices by identified room and reports Hubitat-backed, AMA-reviewed, inferred, and unassigned room evidence.
+- Refactors Intelligence > Exposure & Approval to contain Hubitat Rooms, Naming, Voice, and Exposure Approval cards without a redundant standalone Naming & Voice section heading.
+- Leaves Discovery, Preparation, and endpoint exposure behavior unchanged.
+
+## v0.7.51 — Stage 3A Naming & Voice review
+
+- Implements the previously unpopulated Stage 3A Naming & Voice view with the final Discovery candidate devices.
+- Displays Hubitat Device Name, Hubitat Label, driver, device ID, Primary Device Type, and calculated Preparation Readiness for each candidate.
+- Adds an editable Alexa Device Name, defaulting to Hubitat Label or Hubitat Device Name.
+- Saves each Alexa Device Name to the NAS-owned Console settings document; a blank value removes the override and restores the default.
+- Keeps NEEDS REVIEW and BLOCKED candidates visible with their specific readiness reasons rather than silently omitting them.
+- Populates the Exposure Inventory from the final Discovery candidate set and shows calculated readiness separately from observed Alexa exposure.
+- Does not create or expose Alexa endpoints. Final exposure approval remains a separate future step.
+- Preserves the v0.7.50 shared Discovery settings fix, the v0.7.49 three-column Step 2C capability grid, and current Contact Sensor SUPPORTED status.
+
+## Deployment
+
+1. Deploy NAS Service v0.9.6 first and verify `/api/health` reports `0.9.6`.
+2. Replace `index.html` and `console-config.js` together in `/volume1/web/myama/`.
+3. Hard-refresh the browser with Ctrl+F5.
+4. Open Device Management > Stage 03 Exposure & Approval > Step 3A — Naming & Voice.
+5. Confirm the final Discovery candidates appear with readiness statuses and editable Alexa Device Names.
+6. Change one name and confirm the save message reports that it was saved to AMA NAS; reload and confirm it persists.
+
+## Scope
+
+- Console-only UI and NAS shared-settings persistence change.
+- No Hubitat Parent or Candidate Selection app update.
+- No endpoint is registered or exposed to Alexa by this release.

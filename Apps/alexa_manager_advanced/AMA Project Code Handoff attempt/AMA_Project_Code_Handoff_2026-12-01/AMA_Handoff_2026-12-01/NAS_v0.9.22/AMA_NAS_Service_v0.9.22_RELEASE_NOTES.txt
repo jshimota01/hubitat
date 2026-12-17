@@ -1,0 +1,11 @@
+AMA NAS Service v0.9.22 — Targeted Alexa endpoint lifecycle
+
+- Stage 4B now completes each approved endpoint using the targeted Alexa.Discovery.AddOrUpdateReport event after AMA registration and verified Hubitat Parent authorization.
+- The AddOrUpdateReport contains only the newly added or updated endpoint; it does not request household-wide discovery.
+- Endpoint deletion now sends Alexa.Discovery.DeleteReport first. If Alexa does not accept the report, AMA retains the endpoint so deletion can be retried.
+- A Stage 4B item is successful only when Alexa Event Gateway accepts AddOrUpdateReport (HTTP 202). An AMA registration whose Alexa report is pending remains registered but is reported as failed/retryable; it is not silently counted as exposed or cleared from the batch.
+- The existing broad Alexa discovery sequence remains available for initial commissioning and recovery.
+
+Prerequisite: Alexa Event Gateway permission grant must be stored (AcceptGrant completed) and Event Gateway credentials configured. If not, the targeted operation returns a clear pending/failure result; it does not fall back to broad discovery.
+
+Data safety: package does not replace .env, data/, Amazon authentication state, persisted inventory, or console settings.

@@ -1,0 +1,1 @@
+Persistent runtime data is intentionally excluded. Preserve the existing data/session.json on the NAS.

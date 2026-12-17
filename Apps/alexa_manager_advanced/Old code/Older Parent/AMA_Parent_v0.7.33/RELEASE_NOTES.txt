@@ -1,0 +1,9 @@
+AMA Parent v0.7.33 — Alexa Discovery progress and Console trigger
+
+- Registers the Parent's token-protected /console/discovery endpoint with the NAS.
+- Logs the Parent GUI/Console request before issuing the first Echo command, correcting the confusing event order.
+- Tracks explicit phases: MUTING, DISCOVER_DELAY, ISSUING_DISCOVER, WAITING_FOR_DISCOVERY, RESTORING_ECHO, COMPLETE, and failure states.
+- Refreshes the Parent dynamic page every five seconds only while the sequence is running, so the GUI tracks progress and returns to the idle controls when complete.
+- Preserves the proven sequence and timing: mute, wait 3 seconds, voiceCmdAsText('discover'), wait 55 seconds, unmute.
+
+Install by replacing the existing Parent app code, saving, then opening/saving the existing Parent instance. Do not uninstall/recreate the Parent app. The updated Parent registers the discovery callback with NAS automatically during initialization.

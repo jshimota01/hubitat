@@ -1,0 +1,34 @@
+AMA NAS SERVICE v0.9.5 — DEPLOYMENT
+
+PURPOSE
+This maintenance update completes the shared Console settings contract required by Console v0.7.50. It adds persistence for per-device Reviewed confirmations and preserves the v0.9.4 Contact Sensor/Event Gateway implementation.
+
+DEPLOY NAS SOURCE
+1. Back up `/volume1/docker/alexa-manager-advanced` for rollback.
+2. Extract this ZIP. Source files and project folders are at the ZIP root; there is no enclosing project folder.
+3. Copy/merge the archive contents into `/volume1/docker/alexa-manager-advanced`, replacing matching source files.
+4. PRESERVE the live `.env` file and the entire `data/` directory. Neither is included in this archive.
+5. Preserve any live `docker-compose.yml` network, IP, port, and volume overrides.
+6. Rebuild/restart using the established service procedure:
+
+   cd /volume1/docker/alexa-manager-advanced
+   sudo docker compose build --no-cache
+   sudo docker compose up -d
+
+7. Verify the service health endpoint reports version `0.9.5`:
+
+   curl -fsS http://192.168.1.23:4100/api/health
+
+CONSOLE COMPANION
+1. After the NAS reports healthy at v0.9.5, deploy the separate AMA Console v0.7.50 ZIP.
+2. Replace `index.html` and `console-config.js` together in `/volume1/web/myama/`. Keep the supplied config readable and preserve its current private-LAN values.
+3. Hard-refresh the Console with Ctrl+F5.
+4. Confirm Discovery shows `Discovery settings loaded from AMA NAS.` and the Special Categories Exclusions checkboxes match the corresponding Intelligence card.
+5. Confirm a Reviewed checkbox can be changed, saved, and retained after reloading the Console.
+
+PERSISTENT DATA
+- Do not remove or replace `.env` or `data/`.
+- Existing Amazon/Event Gateway authorization and all NAS-owned Console settings remain in place.
+
+ROLLBACK
+Restore the backed-up NAS source files and previous package manifest. Preserve `.env` and `data/`. Restore the prior Console `index.html` and `console-config.js` together if needed.

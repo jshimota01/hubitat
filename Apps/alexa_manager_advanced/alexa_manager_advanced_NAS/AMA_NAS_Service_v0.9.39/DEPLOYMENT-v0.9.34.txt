@@ -1,0 +1,13 @@
+AMA NAS Service v0.9.34 — Deployment
+
+1. Back up the current AMA NAS source tree and retain the existing .env and mounted data/ directory.
+2. Extract the contents of AMA_NAS_v0.9.34_source.zip into the existing project directory. Replace application files; do not replace .env, data/, or node_modules/.
+3. Confirm src/config.js contains appVersion: '0.9.34' and package.json reports version 0.9.34 before building.
+4. Run npm run check and npm test.
+5. Rebuild/restart using the established Docker Compose workflow: docker compose down; docker compose build --no-cache; docker compose up -d.
+6. Confirm /api/health reports version 0.9.34 and status ok. Confirm startup logs identify v0.9.34.
+7. Keep Hubitat Parent v0.7.43 and AMA Console v0.8.31 paired with this NAS release; both are carried forward unchanged.
+8. Refresh the Parent/NAS endpoint registry and run Alexa discovery if needed to refresh thermostat endpoints.
+9. Verify the virtual thermostat's mode and setpoints match Hubitat before testing Alexa commands. Test SetThermostatMode, both dual setpoints, AdjustTargetTemperature, and ambient temperature reporting. Do not expose/control the downstairs physical thermostat until separately approved.
+
+No account credentials, .env values, or persisted data are included in the source archive. CentraLite Pearl driver source is unchanged.

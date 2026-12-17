@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexa Manager Advanced — Console v0.7.10</title>
+<style>
+:root{
+ --bg:#0b1119;--panel:#111c28;--panel2:#152332;--panel3:#1b2c3d;
+ --line:#26394b;--line2:#31485c;--text:#e8f0f7;--muted:#91a5b8;
+ --blue:#58a9e8;--cyan:#57d2d0;--green:#55c99a;--amber:#e7b45e;--red:#e47c7c;
+ --shadow:0 18px 50px #0005
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% -10%,#1c3850 0,transparent 36%),var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.shell{min-height:100vh;display:flex;flex-direction:column}
+.topbar{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:28px;padding:0 30px;background:#0d1722ef;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;min-width:310px}.logo{height:38px;width:38px;border-radius:12px;background:linear-gradient(145deg,#64c7ed,#2674b9);display:grid;place-items:center;color:#061523;font-size:20px;font-weight:800;box-shadow:0 6px 20px #2b8bc944}
+.brand strong{font-size:14px;letter-spacing:.11em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em;margin-top:2px}
+.nav{display:flex;align-items:stretch;gap:5px;height:100%;flex:1}.nav button{background:none;border:0;color:var(--muted);padding:0 19px;position:relative;font-weight:650}.nav button:hover{color:var(--text)}.nav button.active{color:#fff}.nav button.active:after{content:"";height:2px;background:var(--blue);position:absolute;bottom:0;left:14px;right:14px;box-shadow:0 0 12px #58a9e8}
+.topright{display:flex;align-items:center;gap:12px}.system-pill{border:1px solid #28694f;background:#102b25;color:#7ce0b4;border-radius:20px;padding:6px 10px;font-size:11px;letter-spacing:.06em}.gear{border:1px solid var(--line2);background:#172637;color:#c4d5e3;border-radius:9px;width:36px;height:36px;font-size:17px}
+main{width:min(1450px,100%);margin:0 auto;padding:18px 30px 26px}
+.workspace{display:none}.workspace.active{display:block}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:14px}.eyebrow{color:var(--blue);font-size:10px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}.pagehead h1{font-size:27px;letter-spacing:-.03em;margin:5px 0 3px}.sub{color:var(--muted);font-size:13px}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);border-radius:8px;background:#172637;color:var(--text);padding:9px 13px;font-weight:600}.btn:hover{background:#20364b;border-color:#52728d}.btn.primary{background:linear-gradient(135deg,#318bc9,#246ba4);border-color:#469ad3;color:white;box-shadow:0 5px 18px #1c6ca044}.btn.ghost{background:transparent}.btn.ok{background:#123d30;border-color:#237653;color:#80e2b8}.btn.warn{background:#493719;border-color:#9b712c;color:#ffd17a}
+.grid{display:grid;gap:15px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}.card{background:linear-gradient(155deg,#142231,#101a25);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.stat{padding:17px 18px}.statlabel{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.1em}.statnum{font-size:27px;font-weight:700;letter-spacing:-.04em;margin:7px 0 1px}.statfoot{font-size:11px;color:var(--muted)}
+.dashboard-grid{grid-template-columns:1.15fr 1fr}.section-card{padding:15px}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.cardhead h2{font-size:14px;margin:0}.cardhead span{font-size:11px;color:var(--muted)}
+.health-list{display:grid;gap:5px}.status-groups{display:grid;gap:8px}.status-group{border:1px solid var(--line);border-radius:10px;background:#0f1b27;overflow:hidden}.status-group summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;user-select:none}.status-group summary::-webkit-details-marker{display:none}.status-group summary:before{content:'›';font-size:19px;line-height:1;color:var(--muted);width:10px;transition:transform .15s}.status-group[open] summary:before{transform:rotate(90deg)}.status-group-title{font-size:12px;font-weight:700;flex:1}.status-group-summary{font-size:10px;color:var(--muted);margin-right:5px}.status-group .health-list{padding:0 12px 7px}.status-group .health{padding:7px 0}.status-group .healthicon{width:27px;height:27px}
+.status-group .health.core-connection-row{grid-template-columns:54px 1fr auto;gap:12px}
+.status-group .healthicon.core-connection-icon{width:54px;height:54px;border-radius:50%;font-size:28px}.status-group summary .status{font-size:9px;padding:4px 7px}.health{display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center;padding:6px 0;border-bottom:1px solid #223343}.health:last-child{border:0}.healthicon{width:30px;height:30px;border-radius:9px;background:#1b3042;display:grid;place-items:center;color:var(--blue)}.health strong{font-size:12px;display:block}.health small{color:var(--muted);font-size:11px}.health-detail{display:block;margin-top:5px;line-height:1.65;color:#a9bdcd;overflow-wrap:anywhere}.health-detail code{font-family:Consolas,monospace;color:#d9eaf7;background:#0b1620;border:1px solid #26394b;border-radius:4px;padding:2px 4px;font-size:10px}.health-detail em{color:#e7b45e;font-style:normal}.health-test{margin:7px 7px 0 0;padding:5px 9px;font-size:10px}.health-test:disabled{opacity:.55;cursor:wait}.health-test-result{font-size:10px;margin-left:4px;color:var(--muted)}
+.status{font-size:10px;font-weight:700;letter-spacing:.05em;border-radius:20px;padding:5px 8px;white-space:nowrap}.primary-status{display:inline-flex;align-items:center;border:0;border-radius:5px;background:transparent;padding:3px 1px;font:700 11px/1.3 inherit;letter-spacing:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.primary-status.managed{color:#78bfff}.primary-status.eligible{color:#65d6a3}.primary-status.excluded,.primary-status.not-evaluated{color:#b5c0ca}.primary-status.attention{color:#ff7777}.primary-status.conflict{color:#f0bd68}.primary-status:hover{filter:brightness(1.18)}.ok{color:#79ddb1;background:#123329;border:1px solid #245b48}.warn{color:#f0c477;background:#382d19;border:1px solid #65502b}.neutral{color:#a9c0d4;background:#203243;border:1px solid #3a5268}
+.activity{display:grid}.event{display:grid;grid-template-columns:9px 1fr auto;gap:10px;padding:7px 0;border-bottom:1px solid #223343;align-items:start}.event:last-child{border:0}.dot{height:7px;width:7px;border-radius:50%;background:var(--blue);margin-top:6px}.event strong{font-size:12px;display:block}.event small{font-size:11px;color:var(--muted)}.event time{font-size:10px;color:#71889c;white-space:nowrap}
+.subnav{display:flex;gap:5px;border-bottom:1px solid var(--line);margin:-3px 0 13px;overflow:auto}.subnav button{border:0;background:none;color:var(--muted);padding:12px 16px;white-space:nowrap;border-bottom:2px solid transparent;font-size:12px;font-weight:600}.subnav button.active{color:#fff;border-color:var(--cyan)}
+.panel{display:none}.panel.active{display:block}
+.device-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.steps{padding:17px 14px;height:max-content;position:sticky;top:96px}.steps h3{font-size:11px;letter-spacing:.12em;color:#9eb4c6;margin:2px 8px 14px}.step{display:flex;gap:11px;padding:11px 9px;border-radius:9px;margin:3px 0;cursor:pointer;border:1px solid transparent}.step:hover{background:#172a3b}.step.active{background:#1b354a;border-color:#315c7b}.stepnum{width:25px;height:25px;border-radius:50%;border:1px solid #496075;display:grid;place-items:center;color:#b5c7d6;font-size:11px;flex:none}.step.done .stepnum{background:#164333;border-color:#286b50;color:#7ce0b4}.step.active .stepnum{background:#2a79ae;border-color:#5baee6;color:white}.step strong{display:block;font-size:12px}.step small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.content{padding:21px}.content h2{margin:0;font-size:18px}.content .lead{color:var(--muted);font-size:12px;margin:5px 0 16px}.progress{height:5px;border-radius:8px;background:#26394a;margin:13px 0 18px;overflow:hidden}.progress span{display:block;height:100%;width:33%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:8px}
+.toolbar{display:flex;gap:9px;align-items:center;margin-bottom:13px;flex-wrap:wrap}.search{background:#0d1823;border:1px solid var(--line2);border-radius:8px;padding:9px 11px;color:var(--text);width:min(280px,100%);outline:none}.search:focus{border-color:var(--blue)}.select{background:#0d1823;border:1px solid var(--line2);border-radius:8px;padding:9px;color:var(--text)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;border-collapse:collapse;min-width:620px}th{text-align:left;font-size:10px;color:#8ea5b8;text-transform:uppercase;letter-spacing:.1em;background:#142231;padding:12px 13px;font-weight:700}td{padding:13px;border-top:1px solid #233646;font-size:12px}tr:hover td{background:#172737}tr.selected td{background:#183148}.device-name{font-weight:650}.device-meta{color:var(--muted);font-size:10px;margin-top:3px}.type{color:#b9cadd;font-size:11px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}.detailbox{padding:14px;border:1px solid var(--line);background:#101c28;border-radius:10px}.detailbox label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}.detailbox strong{font-size:13px}
+.hint{border:1px dashed #3a5268;border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:12px}.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:17px;color:#71889b;font-size:10px}
+.loading-banner{display:flex;align-items:center;gap:12px;padding:12px 15px;margin:0 0 13px;border:1px solid #31516a;border-radius:10px;background:#112536;color:#d9eaf7}.loading-banner small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.spinner{width:18px;height:18px;border:2px solid #36546c;border-top-color:var(--cyan);border-radius:50%;animation:spin .85s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}.loading-banner.done{display:none}.toast{position:fixed;right:24px;bottom:22px;background:#17382f;border:1px solid #34775d;color:#b1f0d2;padding:12px 16px;border-radius:9px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:900px){.topbar{padding:0 16px;gap:12px}.brand{min-width:auto}.brand small{display:none}.nav button{padding:0 11px}main{padding:22px 16px}.dashboard-grid{grid-template-columns:1fr}.device-layout{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:650px){.topbar{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 13px}.brand{flex:1}.nav{order:3;flex-basis:100%;height:42px;overflow:auto}.nav button{padding:0 13px}.topright{margin-left:auto}.system-pill{display:none}.pagehead{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.device-layout{grid-template-columns:1fr}.steps{position:static}.content{padding:15px}.detail-grid{grid-template-columns:1fr}}
+
+.sort-head{border:0;background:transparent;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.sort-head:hover{color:var(--cyan)}.sort-head span{color:#8da4b8;font-size:13px;min-width:13px;font-weight:800}.sort-head[aria-sort="ascending"] span,.sort-head[aria-sort="descending"] span{color:var(--cyan)}
+.stage-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 18px}.stage-card{padding:18px;text-align:left;width:100%;color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}.stage-card:hover{border-color:#4c83a8;transform:translateY(-2px)}.stage-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.stage-number{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--blue)}.stage-card h3{font-size:16px;margin:9px 0 5px}.stage-card p{font-size:12px;color:var(--muted);min-height:36px;margin:0 0 13px}.stage-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:11px}.stage-count{font-size:11px;color:#c4d6e5}.stage-open{font-size:11px;font-weight:700;color:var(--cyan)}.stage-workspace{display:none}.stage-workspace.active{display:block}.stage-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}.stage-table-card{padding:18px}.stage-empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:10px;font-size:12px}
+@media(max-width:900px){.stage-overview{grid-template-columns:1fr 1fr}}@media(max-width:650px){.stage-overview{grid-template-columns:1fr}}.table-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 2px 2px;color:var(--muted,#91a4b8);font-size:11px}.pagination-controls{display:flex;align-items:center;gap:8px}.pagination-controls label{white-space:nowrap}.page-size{min-width:68px;padding:6px 9px}.page-btn{padding:6px 10px;font-size:11px}.page-btn:disabled{opacity:.38;cursor:not-allowed}.page-number{min-width:74px;text-align:center;font-variant-numeric:tabular-nums}.pagination-info{font-variant-numeric:tabular-nums}
+
+.policy-note{font-size:11px;color:var(--cyan);margin-top:6px}.policy-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px}.policy-selectall,.policy-options label{display:flex;align-items:flex-start;gap:9px;color:var(--text);font-size:12px}.policy-selectall input,.policy-options input,.policy-category input{accent-color:#42a9d9;margin-top:2px}.policy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.policy-category{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#0e1a26;font-size:12px}.policy-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.policy-options small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.policy-summary{border:1px solid var(--line);background:#0e1a26;border-radius:9px;padding:12px;color:#b9cadd;font-size:12px}.policy-summary strong{color:var(--text)}
+@media(max-width:900px){.policy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.policy-grid,.policy-options{grid-template-columns:1fr}}
+
+
+.policy-responsibilities .detailbox{min-height:104px}
+.policy-admin-section{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.policy-admin-section>h2{margin:0 0 4px;font-size:16px}
+.policy-admin-section>.lead{margin:0 0 12px}
+.selection-requirements-card{border-color:#36546c;background:linear-gradient(145deg,#14283a,#101c28)}
+.selection-requirements-card .btn{margin-top:10px;font-size:11px;padding:7px 10px}
+.selection-editor{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+
+
+.issue-list{display:grid;gap:9px}.issue-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.issue-item:last-child{border:0}.issue-link{color:var(--blue);text-decoration:underline;text-decoration-color:#47799c;text-underline-offset:3px}.issue-link:hover{color:#8bc9f2}.stage-card{cursor:pointer;text-align:left;color:inherit}.stage-card:focus-visible,.nav button:focus-visible,.subnav button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* v0.7.3 appearance and settings */
+.statstamp{border-top:1px solid var(--line);margin-top:12px;padding-top:9px;color:var(--muted);font-size:10px;line-height:1.4}
+.overview-stats .stat{min-height:145px;display:flex;flex-direction:column}.overview-stats .statfoot{min-height:30px}.core-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:7px 2px}.core-summary strong{display:block;font-size:13px}.core-summary small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.module-summary{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}.settings-card{margin-bottom:15px}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-top:1px solid var(--line)}.setting-row strong,.setting-row small{display:block}.setting-row small{color:var(--muted);font-size:11px;margin-top:4px}.setting-row select{min-width:190px}.settings-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--line);margin-top:8px}
+body[data-theme="light"]{--bg:#edf2f6;--panel:#fff;--panel2:#f5f8fb;--panel3:#eaf0f5;--line:#d5dfe8;--line2:#bdcbd8;--text:#1d2b38;--muted:#627587;--blue:#2678b8;--cyan:#168f91;--green:#16865e;--amber:#a86a12;--red:#b63e3e;--shadow:0 8px 24px #23384a12;background:#edf2f6;color:#1d2b38}
+body[data-theme="light"] .topbar{background:#ffffffed;border-color:#d5dfe8}
+body[data-theme="light"] .nav button.active{color:#1d2b38}
+body[data-theme="light"] .gear,body[data-theme="light"] .btn{background:#f5f8fb;color:#263b4d;border-color:#bdcbd8}
+body[data-theme="light"] .btn:hover{background:#e8f0f6}
+body[data-theme="light"] .card{background:linear-gradient(155deg,#fff,#f8fafc);border-color:#d5dfe8;box-shadow:0 8px 24px #23384a12}
+body[data-theme="light"] .status-group{background:#f7fafc;border-color:#d5dfe8}
+body[data-theme="light"] .health{border-color:#e0e7ed}
+body[data-theme="light"] .healthicon{background:#e7f0f7;color:#2678b8}
+body[data-theme="light"] .health-detail{color:#435b70}
+body[data-theme="light"] .health-detail code{color:#24394c;background:#edf3f7;border-color:#d5dfe8}
+body[data-theme="light"] .ok{color:#176c4c;background:#e4f4ed;border-color:#b9e0ce}
+body[data-theme="light"] .warn{color:#85550f;background:#fbf1dc;border-color:#ead4a5}
+body[data-theme="light"] .neutral{color:#4d657a;background:#eaf0f5;border-color:#d1dce5}
+body[data-theme="light"] .event{border-color:#e0e7ed}
+body[data-theme="light"] .event time{color:#718394}
+body[data-theme="light"] .step:hover{background:#edf3f7}
+body[data-theme="light"] .step.active{background:#e5f0f8;border-color:#b7d2e6}
+body[data-theme="light"] .stepnum{border-color:#bdcbd8;color:#526b7f}
+body[data-theme="light"] .step.active .stepnum{color:#fff}
+body[data-theme="light"] .subnav{border-color:#d5dfe8}
+body[data-theme="light"] .subnav button.active{color:#1d2b38}
+body[data-theme="light"] .tablewrap{border-color:#d5dfe8}
+body[data-theme="light"] th{background:#edf3f7;color:#526b7f}
+body[data-theme="light"] td{border-color:#e0e7ed}
+body[data-theme="light"] tr:hover td{background:#f2f7fa}
+body[data-theme="light"] tr.selected td{background:#e6f1f8}
+body[data-theme="light"] .search,body[data-theme="light"] .select{background:#fff;color:#1d2b38;border-color:#bdcbd8}
+body[data-theme="light"] .detailbox{background:#f7fafc;border-color:#d5dfe8}
+body[data-theme="light"] .hint{border-color:#bdcbd8}
+body[data-theme="light"] .loading-banner{background:#eaf3f9;color:#263b4d;border-color:#c6dce9}
+body[data-theme="light"] .loading-banner small{color:#627587}
+body[data-theme="light"] .progress{background:#dce6ee}
+body[data-theme="light"] .status-group .healthicon{background:#e7f0f7}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+ <div class="brand"><div class="logo">A</div><div><strong>ALEXA MANAGER ADVANCED</strong><small>INTELLIGENT DEVICE MANAGEMENT</small></div></div>
+ <nav class="nav" id="mainNav">
+  <button class="active" data-page="control">Control Center</button>
+  <button data-page="inventory">Device Management</button>
+  <button data-page="intelligence">Intelligence</button>
+  <button data-page="operations">Monitoring &amp; Analysis</button>
+ </nav>
+ <div class="topright"><span class="system-pill">LOCAL CONSOLE</span><button class="gear" title="Settings" aria-label="Settings" onclick="openSettings()">⚙</button></div>
+</header>
+<main>
+<section id="control" class="workspace active">
+ <div class="pagehead"><div><div class="eyebrow">AMA OVERVIEW</div><h1>Control Center</h1><div class="sub">A clear view of AMA status, device inventory, and anything that needs attention.</div></div><div class="actions"><button class="btn primary" onclick="showInventory('existing')">＋ View Devices</button></div></div>
+ <div class="subnav" id="controlTabs">
+  <button class="active" data-panel="overview">Overview</button>
+  <button data-panel="health">Health</button>
+  <button data-panel="activity">Activity</button>
+ </div>
+ <div id="liveLoading" class="loading-banner" role="status" aria-live="polite"><span class="spinner"></span><div><strong>Gathering live system information…</strong><small>Contacting the local AMA NAS service. The NAS coordinates Hubitat, Amazon, storage, and monitoring data.</small></div></div>
+ <div id="overview" class="panel active">
+ <div class="grid stats overview-stats">
+  <div class="card stat"><div class="statlabel">Hubitat</div><div class="statnum" id="potentialCount">—</div><div class="statfoot">Devices in the Hubitat inventory</div><div class="statstamp" id="hubitatInventoryStamp">Last checked: waiting for inventory</div></div>
+  <div class="card stat"><div class="statlabel">Available / In Process</div><div class="statnum" id="availableCount">—</div><div class="statfoot">Eligible to bridge or already being prepared</div><div class="statstamp" id="availableInventoryStamp">Based on current Hubitat inventory</div></div>
+  <div class="card stat"><div class="statlabel">Alexa</div><div class="statnum" id="existingCount">—</div><div class="statfoot">Bridged and verified working on both sides</div><div class="statstamp" id="alexaInventoryStamp">Requires current Alexa reconciliation</div></div>
+ </div>
+ <div class="grid dashboard-grid">
+  <div class="card section-card"><div class="cardhead"><h2>Operational Status</h2><span>Core connection status</span></div>
+   <div class="core-summary"><div><strong>Core Connections</strong><small id="coreConnectionSummary">Checking verified connection status…</small></div><button class="btn" onclick="showControlPanel('health')" id="coreConnectionButton">Checking…</button></div><div class="core-summary module-summary"><div><strong>Modules</strong><small id="moduleSummaryText">Checking AMA module status…</small></div><button class="btn" onclick="showControlPanel('health')" id="moduleSummaryButton">Checking…</button></div>
+  </div>
+  <div class="card section-card"><div class="cardhead"><h2>Recent activity</h2><span>Latest events</span></div>
+   <div class="activity">
+    <div class="event"><i class="dot"></i><div><strong>Console prototype opened</strong><small>Interface preview — sample activity</small></div><time>Now</time></div>
+    <div class="event"><i class="dot"></i><div><strong>Device lifecycle ready for review</strong><small>Hubitat discovery, Preparation, and Exposure</small></div><time>—</time></div>
+    <div class="event"><i class="dot"></i><div><strong>Live connection not configured</strong><small>No credentials or API calls are included in this preview</small></div><time>—</time></div>
+   </div>
+  </div>
+ </div>
+ </div>
+ <div id="health" class="panel">
+  <div class="card section-card">
+   <div class="cardhead"><h2>System health</h2><span>Connection details and operational status</span></div>
+   <div class="toolbar" style="justify-content:flex-end;margin:0 0 10px"><button class="btn primary" id="testAllConnections" onclick="runAllConnectionTests()">Test All</button><span id="connectionTestSummary" class="health-test-result">Run individual tests or Test All to refresh connection evidence.</span></div><div class="status-groups" id="healthStatusGroups">
+    <details class="status-group" open><summary><span class="status-group-title">Core connections</span><span class="status-group-summary">Hubitat · NAS infrastructure · Amazon</span><span class="status neutral">GATHERING</span></summary><div class="health-list"></div></details>
+    
+    <details class="status-group"><summary><span class="status-group-title">AMA support modules</span><span class="status-group-summary">Four child modules</span><span class="status neutral">GATHERING</span></summary><div class="health-list"></div></details>
+   </div>
+   <p class="sub" style="margin-top:12px">Connection values are taken from the Console configuration and live AMA status. Values not exposed by the service are identified as unverified rather than guessed.</p>
+  </div>
+ </div>
+ <div id="activity" class="panel">
+  <div class="card section-card"><div class="cardhead"><h2>Activity history</h2><span>Events and changes</span></div>
+   <div class="activity">
+    <div class="event"><i class="dot"></i><div><strong>Console foundation created</strong><small>Initial interface scaffold is ready for API integration.</small></div><time>NOW</time></div>
+    <div class="event"><i class="dot"></i><div><strong>Device lifecycle defined</strong><small>Discovery → Preparation → Exposure.</small></div><time>DESIGN</time></div>
+    <div class="event"><i class="dot"></i><div><strong>Policies area established</strong><small>Definitions and Policies provide a home for AMA's reusable knowledge and rules.</small></div><time>DESIGN</time></div>
+    <div class="event"><i class="dot"></i><div><strong>Live data connection pending</strong><small>Live status is supplied by the private AMA service.</small></div><time>SETUP</time></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="inventory" class="workspace">
+ <div class="pagehead"><div><div class="eyebrow">DEVICE INVENTORY</div><h1>Device Management</h1><div class="sub">Find, understand, prepare, and manage every discovered Hubitat device.</div></div></div>
+ <div class="subnav" id="inventoryTabs">
+  <button class="active" data-panel="potential">Dashboard</button>
+  <button data-panel="existing">Device Inventory</button>
+ </div>
+
+ <div id="potential" class="panel active">
+  <div class="pagehead"><div><h2 style="font-size:19px;margin:0 0 4px">Device lifecycle</h2><div class="sub">A simple overview of the three stages every device moves through.</div><div class="policy-note" id="potentialPolicyNote">Based on active Hubitat Discovery Requirements.</div></div><button class="btn" onclick="refreshHubitatInventory()">↻ Refresh Hubitat inventory</button></div>
+
+  <div id="guidedOverview">
+   <div class="stage-overview">
+    <button class="card stage-card" onclick="showInventory('existing')"><div class="stage-card-top"><span class="stage-number">STAGE 01</span><span class="status ok">DISCOVERY</span></div><h3>Discovery</h3><p>Review all discovered Hubitat devices and determine which qualify for AMA consideration.</p><div class="stage-card-foot"><span class="stage-count"><strong id="stageDiscoveryCount">—</strong> devices discovered</span><span class="stage-open">Open Device Inventory →</span></div></button>
+    <button class="card stage-card" onclick="openGuidedStage('preparation')"><div class="stage-card-top"><span class="stage-number">STAGE 02</span><span class="status neutral">PREPARATION</span></div><h3>Preparation</h3><p>Review device capabilities, Alexa compatibility, spoken names, and readiness before approval.</p><div class="stage-card-foot"><span class="stage-count"><strong id="stagePreparationCount">—</strong> preparation records</span><span class="stage-open">Open Preparation →</span></div></button>
+    <button class="card stage-card" onclick="openGuidedStage('exposure')"><div class="stage-card-top"><span class="stage-number">STAGE 03</span><span class="status neutral">EXPOSURE</span></div><h3>Exposure</h3><p>Review prepared devices, approval, and their exposure to Alexa.</p><div class="stage-card-foot"><span class="stage-count"><strong id="stageExposureCount">—</strong> exposure observations</span><span class="stage-open">Open Exposure →</span></div></button>
+   </div>
+   <div class="hint">Discovery identifies devices. Preparation resolves compatibility and naming issues. Exposure makes prepared devices available to Alexa. Select a stage to review its work.</div>
+  </div>
+
+  <div id="stage-discovery" class="stage-workspace">
+   <div class="stage-toolbar"><div><h2>1. Discovery</h2><p class="lead">Every Hubitat device is included in Device Inventory. Hubitat Discovery Requirements determine eligibility, not whether a device is visible.</p></div><button class="btn ghost" onclick="showInventory('existing')">Open Device Inventory →</button></div>
+   <div class="card content">
+    <div class="toolbar"><input class="search" id="potentialSearch" placeholder="Search potential devices…" oninput="inventorySearchChanged('potential')"><select class="select" id="potentialFilter" onchange="inventorySearchChanged('potential')"><option value="all">All device types</option><option value="switches">Switches</option><option value="lights">Lights</option><option value="dimmers">Dimmers</option><option value="sensors">All sensors</option><option value="motion">Motion sensors</option><option value="contact">Contact sensors</option><option value="temperature">Temperature sensors</option><option value="humidity">Humidity sensors</option><option value="thermostats">Thermostats</option><option value="locks">Locks</option><option value="fans">Fans</option><option value="covers">Covers / blinds</option><option value="buttons">Buttons</option><option value="outlets">Outlets / plugs</option><option value="media">Media players</option></select><span class="sub" id="potentialSource" style="margin-left:auto;font-size:11px">Live Hubitat inventory</span></div>
+    <div class="tablewrap"><table><thead><tr><th><button class="sort-head" data-sort="name" onclick="toggleInventorySort('potential','name')">Hubitat device <span>↕</span></button></th><th><button class="sort-head" data-sort="type" onclick="toggleInventorySort('potential','type')">Primary device type <span>↕</span></button></th><th><button class="sort-head" data-sort="discovery" onclick="toggleInventorySort('potential','discovery')">Discovery <span>↕</span></button></th><th><button class="sort-head" data-sort="preparation" onclick="toggleInventorySort('potential','preparation')">Preparation <span>↕</span></button></th><th><button class="sort-head" data-sort="exposure" onclick="toggleInventorySort('potential','exposure')">Exposure <span>↕</span></button></th></tr></thead><tbody id="potentialRows"><tr><td colspan="5" class="type">Waiting for live Hubitat inventory…</td></tr></tbody></table></div><div class="table-pagination" id="potentialPagination"></div>
+    <div class="detail-grid" id="potentialDetail" style="display:none"><div class="detailbox"><label>Selected device</label><strong id="potentialName">—</strong></div><div class="detailbox"><label>Capability review</label><strong id="potentialAction">Choose a capability filter to inspect matching capabilities.</strong></div></div>
+    <div class="footer"><span>Live inventory supplied by Hubitat through the AMA Parent.</span><button class="btn ghost" onclick="showGuidedOverview()">← All lifecycle stages</button></div>
+   </div>
+  </div>
+
+  <div id="stage-preparation" class="stage-workspace">
+   <div class="stage-toolbar"><div><h2>2. Preparation</h2><p class="lead">Review devices being prepared, identify every issue, and work through possible resolutions.</p></div><button class="btn ghost" onclick="showGuidedOverview()">← All lifecycle stages</button></div>
+   <div class="card stage-table-card"><div class="tablewrap"><table><thead><tr><th>Hubitat device</th><th>Driver</th><th>Preparation status</th><th>Discovery status</th></tr></thead><tbody id="preparationRows"><tr><td colspan="4" class="type">Waiting for live Hubitat inventory…</td></tr></tbody></table></div></div>
+  </div>
+
+  <div id="stage-exposure" class="stage-workspace">
+   <div class="stage-toolbar"><div><h2>3. Exposure</h2><p class="lead">Review devices with preparation records or Amazon inventory observations. Amazon-reported exposure is shown separately from AMA management state.</p></div><button class="btn ghost" onclick="showGuidedOverview()">← All lifecycle stages</button></div>
+   <div class="card stage-table-card"><div class="tablewrap"><table><thead><tr><th>Hubitat device</th><th>Preparation status</th><th>Amazon exposure</th><th>Last verified</th></tr></thead><tbody id="exposureRows"><tr><td colspan="4" class="type">Waiting for live Hubitat / Amazon inventory…</td></tr></tbody></table></div></div>
+  </div>
+ </div>
+
+ <div id="existing" class="panel">
+  <div class="pagehead"><div><h2 style="font-size:19px;margin:0 0 4px">All Devices</h2><div class="sub">Every discovered Hubitat device appears here, including devices that do not currently qualify for AMA.</div></div><button class="btn" onclick="refreshHubitatInventory()">↻ Refresh Hubitat inventory</button></div>
+  <div class="card content">
+   <div class="toolbar"><input class="search" id="existingSearch" placeholder="Search all Hubitat devices…" oninput="inventorySearchChanged('existing')"><select class="select" id="inventoryStatusFilter" onchange="inventorySearchChanged('existing')"><option value="all">All device statuses</option><option value="managed">Managed</option><option value="eligible">Eligible</option><option value="excluded">Excluded</option><option value="unreviewed">Not yet evaluated</option></select><span class="sub" id="existingSource" style="margin-left:auto;font-size:11px">Live Hubitat / Amazon comparison</span></div>
+   <div class="tablewrap"><table><thead><tr><th><button class="sort-head" data-sort="name" onclick="toggleInventorySort('existing','name')">Hubitat device <span>↕</span></button></th><th><button class="sort-head" data-sort="type" onclick="toggleInventorySort('existing','type')">Primary device type <span>↕</span></button></th><th><button class="sort-head" data-sort="status" onclick="toggleInventorySort('existing','status')">Primary status <span>↕</span></button></th><th><button class="sort-head" data-sort="reason" onclick="toggleInventorySort('existing','reason')">Reason / issues <span>↕</span></button></th><th><button class="sort-head" data-sort="lifecycle" onclick="toggleInventorySort('existing','lifecycle')">Lifecycle <span>↕</span></button></th></tr></thead><tbody id="existingRows"><tr><td colspan="5" class="type">Waiting for live AMA inventory…</td></tr></tbody></table></div><div class="table-pagination" id="existingPagination"></div>
+   <div class="detail-grid" id="existingDetail" style="display:none">
+    <div class="detailbox"><label>Selected device</label><strong id="existingName">—</strong></div>
+    <div class="detailbox"><label>Hubitat Device Name</label><strong id="detailHubitatName">—</strong></div><div class="detailbox"><label>Hubitat Label</label><strong id="detailHubitatLabel">—</strong></div><div class="detailbox"><label>Alexa Device Name</label><strong id="detailAlexaName">Not assigned</strong></div><div class="detailbox"><label>Capabilities</label><strong id="detailCapabilities">—</strong></div><div class="detailbox"><label>Primary Status &amp; Reason</label><strong id="detailPrimaryStatus">Not yet evaluated</strong><p class="sub" id="detailReason">Evaluation details will appear here as AMA provides them.</p></div><div class="detailbox" style="grid-column:1/-1"><label>Identified issues</label><div id="detailIssues" class="issue-list"><span class="sub">No issue details supplied by the current AMA data.</span></div></div>
+   </div>
+   <div class="footer"><span>One row per discovered Hubitat device. Status and reasons are shown when supplied by AMA evaluation.</span><span>Select a device for details.</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="intelligence" class="workspace">
+ <div class="pagehead"><div><div class="eyebrow">AMA RULES &amp; KNOWLEDGE</div><h1>Intelligence</h1><div class="sub">Define the standards and decisions AMA uses when working with devices.</div></div></div>
+ <div class="subnav" id="intelligenceTabs">
+  <button class="active" data-panel="definitions">Overview</button>
+  <button data-panel="discoveryRules">Hubitat Discovery Requirements</button>
+  <button data-panel="preparationRules">Preparation Requirements</button>
+  <button data-panel="deviceTypeRules">Primary Device Types</button>
+  <button data-panel="namingRules">Naming &amp; Voice</button>
+  <button data-panel="exposureRules">Exposure &amp; Approval</button>
+  <button data-panel="ongoingRules">Ongoing Management</button>
+  <button data-panel="exceptionRules">Exceptions &amp; Overrides</button>
+ </div>
+ <div id="definitions" class="panel active">
+  <div class="card content"><h2>How AMA makes decisions</h2><p class="lead">These are the rules and shared knowledge that guide device discovery, preparation, and exposure. Individual device results remain in Device Management.</p>
+   <div class="detail-grid">
+    <div class="detailbox"><label>Discovery</label><strong>What devices should AMA consider?</strong><p class="sub">Device categories, capabilities, and inclusion criteria.</p></div>
+    <div class="detailbox"><label>Preparation</label><strong>What makes a device ready?</strong><p class="sub">Compatibility standards and preparation expectations.</p></div>
+    <div class="detailbox"><label>Primary Device Types</label><strong>How should AMA classify each driver?</strong><p class="sub">Map actual Hubitat drivers and their capabilities to a consistent, user-friendly device type.</p></div>
+    <div class="detailbox"><label>Naming &amp; Voice</label><strong>How should devices be identified?</strong><p class="sub">Hubitat names, labels, Alexa-facing names, and voice conventions.</p></div>
+    <div class="detailbox"><label>Exposure</label><strong>When may a device be exposed?</strong><p class="sub">Approval and exposure requirements.</p></div>
+    <div class="detailbox"><label>Ongoing Management</label><strong>What happens after exposure?</strong><p class="sub">Rules for changes and continued management.</p></div>
+    <div class="detailbox"><label>Exceptions</label><strong>When can normal rules be overridden?</strong><p class="sub">Explicit user-approved exceptions and overrides.</p></div>
+   </div>
+  </div>
+ </div>
+ <div id="discoveryRules" class="panel"><div class="card content"><h2>Hubitat Discovery Requirements</h2><p class="lead">Choose which discovered Hubitat devices qualify for consideration by AMA. Devices remain visible in the unified inventory even when excluded here.</p>
+  <div class="detailbox"><label>Device categories</label><div class="sub" style="margin-bottom:10px">A device qualifies when it matches at least one selected category. Categories can overlap because a device may provide several abilities.</div><div class="policy-actions"><label class="policy-selectall"><input type="checkbox" id="policySelectAll" checked onchange="setAllPolicyCategories(this.checked)"> Include all device categories</label><button class="btn ghost" type="button" onclick="resetSelectionRequirements()">Restore defaults</button></div><div class="policy-grid" id="policyCategoryList"></div></div>
+  <div class="detailbox" style="margin-top:14px"><label>Additional device criteria</label><div class="policy-options"><label><input type="checkbox" id="policyIncludeVirtual" checked onchange="saveSelectionRequirements()"><span><strong>Include virtual devices</strong><small>Virtual devices are identified from their reported driver and namespace metadata.</small></span></label><label><input type="checkbox" id="policyIncludeTiles" onchange="saveSelectionRequirements()"><span><strong>Include Tiles</strong><small>Dashboard tile devices are excluded unless you explicitly enable them.</small></span></label><label><input type="checkbox" id="policyIncludeUnclassified" checked onchange="saveSelectionRequirements()"><span><strong>Include other / unclassified devices</strong><small>Include devices whose reported capabilities do not match a selected category.</small></span></label></div></div>
+  <div class="policy-summary" id="policyEvaluationSummary">Waiting for live Hubitat inventory to evaluate these requirements.</div><div class="footer"><span>Discovery requirements affect eligibility, not inventory visibility.</span><span id="policySaveState">Default requirements</span></div>
+ </div></div>
+ <div id="preparationRules" class="panel"><div class="card content"><h2>Preparation Requirements</h2><p class="lead">Define what AMA should check and resolve before a device is considered ready for exposure.</p><div class="detail-grid"><div class="detailbox"><label>Compatibility</label><strong>Supported device capabilities</strong><p class="sub">Determine whether reported capabilities can be represented correctly to Alexa.</p></div><div class="detailbox"><label>Readiness</label><strong>Preparation completion</strong><p class="sub">Establish the conditions that must be satisfied or explicitly accepted.</p></div><div class="detailbox"><label>Issue handling</label><strong>Conflict resolution</strong><p class="sub">Identify issues, propose solutions, and verify each resolution independently.</p></div></div></div></div>
+ <div id="deviceTypeRules" class="panel"><div class="card content"><h2>Primary Device Type Assignment</h2><p class="lead">Review the Hubitat drivers actually present in your environment, inspect their reported capabilities, and assign the primary device type AMA should use in Discovery and Device Management.</p><div class="hint">This is a classification layer, not a replacement for capabilities. AMA continues to use the full capability list for eligibility, compatibility, preparation, and exposure decisions.</div><div class="toolbar" style="margin-top:14px"><input class="search" id="driverTypeSearch" placeholder="Search Hubitat drivers…" oninput="renderDriverTypeMappings()"><span class="sub" id="driverTypeSummary" style="margin-left:auto">Waiting for live Hubitat inventory…</span></div><div class="tablewrap"><table><thead><tr><th>Hubitat driver / type</th><th>Detected capabilities</th><th>Assigned primary device type</th><th>Devices</th></tr></thead><tbody id="driverTypeRows"><tr><td colspan="4" class="type">Waiting for live Hubitat inventory…</td></tr></tbody></table></div><div class="footer"><span id="driverTypeSaveState">Choose a type to apply it immediately. Changes are saved automatically in this browser; no Save button is required.</span><button class="btn ghost" onclick="resetDriverTypeMappings()">Reset assignments</button></div></div></div>
+ <div id="namingRules" class="panel"><div class="card content"><h2>Naming &amp; Voice</h2><p class="lead">Define how AMA evaluates names and prepares the name Alexa will use.</p><div class="detail-grid"><div class="detailbox"><label>Hubitat Device Name</label><strong>Original device name</strong><p class="sub">Retained as the device's Hubitat identity.</p></div><div class="detailbox"><label>Hubitat Label</label><strong>User-facing Hubitat label</strong><p class="sub">Retained independently from the device name.</p></div><div class="detailbox"><label>Alexa Device Name</label><strong>AMA-assigned Alexa name</strong><p class="sub">Can resolve voice ambiguity without changing the Hubitat name or label.</p></div><div class="detailbox"><label>Voice evaluation</label><strong>Potential command ambiguity</strong><p class="sub">Identify similar names, room-level ambiguity, and conflicts with other Alexa devices.</p></div></div></div></div>
+ <div id="exposureRules" class="panel"><div class="card content"><h2>Exposure &amp; Approval</h2><p class="lead">Define the conditions and approval needed before AMA makes a prepared device available to Alexa.</p><div class="hint">Exposure criteria and approval controls will be developed incrementally. Device-specific readiness and exposure state remain in Device Management.</div></div></div>
+ <div id="ongoingRules" class="panel"><div class="card content"><h2>Ongoing Management</h2><p class="lead">Define how AMA should handle changes after a device has been exposed.</p><div class="hint">Rules for capability changes, naming changes, availability, reevaluation, and maintenance will be developed as the workflow is exercised.</div></div></div>
+ <div id="exceptionRules" class="panel"><div class="card content"><h2>Exceptions &amp; Overrides</h2><p class="lead">Define how explicit user decisions can make exceptions to normal AMA requirements.</p><div class="hint">Accepted conflicts, manual inclusion or exclusion, and approved overrides will be handled here.</div></div></div>
+</section>
+
+<section id="operations" class="workspace">
+ <div class="pagehead"><div><div class="eyebrow">AMA OPERATIONS</div><h1>Monitoring &amp; Analysis</h1><div class="sub">Understand system health and see what the device evaluations reveal across your inventory.</div></div></div>
+ <div class="subnav" id="operationsTabs">
+  <button class="active" data-panel="monitoring">Monitoring</button>
+  <button data-panel="analytics">Reports</button>
+  <button data-panel="maintenance">Maintenance</button>
+ </div>
+ <div id="monitoring" class="panel active">
+  <div class="grid dashboard-grid">
+   <div class="card section-card"><div class="cardhead"><h2>Service health</h2><span>Current state</span></div><div class="health-list">
+    <div class="health"><div class="healthicon">⌂</div><div><strong>Hubitat Parent</strong><small>Heartbeat and communication</small></div><span class="status neutral">PENDING</span></div>
+    <div class="health"><div class="healthicon">▣</div><div><strong>NAS service</strong><small>API and telemetry gateway</small></div><span class="status neutral">PENDING</span></div>
+    <div class="health"><div class="healthicon">◉</div><div><strong>Amazon connection</strong><small>Authentication and Amazon device inventory</small></div><span class="status neutral">PENDING</span></div>
+    <div class="health"><div class="healthicon">◌</div><div><strong>InfluxDB</strong><small>Production telemetry via NAS</small></div><span class="status neutral">PENDING</span></div>
+   </div></div>
+   <div class="card section-card"><div class="cardhead"><h2>Recent operational events</h2></div><div class="hint">Live events, warnings, and errors will appear here when the Console is connected.</div></div>
+  </div>
+ </div>
+ <div id="analytics" class="panel">
+  <div class="card content"><h2>Inventory &amp; rule findings</h2><p class="lead">A summary view of patterns across the inventory. These reports help identify groups of devices that may need attention; open Device Management to work on individual devices.</p><div class="grid stats"><div class="card stat"><div class="statlabel">Hubitat inventory</div><div class="statnum" id="reportDeviceCount">—</div><div class="statfoot">All Hubitat inventory records</div></div><div class="card stat"><div class="statlabel">Missing names</div><div class="statnum" id="reportMissingNames">—</div><div class="statfoot">Name-quality report · evaluation pending</div></div><div class="card stat"><div class="statlabel">Potential voice conflicts</div><div class="statnum" id="reportVoiceConflicts">—</div><div class="statfoot">Relationship checks · evaluation pending</div></div></div><div class="detail-grid"><div class="detailbox"><label>Example report</label><strong>Devices without useful names</strong><p class="sub">Identify devices with missing or unhelpful names across the full inventory.</p></div><div class="detailbox"><label>Example report</label><strong>Potential voice ambiguity</strong><p class="sub">Find similar device names that could make spoken commands unclear.</p></div><div class="detailbox"><label>Example report</label><strong>Preparation issues</strong><p class="sub">Summarize unsupported capabilities and unresolved preparation issues.</p></div><div class="detailbox"><label>Example report</label><strong>Hubitat discovery exclusions</strong><p class="sub">Show how many devices are excluded by active Hubitat Discovery Requirements.</p></div></div><div class="footer"><span>Summary reporting only — no inventory-wide rule editor or duplicate device controls here.</span><span>Detailed evaluation reporting can grow over time.</span></div></div>
+ </div>
+ <div id="maintenance" class="panel">
+  <div class="card section-card"><div class="cardhead"><h2>Maintenance</h2><span>Ongoing device and integration care</span></div><p class="sub">Review existing devices that need attention, resolve integration discrepancies, and maintain the AMA services.</p><div class="hint">Maintenance actions will be organized here without duplicating the Guided Enrollment workflow.</div></div>
+ </div>
+</section>
+<section id="settings" class="workspace">
+ <div class="pagehead"><div><div class="eyebrow">CONSOLE PREFERENCES</div><h1>Settings</h1><div class="sub">Configure the appearance of this Console. Changes take effect when you save.</div></div><div class="actions"><button class="btn ghost" onclick="returnFromSettings()">← Back to Console</button></div></div>
+ <div class="card content settings-card">
+  <h2>Display</h2><p class="lead">Choose how AMA Console should look in this browser.</p>
+  <div class="setting-row"><div><strong>Display mode</strong><small>Choose a light, dark, or system-matched appearance.</small></div><select class="select" id="displayMode"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use system setting</option></select></div>
+  <div class="setting-row"><div><strong>Timestamp format</strong><small>Choose how dates and times appear throughout the Console.</small></div><select class="select" id="timeFormat"><option value="us-short">US date &amp; time (11/19/2026, 10:53 AM)</option><option value="us-long">US long date &amp; time (November 19, 2026, 10:53 AM)</option><option value="us-24">US date &amp; 24-hour time (11/19/2026, 10:53)</option><option value="date-only">US date only (11/19/2026)</option><option value="time-only">Time only (10:53 AM)</option></select></div>
+  <div class="settings-actions"><span id="settingsSaveState" class="sub">Changes are not saved yet.</span><div><button class="btn ghost" onclick="resetSettingsDraft()">Discard changes</button> <button class="btn primary" onclick="saveSettings()">Save</button></div></div>
+ </div>
+ <div class="card content settings-card"><h2>More settings</h2><p class="lead">This is the home for future Console preferences, including optional local security controls. No security behavior is being changed in this revision.</p></div>
+</section>
+<div class="footer"><span>AMA Console · v0.7.10</span><span>Private LAN Console · Hubitat remains authoritative · Live data</span></div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="console-config.js"></script>
+<script>
+const pages=[...document.querySelectorAll('.workspace')];
+function go(id){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));pages.forEach(p=>p.classList.toggle('active',p.id===id));window.scrollTo({top:0,behavior:'smooth'});}
+let previousPage='control';let savedDisplayMode='light';let displayModeDraft='light';let savedTimeFormat='us-short';let timeFormatDraft='us-short';
+function effectiveTheme(mode){if(mode==='system')return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';return mode;}
+function applyDisplayMode(mode){document.body.dataset.theme=effectiveTheme(mode);}
+function loadDisplayMode(){try{savedDisplayMode=localStorage.getItem('amaConsoleDisplayMode')||'light';savedTimeFormat=localStorage.getItem('amaConsoleTimeFormat')||'us-short';}catch(e){savedDisplayMode='light';savedTimeFormat='us-short';}displayModeDraft=savedDisplayMode;timeFormatDraft=savedTimeFormat;applyDisplayMode(savedDisplayMode);}
+function openSettings(){const active=document.querySelector('.workspace.active');if(active&&active.id!=='settings')previousPage=active.id;displayModeDraft=savedDisplayMode;timeFormatDraft=savedTimeFormat;document.getElementById('displayMode').value=displayModeDraft;document.getElementById('timeFormat').value=timeFormatDraft;document.getElementById('settingsSaveState').textContent='Saved preferences loaded.';go('settings');}
+function returnFromSettings(){go(previousPage||'control');}
+function resetSettingsDraft(){displayModeDraft=savedDisplayMode;document.getElementById('displayMode').value=savedDisplayMode;document.getElementById('timeFormat').value=savedTimeFormat;applyDisplayMode(savedDisplayMode);document.getElementById('settingsSaveState').textContent='Unsaved changes discarded.';}
+function saveSettings(){const mode=document.getElementById('displayMode').value;const timeFormat=document.getElementById('timeFormat').value;try{localStorage.setItem('amaConsoleDisplayMode',mode);localStorage.setItem('amaConsoleTimeFormat',timeFormat);savedDisplayMode=mode;displayModeDraft=mode;savedTimeFormat=timeFormat;timeFormatDraft=timeFormat;applyDisplayMode(mode);document.getElementById('settingsSaveState').textContent='Saved in this browser.';renderActivity(consoleSnapshot||{});if(consoleSnapshot)renderHealth(consoleSnapshot);toast('Display preferences saved.');}catch(e){document.getElementById('settingsSaveState').textContent='Could not save. Check browser storage settings.';toast('Could not save display preference.');}}
+function showControlPanel(panel){go('control');document.querySelectorAll('#controlTabs button').forEach(b=>b.classList.toggle('active',b.dataset.panel===panel));document.querySelectorAll('#control > .panel').forEach(p=>p.classList.toggle('active',p.id===panel));}
+
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+function bindTabs(navId,containerSelector){document.querySelectorAll('#'+navId+' button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#'+navId+' button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll(containerSelector+' > .panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.panel));}));}
+bindTabs('controlTabs','#control');bindTabs('inventoryTabs','#inventory');bindTabs('intelligenceTabs','#intelligence');bindTabs('operationsTabs','#operations');
+function showInventory(which){go('inventory');document.querySelectorAll('#inventoryTabs button').forEach(b=>{b.classList.toggle('active',b.dataset.panel===which)});document.querySelectorAll('#inventory > .panel').forEach(p=>p.classList.toggle('active',p.id===which));}
+function showGuidedOverview(){document.getElementById('guidedOverview').style.display='block';document.querySelectorAll('#potential .stage-workspace').forEach(p=>p.classList.remove('active'));}
+function openGuidedStage(stage){document.getElementById('guidedOverview').style.display='none';document.querySelectorAll('#potential .stage-workspace').forEach(p=>p.classList.toggle('active',p.id==='stage-'+stage));if(stage==='preparation'||stage==='exposure')renderLifecycleStage(stage);}
+function renderLifecycleStage(stage){
+ const items=inventoryState.existing.items||[];
+ if(stage==='preparation'){
+  const rows=items.filter(x=>Object.keys(x.record||{}).length>0);
+  document.getElementById('preparationRows').innerHTML=rows.length?rows.map(({id,d,record})=>{const status=record.readinessStatus||record.preparationStatus||'RECORDED';return `<tr><td><strong>${esc(d.hubitatLabel||d.hubitatName||('Hubitat device '+id))}</strong><div class="device-meta">Hubitat ID ${esc(id)}</div></td><td class="type">${esc(d.driverType||'Unknown driver')}</td><td>${statusPill(String(status).replaceAll('_',' '),'ok')}</td><td>${statusPill(d.verificationStatus||'RECORDED','neutral')}</td></tr>`;}).join(''):'<tr><td colspan="4"><div class="stage-empty">No preparation records are currently reported by the AMA Parent.</div></td></tr>';
+ }
+ if(stage==='exposure'){
+  const rows=items;
+  document.getElementById('exposureRows').innerHTML=rows.length?rows.map(({id,d,record,exposure})=>{const prep=record.readinessStatus||record.preparationStatus||(hasPreparationManagement({id,d,record,exposure})?'RECORDED':'NOT REVIEWED');const observed=exposure.length?exposure.map(e=>e.owner||'Amazon').join(', '):'NOT OBSERVED';return `<tr><td><strong>${esc(d.hubitatLabel||d.hubitatName||('Hubitat device '+id))}</strong><div class="device-meta">Hubitat ID ${esc(id)} · ${esc(d.driverType||'Unknown driver')}</div></td><td>${statusPill(String(prep).replaceAll('_',' '),Object.keys(record).length?'ok':'warn')}</td><td>${statusPill(observed,exposure.length?'ok':'neutral')}</td><td class="type">${esc(formatUsDateTime(d.lastVerifiedAt||d.detectedAt))}</td></tr>`;}).join(''):'<tr><td colspan="4"><div class="stage-empty">No preparation or Amazon exposure records are currently reported.</div></td></tr>';
+ }
+}
+function selectInventoryDevice(id){const item=inventoryState.existing.items.find(x=>String(x.id)===String(id));if(!item)return;document.querySelectorAll('#existingRows tr').forEach(r=>r.classList.toggle('selected',r.dataset.id===String(id)));const d=item.d||{},r=item.record||{};document.getElementById('existingDetail').style.display='grid';document.getElementById('existingName').textContent=d.hubitatLabel||d.hubitatName||('Hubitat device '+id);document.getElementById('detailHubitatName').textContent=d.hubitatName||'—';document.getElementById('detailHubitatLabel').textContent=d.hubitatLabel||'—';document.getElementById('detailAlexaName').textContent=r.alexaDeviceName||r.exposedName||'Not assigned';document.getElementById('detailCapabilities').textContent=(d.capabilities||[]).join(', ')||d.driverType||'Not reported';document.getElementById('detailPrimaryStatus').textContent=primaryStatusForItem(item);document.getElementById('detailReason').textContent=primaryStatusReason(item);const issues=Array.isArray(r.issues)?r.issues:(Array.isArray(d.issues)?d.issues:[]);document.getElementById('detailIssues').innerHTML=issues.length?issues.map((issue,i)=>{const title=typeof issue==='string'?issue:(issue.title||issue.reason||issue.type||('Issue '+(i+1)));const description=typeof issue==='string'?'':(issue.description||issue.detail||'');const state=typeof issue==='string'?'Identified':(issue.status||'Identified');return `<div class="issue-item"><div><strong>${esc(title)}</strong>${description?`<div class="sub">${esc(description)}</div>`:''}</div>${statusPill(state,'warn')}</div>`;}).join(''):'<span class="sub">No separate issue details are currently supplied. AMA can list multiple independent issues here as evaluation data becomes available.</span>';}
+function selectExisting(row,name){selectInventoryDevice(row.dataset.id);}
+let toastTimer;function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800);}
+
+
+// Live Console data layer. Device commands are intentionally not generalized here.
+const AMA_API_BASE = (window.AMA_CONSOLE_CONFIG?.apiBase || '').replace(/\/$/, '');
+const AMA_API_KEY = window.AMA_CONSOLE_CONFIG?.apiKey || '';
+let consoleSnapshot = null;
+function apiHeaders(){return {'Authorization':'Bearer '+AMA_API_KEY,'Accept':'application/json','Content-Type':'application/json'};}
+async function apiRequest(path, options={}){
+ if(!AMA_API_BASE || !AMA_API_KEY) throw new Error('Console API settings are not configured.');
+ const response=await fetch(AMA_API_BASE+path,{...options,headers:{...apiHeaders(),...(options.headers||{})}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok) throw new Error(data.message||data.error||('HTTP '+response.status));
+ return data;
+}
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function statusPill(value,kind='neutral'){return `<span class="status ${kind}">${esc(value)}</span>`;}
+function formatUsDateTime(value){if(!value)return 'Not recorded';const d=new Date(value);if(Number.isNaN(d.getTime()))return String(value);const opts={};if(savedTimeFormat==='us-long'){Object.assign(opts,{month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});}else if(savedTimeFormat==='us-24'){Object.assign(opts,{month:'numeric',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});}else if(savedTimeFormat==='date-only'){Object.assign(opts,{month:'numeric',day:'numeric',year:'numeric'});}else if(savedTimeFormat==='time-only'){Object.assign(opts,{hour:'numeric',minute:'2-digit'});}else{Object.assign(opts,{month:'numeric',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});}return d.toLocaleString('en-US',opts);}
+function setConnection(ok,message){const pill=document.getElementById('connectionPill');if(pill){pill.textContent=ok?'CONNECTED':'CONNECTION ISSUE';pill.style.borderColor=ok?'#28694f':'#76502b';pill.style.background=ok?'#102b25':'#382d19';pill.style.color=ok?'#7ce0b4':'#f0c477';}}
+function toggleSelectionRequirementsEditor(){const el=document.getElementById('selectionRequirementsEditor');if(!el)return;const opening=el.style.display==='none'||!el.style.display;el.style.display=opening?'block':'none';if(opening){renderSelectionRequirements();el.scrollIntoView({behavior:'smooth',block:'nearest'});}}
+const SELECTION_REQUIREMENTS_KEY='ama.selectionRequirements.v1';
+const POLICY_CATEGORIES=[
+ {key:'switches',label:'Switches',terms:['switch']},
+ {key:'lightDimmable',label:'Light - Dimmable',terms:['light - dimmable','dimmable light','levelcontrol','dimmer']},
+ {key:'lightCT',label:'Light - Color Temperature (CT)',terms:['light - color temperature','colortemperature','color temperature','color temp']},
+ {key:'lightRGBW',label:'Light - RGBW / Color',terms:['light - rgbw','rgbw','colorcontrol','colormode','hue','saturation']},
+ {key:'dimmers',label:'Dimmers',terms:['dimmer','levelcontrol','dimming']},
+ {key:'motion',label:'Motion sensors',terms:['motion sensor','motionsensor','motion','occupancy']},
+ {key:'contact',label:'Contact sensors',terms:['contact sensor','contactsensor','contact']},
+ {key:'presence',label:'Presence sensors',terms:['presence sensor','presence']},
+ {key:'temperature',label:'Temperature sensors',terms:['temperature sensor','temperaturemeasurement','temperature','thipl']},
+ {key:'humidity',label:'Humidity sensors',terms:['humidity sensor','humiditymeasurement','humidity']},
+ {key:'illuminance',label:'Illuminance sensors',terms:['illuminance sensor','illuminance','lux']},
+ {key:'otherSensors',label:'Other sensors',terms:['other sensor','smoke / co','water / leak']},
+ {key:'thermostats',label:'Thermostats',terms:['thermostat']},
+ {key:'locks',label:'Locks',terms:['lock']},
+ {key:'fans',label:'Fans',terms:['fan']},
+ {key:'covers',label:'Covers / blinds',terms:['window covering','windowshade','windowcovering','blind','shade','cover']},
+ {key:'buttons',label:'Buttons',terms:['button','pushable','holdable','rotary']},
+ {key:'controllers',label:'Controllers',terms:['controller','remote','gamepad','scene controller']},
+ {key:'outlets',label:'Outlets / plugs',terms:['outlet','plug','powermeter','energymeter']},
+ {key:'media',label:'Media players',terms:['musicplayer','audio','media','speaker']},
+ {key:'switchRelay',label:'Switch - Relay',terms:['switch - relay','relay','switchrelay']},
+ {key:'garageDoorOpeners',label:'Garage Door Openers',terms:['garage door opener','garagedoorcontrol','garagedoor']}
+];
+// Relay-only devices and dashboard tiles are deliberately excluded until the user opts in.
+const defaultSelectionRequirements=()=>({categories:POLICY_CATEGORIES.filter(x=>x.key!=='switchRelay').map(x=>x.key),includeVirtual:true,includeTiles:false,includeUnclassified:true});
+let selectionRequirements=loadSelectionRequirements();
+function loadSelectionRequirements(){try{const v=JSON.parse(localStorage.getItem(SELECTION_REQUIREMENTS_KEY)||'null');if(!v||!Array.isArray(v.categories))return defaultSelectionRequirements();if(v.schemaVersion!==2){const migrated=defaultSelectionRequirements();for(const c of POLICY_CATEGORIES){if(v.categories.includes(c.key))migrated.categories=migrated.categories.filter(k=>k!==c.key); }return migrated;}return {categories:POLICY_CATEGORIES.map(x=>x.key).filter(k=>v.categories.includes(k)),includeVirtual:v.includeVirtual!==false,includeTiles:v.includeTiles===true,includeUnclassified:v.includeUnclassified!==false};}catch(e){return defaultSelectionRequirements();}}
+function saveSelectionRequirements(){
+ const checked=[...document.querySelectorAll('[data-policy-category]')].filter(x=>x.checked).map(x=>x.dataset.policyCategory);
+ selectionRequirements={schemaVersion:2,categories:checked,includeVirtual:document.getElementById('policyIncludeVirtual').checked,includeTiles:document.getElementById('policyIncludeTiles').checked,includeUnclassified:document.getElementById('policyIncludeUnclassified').checked};
+ try{localStorage.setItem(SELECTION_REQUIREMENTS_KEY,JSON.stringify(selectionRequirements));document.getElementById('policySaveState').textContent='Saved in this browser';}catch(e){document.getElementById('policySaveState').textContent='Could not save';}
+ syncPolicyControls();if(consoleSnapshot)renderPotential(consoleSnapshot);
+}
+function syncPolicyControls(){
+ document.querySelectorAll('[data-policy-category]').forEach(x=>x.checked=selectionRequirements.categories.includes(x.dataset.policyCategory));
+ const all=selectionRequirements.categories.length===POLICY_CATEGORIES.length;const selectAll=document.getElementById('policySelectAll');if(selectAll)selectAll.checked=all;
+ const virt=document.getElementById('policyIncludeVirtual'),tiles=document.getElementById('policyIncludeTiles'),unknown=document.getElementById('policyIncludeUnclassified');if(virt)virt.checked=selectionRequirements.includeVirtual;if(tiles)tiles.checked=selectionRequirements.includeTiles===true;if(unknown)unknown.checked=selectionRequirements.includeUnclassified;
+}
+function renderSelectionRequirements(){
+ const host=document.getElementById('policyCategoryList');if(!host)return;
+ host.innerHTML=POLICY_CATEGORIES.map(c=>`<label class="policy-category"><input type="checkbox" data-policy-category="${c.key}" ${selectionRequirements.categories.includes(c.key)?'checked':''} onchange="saveSelectionRequirements()"><span>${esc(c.label)}</span></label>`).join('');
+ document.getElementById('policyIncludeVirtual').checked=selectionRequirements.includeVirtual;document.getElementById('policyIncludeTiles').checked=selectionRequirements.includeTiles===true;document.getElementById('policyIncludeUnclassified').checked=selectionRequirements.includeUnclassified;
+ document.getElementById('policySaveState').textContent=localStorage.getItem(SELECTION_REQUIREMENTS_KEY)?'Saved in this browser':'Default requirements';syncPolicyControls();
+}
+function setAllPolicyCategories(checked){document.querySelectorAll('[data-policy-category]').forEach(x=>x.checked=checked);selectionRequirements.categories=checked?POLICY_CATEGORIES.map(x=>x.key):[];saveSelectionRequirements();}
+function resetSelectionRequirements(){selectionRequirements=defaultSelectionRequirements();renderSelectionRequirements();saveSelectionRequirements();toast('Hubitat Discovery Requirements restored to defaults. Relay-only devices and Tiles remain excluded.');}
+function isVirtualInventoryItem(item){const d=item.d||{};const driver=String(d.driverType||'').toLowerCase(),ns=String(d.driverNamespace||'').toLowerCase();return driver.includes('virtual')||ns.includes('virtual');}
+function itemPolicyCategories(item){const d=item.d||{};const driver=String(d.driverType||'').toLowerCase();const primary=primaryDeviceType(item).toLowerCase();const hay=((d.capabilities||[]).join(' ')+' '+driver+' '+primary).toLowerCase();if(driver.includes('tile')||primary==='tile')return [];
+ if(primary.includes('garage door opener')||driver.includes('garagedoor'))return ['garageDoorOpeners'];if((driver.includes('relay')||primary==='switch - relay')&&!driver.includes('dimmer'))return ['switchRelay'];return POLICY_CATEGORIES.filter(c=>c.terms.some(t=>hay.includes(t))).map(c=>c.key);}
+function passesSelectionRequirements(item){
+ if(isVirtualInventoryItem(item)&&!selectionRequirements.includeVirtual)return false;
+ const d=item.d||{},driver=String(d.driverType||'').toLowerCase(),primary=primaryDeviceType(item).toLowerCase();
+ if(driver.includes('tile')||primary==='tile')return selectionRequirements.includeTiles===true;
+ const categories=itemPolicyCategories(item);
+ if(!categories.length)return selectionRequirements.includeUnclassified;
+ return categories.some(c=>selectionRequirements.categories.includes(c));
+}
+function evaluateSelectionRequirements(allCandidates){
+ const eligible=allCandidates.filter(passesSelectionRequirements),excluded=allCandidates.length-eligible.length;
+ const summary=document.getElementById('policyEvaluationSummary');if(summary)summary.innerHTML=`<strong>Current evaluation:</strong> ${eligible.length} eligible candidates · ${excluded} excluded by Hubitat Discovery Requirements · ${allCandidates.length} discovered candidates before policy filtering.`;
+ const note=document.getElementById('potentialPolicyNote');if(note)note.textContent=`Based on active Hubitat Discovery Requirements · ${eligible.length} eligible of ${allCandidates.length} otherwise-unmanaged candidates.`;
+ return eligible;
+}
+
+const DRIVER_TYPE_MAP_KEY='amaConsole.primaryDeviceTypes.v1';
+const PRIMARY_DEVICE_TYPES=['Button','Contact Sensor','Controller','Dimmer','Fan','Garage Door','Garage Door Opener','Humidity Sensor','Illuminance Sensor','Light - Color Temperature (CT)','Light - Dimmable','Light - RGBW / Color','Lock','Media Player','Motion Sensor','Other','Other Sensor','Outlet / Plug','Presence Sensor','Remote / Controller','Smoke / CO Sensor','Switch','Switch - Relay','Temperature Sensor','Thermostat','Tile','Water / Leak Sensor','Window Covering'].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+let driverTypeMappings=loadDriverTypeMappings();
+function loadDriverTypeMappings(){try{const v=JSON.parse(localStorage.getItem(DRIVER_TYPE_MAP_KEY)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}}
+function saveDriverTypeMappings(){try{localStorage.setItem(DRIVER_TYPE_MAP_KEY,JSON.stringify(driverTypeMappings));const state=document.getElementById('driverTypeSaveState');if(state)state.textContent='Saved automatically in this browser.';toast('Primary device type assignment saved in this browser.');}catch(e){const state=document.getElementById('driverTypeSaveState');if(state)state.textContent='Save failed. Check browser storage settings.';toast('Could not save primary device type assignments.');}}
+function primaryDeviceType(item){const d=item?.d||{};const driver=String(d.driverType||'').trim();return driverTypeMappings[driver]||inferPrimaryDeviceType(d)||'Unassigned';}
+function inferPrimaryDeviceType(d){
+ const caps=(d?.capabilities||[]).map(x=>String(x).toLowerCase());
+ const driver=String(d?.driverType||'').toLowerCase();
+ const all=driver+' '+caps.join(' ');
+ const has=(...terms)=>terms.some(t=>all.includes(t));
+ // Driver-name rules take precedence for known multi-capability / aggregator drivers.
+ if(driver.includes('thipl'))return 'Temperature Sensor';
+ if(has('presence'))return 'Presence Sensor';
+ if(has('motion'))return 'Motion Sensor';
+ if(has('contact'))return 'Contact Sensor';
+ if(has('humidity'))return 'Humidity Sensor';
+ if(has('temperature','thermometer'))return 'Temperature Sensor';
+ if(has('illuminance','lux'))return 'Illuminance Sensor';
+ if(has('water sensor','leak','water leak'))return 'Water / Leak Sensor';
+ if(has('smoke','carbon monoxide','co detector'))return 'Smoke / CO Sensor';
+ if(has('garagedoorcontrol','garagedoor'))return 'Garage Door Opener';
+ if(has('thermostat'))return 'Thermostat';
+ if(has('lock'))return 'Lock';
+ if(has('windowshade','windowcovering'))return 'Window Covering';
+ if(has('fancontrol','fan'))return 'Fan';
+ if(has('musicplayer','audio','media'))return 'Media Player';
+ if(has('button','pushable','holdable','rotary'))return 'Button';
+ if(has('controller','remote','gamepad'))return 'Controller';
+ if(has('hue','saturation','rgbw','colorcontrol','colormode'))return 'Light - RGBW / Color';
+ if(has('colortemperature','color temperature','color temp','ct bulb'))return 'Light - Color Temperature (CT)';
+ if(has('levelcontrol','dimmer','dimming')&&(has('switch','bulb','light')||driver.includes('bulb')))return 'Light - Dimmable';
+ if(driver.includes('relay'))return 'Switch - Relay';
+ if(driver.includes('tile'))return 'Tile';
+ if(has('dimmer','switchlevel','levelcontrol'))return 'Dimmer';
+ if(has('switch'))return 'Switch';
+ if(has('outlet','plug','powermeter'))return 'Outlet / Plug';
+ if(has('sensor','occupancy'))return 'Other Sensor';
+ return '';
+}
+function renderDriverTypeMappings(){const body=document.getElementById('driverTypeRows');if(!body)return;const items=inventoryState.potential.items||[];const groups={};items.forEach(item=>{const d=item.d||{},driver=String(d.driverType||'Unknown driver');if(!groups[driver])groups[driver]={driver,caps:new Set(),count:0};groups[driver].count++;(d.capabilities||[]).forEach(c=>groups[driver].caps.add(String(c)));});const q=(document.getElementById('driverTypeSearch')?.value||'').toLowerCase();const list=Object.values(groups).filter(g=>(g.driver+' '+[...g.caps].join(' ')).toLowerCase().includes(q)).sort((a,b)=>a.driver.localeCompare(b.driver,undefined,{sensitivity:'base'}));const summary=document.getElementById('driverTypeSummary');if(summary)summary.textContent=`${Object.keys(groups).length} drivers · ${items.length} devices`;body.innerHTML=list.length?list.map(g=>{const assigned=driverTypeMappings[g.driver]||'';const suggested=inferPrimaryDeviceType({driverType:g.driver,capabilities:[...g.caps]});const options=[`<option value="" ${!assigned?'selected':''}>${suggested?'Suggested: '+esc(suggested)+' (not assigned)':'Unassigned'}</option>`,...PRIMARY_DEVICE_TYPES.map(t=>`<option value="${esc(t)}" ${assigned===t?'selected':''}>${esc(t)}</option>`)].join('');return `<tr><td><strong>${esc(g.driver)}</strong></td><td class="type">${esc([...g.caps].sort((a,b)=>a.localeCompare(b)).join(', ')||'No capabilities reported')}</td><td><select class="select" aria-label="Primary type for ${esc(g.driver)}" onchange="setDriverPrimaryType('${encodeURIComponent(g.driver)}',this.value)">${options}</select></td><td>${g.count}</td></tr>`;}).join(''):'<tr><td colspan="4" class="type">No matching Hubitat drivers found.</td></tr>';}
+function setDriverPrimaryType(encodedDriver,type){const driver=decodeURIComponent(encodedDriver);if(type)driverTypeMappings[driver]=type;else delete driverTypeMappings[driver];saveDriverTypeMappings();renderInventoryPage('potential');renderInventoryPage('existing');}
+function resetDriverTypeMappings(){if(!confirm('Reset all saved primary device type assignments?'))return;driverTypeMappings={};try{localStorage.removeItem(DRIVER_TYPE_MAP_KEY);}catch(e){}renderDriverTypeMappings();renderInventoryPage('potential');renderInventoryPage('existing');toast('Primary device type assignments reset.');}
+let inventoryState={
+ potential:{items:[],page:1,pageSize:10,sortKey:'name',sortDir:'asc'},
+ existing:{items:[],page:1,pageSize:10,sortKey:'name',sortDir:'asc'}
+};
+function inventorySearchChanged(kind){inventoryState[kind].page=1;renderInventoryPage(kind);}
+function setInventoryPageSize(kind,value){inventoryState[kind].pageSize=Number(value)||10;inventoryState[kind].page=1;renderInventoryPage(kind);}
+function changeInventoryPage(kind,delta){const state=inventoryState[kind];state.page=Math.max(1,state.page+delta);renderInventoryPage(kind);}
+function deviceTypeMatch(item,filter){
+ if(filter==='all')return true;
+ const caps=(item.d.capabilities||[]).join(' ').toLowerCase();
+ const driver=String(item.d.driverType||'').toLowerCase();
+ const has=(...terms)=>terms.some(t=>caps.includes(t)||driver.includes(t));
+ switch(filter){
+  case 'switches':return has('switch');
+  case 'lights':return has('light','colorcontrol','colormode','colortemperature','levelcontrol','dimmer');
+  case 'dimmers':return has('levelcontrol','dimmer','dimming');
+  case 'sensors':return has('sensor','measurement','contact','motion','presence','temperature','humidity','illuminance','occupancy');
+  case 'motion':return has('motionsensor','motion','occupancy');
+  case 'contact':return has('contactsensor','contact');
+  case 'temperature':return has('temperaturemeasurement','temperature');
+  case 'humidity':return has('humiditymeasurement','humidity');
+  case 'thermostats':return has('thermostat','thermostatOperatingState','thermostatmode');
+  case 'locks':return has('lock');
+  case 'fans':return has('fan');
+  case 'covers':return has('windowshade','windowcovering','blind','shade','cover');
+  case 'buttons':return has('button','pushable','holdable');
+  case 'outlets':return has('outlet','plug','powermeter','energymeter');
+  case 'media':return has('musicplayer','audio','media','speaker');
+  default:return true;
+ }
+}
+function capabilityMatches(item,filter){
+ const caps=Array.isArray(item.d?.capabilities)?item.d.capabilities:[];
+ if(filter==='all')return [];
+ const terms={switches:['switch'],lights:['light','colorcontrol','colormode','colortemperature','levelcontrol','dimmer'],dimmers:['levelcontrol','dimmer','dimming'],sensors:['sensor','measurement','contact','motion','presence','temperature','humidity','illuminance','occupancy'],motion:['motionsensor','motion','occupancy'],contact:['contactsensor','contact'],temperature:['temperaturemeasurement','temperature'],humidity:['humiditymeasurement','humidity'],thermostats:['thermostat'],locks:['lock'],fans:['fan'],covers:['windowshade','windowcovering','blind','shade','cover'],buttons:['button','pushable','holdable'],outlets:['outlet','plug','powermeter','energymeter'],media:['musicplayer','audio','media','speaker']}[filter]||[];
+ return caps.filter(c=>terms.some(t=>String(c).toLowerCase().includes(t)));
+}
+function capabilityFilterLabel(filter){const el=document.getElementById('potentialFilter');return el?.selectedOptions?.[0]?.textContent||filter;}
+function filteredInventory(kind){
+ const state=inventoryState[kind];const q=(document.getElementById(kind==='potential'?'potentialSearch':'existingSearch')?.value||'').trim().toLowerCase();
+ const type=(kind==='potential'?(document.getElementById('potentialFilter')?.value||'all'):'all');
+ const statusFilter=document.getElementById('inventoryStatusFilter')?.value||'all';
+ const rows=state.items.filter(item=>!q||item.searchText.toLowerCase().includes(q)).filter(item=>kind!=='potential'||deviceTypeMatch(item,type)).filter(item=>kind!=='existing'||statusFilter==='all'||normalizeStatus(primaryStatusForItem(item))===statusFilter||(statusFilter==='unreviewed'&&['not yet evaluated','unreviewed'].includes(normalizeStatus(primaryStatusForItem(item)))));
+ const value=(item,key)=>{
+  const d=item.d||{},r=item.record||{},e=item.exposure||[];
+  if(key==='name')return d.hubitatLabel||d.hubitatName||('Hubitat device '+item.id);
+  if(key==='type')return primaryDeviceType(item);
+  if(key==='status')return primaryStatusForItem(item);
+  if(key==='reason')return r.reason||r.statusReason||d.reason||(passesSelectionRequirements(item)?'Hubitat Discovery Requirements satisfied':'Excluded by Hubitat Discovery Requirements');
+  if(key==='lifecycle')return e.length?'Exposed':(Object.keys(r).length?'Preparation':'Discovery');
+  if(key==='discovery')return d.verificationStatus||'';
+  if(key==='preparation')return r.readinessStatus||r.preparationStatus||(Object.keys(r).length?'RECORDED':'NOT REVIEWED');
+  if(key==='exposure')return e.length?'OBSERVED':'NOT OBSERVED';
+  return '';
+ };
+ const dir=state.sortDir==='desc'?-1:1;
+ if(state.sortKey==='status'){
+  const rank={managed:0,eligible:1,conflict:2,'attention required':3,attention:3,excluded:4,'not yet evaluated':5,unreviewed:5};
+  return rows.map((item,index)=>({item,index,status:primaryStatusForItem(item),name:String(value(item,'name'))}))
+   .sort((a,b)=>{const ak=normalizeStatus(a.status),bk=normalizeStatus(b.status);const ar=Object.prototype.hasOwnProperty.call(rank,ak)?rank[ak]:6;const br=Object.prototype.hasOwnProperty.call(rank,bk)?rank[bk]:6;return (ar-br)||a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'})||a.index-b.index;})
+   .map(x=>x.item);
+ }
+ return rows.map((item,index)=>({item,index,v:value(item,state.sortKey)})).sort((a,b)=>String(a.v).localeCompare(String(b.v),undefined,{numeric:true,sensitivity:'base'})*dir||a.index-b.index).map(x=>x.item);
+}
+function normalizeStatus(v){return String(v||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');}
+function hasPreparationManagement(item){
+ const r=item?.record||{};const explicit=normalizeStatus(r.primaryStatus||r.amaStatus||'');if(explicit==='managed')return true;
+ const meaningful=v=>v!==undefined&&v!==null&&String(v).trim()!==''&&!['not reviewed','not started','none','unassigned','discovered','not prepared','not exposed'].includes(normalizeStatus(v));
+ const prepFields=['readinessStatus','preparationStatus','preparedAt','preparationCompletedAt','preparationId','preparationVersion','alexaDeviceName','exposedName'];
+ return prepFields.some(k=>meaningful(r[k]))||(item?.exposure||[]).length>0;
+}
+function amaOwnedEndpoints(item){return (Array.isArray(item?.exposure)?item.exposure:[]).filter(endpoint=>String(endpoint?.owner||'').toUpperCase()==='AMA');}
+function isAmaManaged(item){return item?.record?.approvedForAmazon===true&&item?.amazonInventoryFresh===true&&amaOwnedEndpoints(item).length>0;}
+function primaryStatusForItem(item){const r=item?.record||{},ama=amaOwnedEndpoints(item),approved=r.approvedForAmazon===true,fresh=item?.amazonInventoryFresh===true;const supplied=normalizeStatus(r.primaryStatus||r.amaStatus||'');if(isAmaManaged(item))return 'Managed';if(ama.length&&!approved&&fresh)return 'Conflict';if(approved&&fresh&&!ama.length)return 'Attention Required';if(approved&&!fresh)return 'Not Yet Evaluated';if(['conflict','attention required'].includes(supplied))return supplied==='conflict'?'Conflict':'Attention Required';return passesSelectionRequirements(item)?'Eligible':'Excluded';}
+function primaryStatusReason(item){const status=primaryStatusForItem(item);if(status==='Managed')return 'Final AMA approval and matching AMA Alexa endpoint confirmed';if(status==='Conflict')return 'An AMA Alexa endpoint exists without a matching final approval record';if(status==='Attention Required')return 'Final exposure approval exists, but the endpoint is missing from the current Alexa inventory';if(status==='Not Yet Evaluated')return 'Final exposure approval exists, but Alexa inventory is not current enough to confirm the connection';const r=item?.record||{},d=item?.d||{};return r.reason||r.statusReason||d.reason||(status==='Eligible'?'Hubitat Discovery Requirements satisfied':'Excluded by Hubitat Discovery Requirements');}
+function primaryStatusClass(status){const s=normalizeStatus(status);if(s==='managed')return 'managed';if(s==='eligible')return 'eligible';if(s==='excluded')return 'excluded';if(s==='conflict')return 'conflict';if(s==='attention'||s==='attention required')return 'attention';return 'not-evaluated';}
+function primaryStatusButton(status){return `<button type="button" class="primary-status ${primaryStatusClass(status)}" title="Primary status: ${esc(status)}">${esc(status)}</button>`;}
+
+function toggleInventorySort(kind,key){const state=inventoryState[kind];if(key==='status'){state.sortKey='status';state.sortDir='asc';}else if(state.sortKey===key)state.sortDir=state.sortDir==='asc'?'desc':'asc';else{state.sortKey=key;state.sortDir='asc';}state.page=1;renderInventoryPage(kind);}
+function renderInventoryPage(kind){
+ const state=inventoryState[kind], rows=filteredInventory(kind), total=rows.length;
+ const pages=Math.max(1,Math.ceil(total/state.pageSize));state.page=Math.min(state.page,pages);
+ const from=total?(state.page-1)*state.pageSize:0,to=Math.min(from+state.pageSize,total);
+ const slice=rows.slice(from,to);
+ const body=document.getElementById(kind==='potential'?'potentialRows':'existingRows');
+ if(kind==='potential'){
+  body.innerHTML=slice.length?slice.map(({id,d,record,exposure,amazonInventoryFresh})=>{
+   const name=d.hubitatLabel||d.hubitatName||('Hubitat device '+id);const filter=document.getElementById('potentialFilter')?.value||'all';const matched=capabilityMatches({d},filter);const typeDisplay=primaryDeviceType({d});
+   const discovery=d.verificationStatus==='VERIFIED_PRESENT'?'VERIFIED':(d.verificationStatus||'RECORDED').replaceAll('_',' ');
+   const prep=record.readinessStatus||record.preparationStatus||(hasPreparationManagement({id,d,record,exposure})?'RECORDED':'NOT REVIEWED');
+   const exposed=exposure.length?'OBSERVED':'NOT OBSERVED';
+   return `<tr data-id="${esc(id)}" data-search="${esc((name+' '+d.driverType+' '+(d.capabilities||[]).join(' ')).toLowerCase())}" onclick="selectLiveDevice('${esc(id)}')"><td><div class="device-name">${esc(name)}</div><div class="device-meta">Hubitat ID ${esc(id)} · ${esc(d.driverType||'Unknown driver')}</div></td><td class="type">${esc(typeDisplay)}</td><td>${statusPill(discovery,d.presentInHubitat===false?'warn':'ok')}</td><td>${statusPill(prep,Object.keys(record).length?'ok':'warn')}</td><td>${statusPill(exposed,exposure.length?'ok':'neutral')}</td></tr>`;
+  }).join(''):'<tr><td colspan="5" class="type">No matching potential devices.</td></tr>';
+ }else{
+  body.innerHTML=slice.length?slice.map(({id,d,record,exposure,amazonInventoryFresh})=>{
+   const name=d.hubitatLabel||d.hubitatName||('Hubitat device '+id);const item={id,d,record,exposure};const managed=hasPreparationManagement(item);const eligible=passesSelectionRequirements(item);
+   const primary=primaryStatusForItem(item);
+   const reason=primaryStatusReason(item);
+   const type=primaryDeviceType({d});const lifecycle=isAmaManaged({id,d,record,exposure,amazonInventoryFresh})?'Alexa verified':(hasPreparationManagement({id,d,record,exposure})?'In process':'Hubitat inventory');
+   const issues=Number(record.issueCount??record.issues?.length??d.issueCount??0);
+   return `<tr data-id="${esc(id)}" onclick="selectInventoryDevice('${esc(id)}')"><td><div class="device-name">${esc(name)}</div><div class="device-meta">Hubitat ID ${esc(id)}${d.hubitatName&&d.hubitatLabel&&d.hubitatName!==d.hubitatLabel?' · '+esc(d.hubitatName):''}</div></td><td class="type">${esc(type)}</td><td>${primaryStatusButton(primary)}</td><td><span class="issue-link">${esc(reason)}</span>${issues?`<div class="device-meta">${issues} issue${issues===1?'':'s'} · select for details</div>`:''}</td><td>${statusPill(lifecycle,lifecycle==='Exposed'?'ok':'neutral')}</td></tr>`;
+  }).join(''):'<tr><td colspan="5" class="type">No matching devices.</td></tr>';
+ }
+ const pager=document.getElementById(kind+'Pagination');
+ pager.innerHTML=`<div class="pagination-info">Showing ${total?from+1:0}–${to} of ${total}</div><div class="pagination-controls"><label for="${kind}PageSize">Rows per page</label><select class="select page-size" id="${kind}PageSize" onchange="setInventoryPageSize('${kind}',this.value)">${[10,25,50,100].map(n=>`<option value="${n}" ${state.pageSize===n?'selected':''}>${n}</option>`).join('')}</select><button class="btn page-btn" ${state.page<=1?'disabled':''} onclick="changeInventoryPage('${kind}',-1)">Previous</button><span class="page-number">Page ${state.page} of ${pages}</span><button class="btn page-btn" ${state.page>=pages?'disabled':''} onclick="changeInventoryPage('${kind}',1)">Next</button></div>`;
+ const tableRoot=kind==='potential'?'#potential':'#existing';document.querySelectorAll(tableRoot+' thead .sort-head').forEach(btn=>{const active=btn.dataset.sort===state.sortKey;btn.querySelector('span').textContent=active?(state.sortDir==='asc'?'↑':'↓'):'↕';btn.setAttribute('aria-sort',active?(state.sortDir==='asc'?'ascending':'descending'):'none');});
+}
+function renderPotential(snapshot){
+ const inventory=snapshot.hubitat?.deviceInventory||{};const records=snapshot.hubitat?.managementRecords||{};const amazonByDevice=snapshot.hubitat?.amazonInventory?.byDevice||{};const amazonInventoryFresh=snapshot.hubitat?.amazonInventoryStatus?.fresh===true;
+ const rows=Object.entries(inventory).map(([id,d])=>({id,d,record:records[id]||{},exposure:amazonByDevice[id]||[],amazonInventoryFresh,searchText:[id,d.hubitatLabel,d.hubitatName,d.driverType,(d.capabilities||[]).join(' ')].join(' ')}));
+ const discoveredCandidates=rows.filter(x=>Object.keys(x.record).length===0&&x.exposure.length===0);
+ const candidates=evaluateSelectionRequirements(discoveredCandidates);
+ const managed=rows.filter(x=>isAmaManaged(x));
+ const available=rows.filter(x=>!isAmaManaged(x)&&(passesSelectionRequirements(x)||hasPreparationManagement(x)));
+ inventoryState.potential.items=rows;inventoryState.existing.items=rows;
+ document.getElementById('potentialCount').textContent=rows.length;
+ document.getElementById('potentialSource').textContent=`${rows.length} discovered devices · ${candidates.length} currently eligible · scan ${esc(snapshot.hubitat?.inventoryStatus?.lastScan||'not yet recorded')}`;
+ const nasAlexa=snapshot.nas?.alexaDevices||{};
+ document.getElementById('existingCount').textContent=Number(nasAlexa.discoveredCount??0);
+ document.getElementById('availableCount').textContent=available.length;
+ const scanStamp=formatUsDateTime(snapshot.hubitat?.inventoryStatus?.lastScan);
+ document.getElementById('hubitatInventoryStamp').textContent=`Last checked: ${scanStamp}`;
+ document.getElementById('availableInventoryStamp').textContent=`Last evaluated: ${formatUsDateTime(snapshot.generatedAt||snapshot.hubitat?.inventoryStatus?.lastScan)}`;
+ document.getElementById('alexaInventoryStamp').textContent=nasAlexa.lastDiscoveryAt?`Alexa discovery confirmed: ${formatUsDateTime(nasAlexa.lastDiscoveryAt)} · ${Number(nasAlexa.discoveredCount??0)} AMA endpoint${Number(nasAlexa.discoveredCount??0)===1?'':'s'}`:`No AMA endpoints confirmed in Alexa discovery`;
+ document.getElementById('existingSource').textContent=`${rows.length} total Hubitat devices · ${managed.length} verified on both Hubitat and Alexa`;
+ document.getElementById('stageDiscoveryCount').textContent=rows.length;
+ document.getElementById('stagePreparationCount').textContent=rows.filter(x=>hasPreparationManagement(x)).length;
+ document.getElementById('stageExposureCount').textContent=rows.filter(x=>hasPreparationManagement(x)).length;
+ renderInventoryPage('potential');renderInventoryPage('existing');renderDriverTypeMappings();
+ const reportCount=document.getElementById('reportDeviceCount');if(reportCount)reportCount.textContent=rows.length;const missing=rows.filter(x=>!String(x.d.hubitatName||x.d.hubitatLabel||'').trim()).length;const missingEl=document.getElementById('reportMissingNames');if(missingEl)missingEl.textContent=missing;const voiceEl=document.getElementById('reportVoiceConflicts');if(voiceEl)voiceEl.textContent='—';
+ if(document.getElementById('stage-preparation').classList.contains('active'))renderLifecycleStage('preparation');
+ if(document.getElementById('stage-exposure').classList.contains('active'))renderLifecycleStage('exposure');
+}
+function selectLiveDevice(id){const d=consoleSnapshot?.hubitat?.deviceInventory?.[id]||{};const name=d.hubitatLabel||d.hubitatName||('Hubitat device '+id);const row=document.querySelector(`#potentialRows tr[data-id=\"${CSS.escape(id)}\"]`);if(row){document.querySelectorAll('#potentialRows tr').forEach(r=>r.classList.remove('selected'));row.classList.add('selected');}document.getElementById('potentialDetail').style.display='grid';document.getElementById('potentialName').textContent=name;const filter=document.getElementById('potentialFilter')?.value||'all';const matches=capabilityMatches({d},filter);document.getElementById('potentialAction').textContent=filter==='all'?'Select a capability filter to inspect only matching capabilities.':`${capabilityFilterLabel(filter)}: ${matches[0]||'No matching capability reported'}`;}
+function renderHealth(snapshot){
+ const parent=snapshot.hubitat?.parent||{};const modules=snapshot.hubitat?.moduleStatus||{};const nas=snapshot.nas||{};const amazon=snapshot.amazon||{};const monitoring=snapshot.monitoring||{};
+ const hubCount=snapshot.hubitat?.inventoryStatus?.deviceCount??0;
+ const apiBase=AMA_API_BASE||'Not configured';const apiKey=AMA_API_KEY||'Not configured';const influxToken=window.AMA_CONSOLE_CONFIG?.influxToken||'Not supplied';const callback=snapshot.alexaCallback||{};
+ const hubState=parent.version?'CONNECTED':'CHECK STATUS';
+ const nasState=nas.status==='ok'?'CONNECTED':'CHECK STATUS';
+ const amazonState=amazon.authenticated?'AUTHENTICATED':'CHECK STATUS';
+ const influxHealthy=monitoring.writeStatus==='HEALTHY'&&Boolean(monitoring.lastWriteAt);const influxState=influxHealthy?'WRITE VERIFIED':(monitoring.writeStatus||monitoring.healthStatus||'UNKNOWN');
+ const influxKind=influxHealthy?'ok':(influxState==='ERROR'||influxState==='UNHEALTHY'?'warn':'neutral');
+ const moduleNames=['AMA Candidate Selection','AMA Candidate Preparation','AMA Exposure Management','AMA Monitoring & Analytics'];
+ const installed=moduleNames.filter(n=>modules[n]?.installed!==false).length;
+ const supportState=installed===4?'4 OF 4 INSTALLED':`${installed} OF 4 INSTALLED`;
+ const supportKind=installed===4?'ok':'warn';
+ const row=([icon,name,desc,state,kind,details=''],coreRow=false)=>`<div class="health${coreRow?' core-connection-row':''}"><div class="healthicon${coreRow?' core-connection-icon':''}">${esc(icon)}</div><div><strong>${esc(name)}</strong><small>${esc(desc)}${details?`<span class="health-detail">${details}</span>`:''}</small></div>${statusPill(state,kind)}</div>`;
+ const group=(title,summary,rows,state,kind,open=false,coreRows=false)=>`<details class="status-group" ${open?'open':''}><summary><span class="status-group-title">${esc(title)}</span><span class="status-group-summary">${esc(summary)}</span>${statusPill(state,kind)}</summary><div class="health-list">${rows.map(item=>row(item,coreRows)).join('')}</div></details>`;
+ const core=[
+  ['⌂','Hubitat C-7 → AMA NAS',`Hubitat Parent v${parent.version||'unknown'} · ${hubCount} devices`,hubState,parent.version?'ok':'warn',
+   `FROM: Hubitat C-7 <code>192.168.1.36</code><br>TO: AMA NAS API <code>${esc(apiBase)}</code> · TCP <code>4100</code><br>Direction: Parent app initiates HTTP requests and telemetry posts; NAS returns responses. No Maker API or inbound Hubitat listener is required for this path.<br>Authentication: Bearer AMA API key<br>AMA API key: <code>${esc(apiKey)}</code><br>Last known AMA API key change: <code>11/17/2026</code><br>Last Tested: <code>${esc(formatUsDateTime(snapshot.integrationTests?.hubitat?.lastTestAt))}</code> · Result: <code>${esc(snapshot.integrationTests?.hubitat?.lastTestStatus||'Not tested')}</code><br><button class="btn ghost health-test" onclick="runConnectionTest('hubitat')">Test Hubitat connection</button>`],
+  ['▣','AMA NAS → Amazon account services',`AMA NAS service v${nas.version||'unknown'} · Amazon session ${amazon.authenticated?'validated':'needs attention'}`,amazonState,amazon.authenticated?'ok':'warn',
+   `FROM: AMA NAS <code>192.168.1.23</code><br>TO: <code>https://alexa.amazon.com</code> · TCP <code>443</code><br>Purpose: Amazon authentication and household Smart Home inventory.<br>Login proxy: <code>http://192.168.1.23:3456</code> · TCP <code>3456</code> (temporary login flow only; not a REST API)<br><button class="btn ghost health-test" onclick="runConnectionTest('nas')">Test NAS service</button>`],
+  ['⇄','Amazon Alexa App / Smart Home → AMA NAS','Account linking and Smart Home directive delivery',callback.lastSuccessAt?'CALLBACK VERIFIED':'AWAITING CALLBACK',callback.lastSuccessAt?'ok':'warn',
+   `FROM: Amazon Alexa Smart Home service / account-linking flow<br>TO: <code>https://alexa.e-wiz.com/oauth/authorize</code> and <code>https://alexa.e-wiz.com/oauth/token</code><br>Directive endpoint: <code>https://alexa.e-wiz.com/api/v1/alexa/directive</code><br>Transport: HTTPS · TCP <code>443</code> via Synology reverse proxy to AMA service port <code>4100</code>.<br>Purpose: Alexa app account linking and Smart Home v3 directive relay.<br>Callbacks received: <code>${Number(callback.count||0)}</code> · Successful responses: <code>${Number(callback.successCount||0)}</code><br>Last callback: <code>${esc(formatUsDateTime(callback.lastReceivedAt))}</code> · Last successful response: <code>${esc(formatUsDateTime(callback.lastSuccessAt))}</code><br>Callback evidence is runtime-local and resets when the NAS service restarts.<br><button class="btn ghost health-test" onclick="runConnectionTest('alexa')">Verify Alexa callback</button> <span class="health-test-result">Checks recorded Alexa callback evidence; Amazon must initiate a callback.</span>`],
+  ['◈','AMA NAS → InfluxDB',`InfluxDB · ${monitoring.organization||'DundeeHome'} / ${monitoring.bucket||'HubAlexa'}`,influxState,influxKind,
+   `FROM: AMA NAS <code>192.168.1.23</code><br>TO: InfluxDB <code>http://192.168.1.12:8086</code> · TCP <code>8086</code><br>Organization: <code>${esc(monitoring.organization||'DundeeHome')}</code><br>Bucket: <code>${esc(monitoring.bucket||'HubAlexa')}</code><br>Authentication: InfluxDB token · credential name <code>AMA-NAS-Writer</code><br>Token value: <code>${esc(influxToken)}</code><br>Environment source: <code>/volume1/docker/alexa-manager-advanced/.env</code> · variable <code>INFLUX_TOKEN</code><br>Application reader: <code>/volume1/docker/alexa-manager-advanced/src/config.js</code> · <code>process.env.INFLUX_TOKEN</code><br>Key established: <code>November 10, 2026</code><br>Health check: ${esc(monitoring.healthStatus||'not reported')} · Write status: ${esc(monitoring.writeStatus||'not reported')}<br>Last successful write: <code>${esc(formatUsDateTime(monitoring.lastWriteAt||monitoring.lastSuccessfulWriteAt))}</code><br>Last verified: <code>${esc(formatUsDateTime(monitoring.lastVerifiedAt))}</code> · Result: <code>${esc(monitoring.lastVerifiedStatus||'Not verified')}</code>${monitoring.lastHealthError?`<br>Last health error: ${esc(monitoring.lastHealthError)}`:''}<br><button class="btn ghost health-test" onclick="runConnectionTest('influx')">Test InfluxDB write</button>`]
+ ];
+ const support=moduleNames.map(n=>{const m=modules[n]||{};const ready=m.installed!==false;return ['•',n.replace('AMA ','') ,m.version?`Version ${m.version}`:(ready?'Installed':'Not installed'),ready?'INSTALLED':'NOT INSTALLED',ready?'ok':'warn'];});
+ // Only positively verified endpoint checks count as healthy. The Alexa callback route is configuration-only,
+ // and the InfluxDB /health probe does not validate its writer credential.
+ const verifiedCount=[Boolean(parent.version&&nas.status==='ok'),Boolean(amazon.authenticated),Boolean(callback.lastSuccessAt),influxHealthy].filter(Boolean).length;
+ const summaryState=`${verifiedCount} of 4 Healthy`;
+ const summaryButton=document.getElementById('coreConnectionButton');if(summaryButton){summaryButton.classList.toggle('ok',verifiedCount===4);summaryButton.classList.toggle('warn',verifiedCount!==4);}
+ const summary=document.getElementById('coreConnectionButton');if(summary)summary.textContent=summaryState;
+ const moduleButton=document.getElementById('moduleSummaryButton');if(moduleButton){moduleButton.classList.toggle('ok',installed===4);moduleButton.classList.toggle('warn',installed!==4);moduleButton.textContent=installed===4?'4 of 4 Installed':`${installed} of 4 Installed`;}
+ const moduleText=document.getElementById('moduleSummaryText');if(moduleText)moduleText.textContent=installed===4?'All four AMA functional modules are installed.':`${installed} of 4 AMA functional modules are installed.`;
+ const summaryDetail=document.getElementById('coreConnectionSummary');if(summaryDetail)summaryDetail.textContent='Connection details and validation status are available on the Health page.';
+ const coreHtml=group('Core connections','Hubitat → NAS · NAS → Amazon · Alexa → NAS · NAS → InfluxDB',core,`${verifiedCount} of 4 Healthy`,verifiedCount===4?'ok':'warn',true,true);
+ const supportHtml=group('AMA functional modules','Four Parent-managed modules',support,supportState,supportKind,false);
+ document.getElementById('healthStatusGroups').innerHTML=coreHtml+supportHtml;
+}
+function renderActivity(snapshot){const inv=snapshot.hubitat?.inventoryStatus||{};const events=[['Hubitat inventory',inv.lastScanResult||(inv.deviceCount!=null?`${inv.deviceCount} Hubitat devices in the current inventory`:'No Hubitat inventory scan reported'),formatUsDateTime(inv.lastScan)],['Amazon inventory',`${snapshot.hubitat?.amazonInventoryStatus?.endpointCount??0} Amazon devices · ${snapshot.hubitat?.amazonInventoryStatus?.fresh?'current':'not confirmed current'}`,formatUsDateTime(snapshot.hubitat?.amazonInventoryStatus?.retrievedAt)],['Console snapshot','Live Parent and NAS data received',formatUsDateTime(snapshot.generatedAt)]];document.querySelectorAll('#activity .activity, #overview .activity').forEach(el=>el.innerHTML=events.map(([h,d,t])=>`<div class="event"><i class="dot"></i><div><strong>${esc(h)}</strong><small>${esc(d)}</small></div><time>${esc(t)}</time></div>`).join(''));}
+const connectionTestState={};
+function setTestResult(key,ok,message){connectionTestState[key]={ok,message,at:new Date().toISOString()};const el=document.getElementById('connectionTestSummary');if(el)el.textContent=message;}
+async function runConnectionTest(which){const buttons=[...document.querySelectorAll(`button[onclick=\"runConnectionTest('${which}')\"]`)];buttons.forEach(b=>{b.disabled=true;b.dataset.oldText=b.textContent;b.textContent='Testing…';});try{let ok=false,msg='';if(which==='hubitat'){const result=await apiRequest('/v1/console/test/hubitat',{method:'POST',body:'{}'});ok=result.success===true;msg=ok?'Hubitat-to-NAS communication test succeeded.':'Hubitat-to-NAS communication test failed.';const data=await apiRequest('/v1/console/snapshot');consoleSnapshot=data;renderPotential(data);renderHealth(data);renderActivity(data);}else if(which==='nas'){const data=await apiRequest('/health');ok=data.status==='ok';msg=ok?`AMA NAS service responded (${data.version||'version unknown'}).`:'AMA NAS health check failed.';}else if(which==='alexa'){const data=await apiRequest('/v1/console/snapshot');const cb=data.alexaCallback||{};ok=Number(cb.successCount||0)>0&&Boolean(cb.lastSuccessAt);msg=ok?`Alexa callback verified from recorded successful directive at ${formatUsDateTime(cb.lastSuccessAt)}.`:'No successful Alexa callback is recorded in this NAS runtime. Amazon must initiate the callback; the Console cannot force Amazon to send one.';if(data.connection?.status==='live'){consoleSnapshot=data;renderHealth(data);}}else if(which==='influx'){const result=await apiRequest('/v1/telemetry/test',{method:'POST',body:'{}'});ok=result.success===true;msg=ok?'InfluxDB test write succeeded; writer credentials and write path verified.':`InfluxDB test write failed: ${result.error||result.message||'No success confirmation returned.'}`;const data=await apiRequest('/v1/console/snapshot');consoleSnapshot=data;renderHealth(data);}setTestResult(which,ok,msg);toast(msg);}catch(e){setTestResult(which,false,`${which.toUpperCase()} test failed: ${e.message}`);toast(`${which.toUpperCase()} test failed: ${e.message}`);if(which==='hubitat'||which==='influx'){try{const data=await apiRequest('/v1/console/snapshot');consoleSnapshot=data;renderHealth(data);}catch(_refreshError){}}}finally{buttons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.oldText||'Test';});}}
+async function runAllConnectionTests(){const b=document.getElementById('testAllConnections');if(b){b.disabled=true;b.textContent='Testing…';}const order=['hubitat','nas','alexa','influx'];const results=[];for(const key of order){await runConnectionTest(key);results.push([key,connectionTestState[key]?.ok===true]);}const passed=results.filter(x=>x[1]).length;toast(`Connection tests completed: ${passed} of 4 verified. Alexa callback check uses recorded evidence; Amazon initiates the callback.`);if(b){b.disabled=false;b.textContent='Test All';}await loadConsoleSnapshot();}
+async function runInfluxTest(){return runConnectionTest('influx');}
+
+async function loadConsoleSnapshot(){const loading=document.getElementById('liveLoading');if(loading){loading.classList.remove('done');loading.querySelector('strong').textContent='Loading AMA data from the local NAS…';loading.querySelector('small').textContent='The NAS coordinates Hubitat, Amazon, storage, and monitoring data.';}try{const data=await apiRequest('/v1/console/snapshot');consoleSnapshot=data;renderPotential(data);renderHealth(data);renderActivity(data);const stale=data.connection?.status==='stale';setConnection(!stale,stale?'Showing the last NAS-stored snapshot. '+(data.connection?.error||'Hubitat is temporarily unavailable.'):'Live data received from the local NAS service');if(loading){if(stale){loading.querySelector('strong').textContent='Showing saved data — live refresh unavailable';loading.querySelector('small').textContent=data.connection?.error||'The NAS is displaying its last successful snapshot.';loading.classList.remove('done');}else loading.classList.add('done');}return data;}catch(e){setConnection(false,e.message);if(loading){loading.querySelector('strong').textContent='AMA NAS data is unavailable';loading.querySelector('small').textContent=e.message+' The Console remains available; retry when the local service is reachable.';loading.classList.remove('done');}toast('AMA NAS connection: '+e.message);return null;}}
+async function refreshHubitatInventory(){try{await apiRequest('/v1/console/scan',{method:'POST',body:'{}'});toast('Hubitat inventory scan requested.');setTimeout(()=>loadConsoleSnapshot().catch(()=>{}),2500);}catch(e){toast('Scan request failed: '+e.message);}}
+// Apply saved display preferences before loading live data.
+loadDisplayMode();
+// Initialize locally saved Hubitat Discovery Requirements before the first live snapshot.
+renderSelectionRequirements();
+// Replace sample filtering with filtering over the live rows.
+loadConsoleSnapshot().catch(()=>{});
+
+</script>
+</body>
+</html>

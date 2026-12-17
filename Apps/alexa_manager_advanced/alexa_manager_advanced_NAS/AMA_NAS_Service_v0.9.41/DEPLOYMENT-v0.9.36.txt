@@ -1,0 +1,14 @@
+AMA NAS Service v0.9.36 — Parent operations persistence concurrency fix
+
+1. Back up the existing AMA project directory and the live data/ directory. Keep the backup outside the directory being replaced.
+2. Extract AMA_NAS_v0.9.36_source.zip into /volume1/docker/alexa-manager-advanced, replacing application files. Preserve .env, data/, and node_modules/.
+3. Confirm src/config.js and package.json report version 0.9.36.
+4. Run `npm run check` and `npm test` if validating from the host; the Docker build also installs the packaged application.
+5. Rebuild and start with the established workflow: `docker compose down`, `docker compose build --no-cache`, `docker compose up -d`.
+6. Confirm /api/health reports version 0.9.36 and status ok.
+7. Confirm `data/parent-operations.json` parses as JSON. Check GET /api/v1/parent/operations/status and POST /api/v1/parent/operations/monitoring-events through the normal Parent workflow/logs.
+8. Recheck the JSON file after the service has handled normal Hubitat event traffic. This verifies that the previously recurring corruption does not return.
+
+Important: Do not replace or delete data/. The existing repaired parent-operations.json and its backup must be retained.
+
+Coordinated versions: NAS 0.9.36; Hubitat Parent 0.7.44; AMA Console 0.8.31.

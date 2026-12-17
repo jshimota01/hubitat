@@ -1,0 +1,9 @@
+{
+  "name": "kasa-tplink-nas-console",
+  "version": "0.1.0-dev",
+  "private": true,
+  "description": "NAS-hosted discovery and device-management console for the Kasa-TPLink Hubitat project",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "check": "node --check server.js && node --check public/app.js" },
+  "engines": { "node": ">=20" }
+}

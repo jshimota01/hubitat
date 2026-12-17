@@ -1,0 +1,11 @@
+AMA Console v0.8.1 — Integrated Preparation Review
+
+- Merges the former Step 2D readiness evaluation into Step 2C Functionality Review & Readiness.
+- Each device row now presents its automatic readiness status, reasons/limitations, and next action alongside primary Alexa compatibility.
+- Removes the separate Step 2D panel; no separate readiness review/button is required.
+- Retains the underlying readiness assessment and downstream hard gate: only READY and READY WITH LIMITATIONS advance to Stage 03 Identity.
+- Preserves the complete Hubitat capability list regardless of Primary Device Type selection. Primary Device Type determines intended Alexa identity; it does not filter reported capabilities.
+- Preserves saved review decisions, NAS settings persistence, sorting, searching, pagination, and existing stage behavior.
+- Intelligence card redesign remains deferred as agreed.
+
+Validation: JavaScript syntax check passed. Browser/Hubitat live integration testing remains required.

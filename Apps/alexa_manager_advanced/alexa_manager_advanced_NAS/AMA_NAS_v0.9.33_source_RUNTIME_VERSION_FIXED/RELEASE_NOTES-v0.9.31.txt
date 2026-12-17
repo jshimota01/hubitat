@@ -1,0 +1,16 @@
+AMA NAS Service v0.9.31 — Alexa ColorController
+
+Coordinated release set:
+- NAS Service: v0.9.31
+- Hubitat Parent: v0.7.41
+- AMA Console: v0.8.25
+
+Changes:
+- Adds Alexa.ColorController discovery and SetColor directive support.
+- Converts Alexa HSB values (hue 0–360, saturation/brightness 0–1) to Hubitat setColor map values (hue/saturation/level 0–100).
+- Reports normalized HSB color through ReportState and proactive Alexa ChangeReport.
+- Preserves driver-specific Hubitat colorName behavior. AMA does not add a central color-name translation table.
+- Console marks ColorTemperature LIVE VALIDATED based on the Office Test Lamp (ID 642) app and voice tests.
+- ColorControl remains implemented but awaiting live validation on Living Room Right Ambiance Lamp (ID 72).
+
+Validation: NAS automated suite passed 85 tests with 0 failures.

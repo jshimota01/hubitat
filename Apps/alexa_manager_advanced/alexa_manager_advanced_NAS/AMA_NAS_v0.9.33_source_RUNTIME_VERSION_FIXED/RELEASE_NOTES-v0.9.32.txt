@@ -1,0 +1,19 @@
+AMA NAS Service v0.9.32 — Hubitat Button Events
+
+Changes
+- Adds three distinct Hubitat capability adapters: PushableButton, HoldableButton, and DoubleTapableButton.
+- Maps the capabilities to Alexa.SimpleEventSource with single-push, long-push, and double-tap event definitions.
+- Creates one stable Alexa SimpleEventSource instance per physical button and advertises only the gestures supported by the endpoint.
+- Adds the authenticated /v1/devices/:endpointId/button-event route for Parent-originated stateless events.
+- Uses Alexa Event Gateway SimpleEvent messages; no button state is stored or reported through ReportState.
+- Preserves button instance IDs across endpoint refresh/re-registration.
+
+Validation
+- npm run check: passed.
+- npm test: 89 passed, 0 failed.
+- Live Hubitat/Alexa routine validation remains pending.
+
+Coordinated release set
+- NAS Service: v0.9.32
+- Hubitat Parent: v0.7.42
+- AMA Console: v0.8.28

@@ -1,0 +1,15 @@
+AMA NAS Service v0.9.17 deployment
+
+1. Back up the current application source/package.
+2. Extract this release over the existing application code, preserving the live .env file and mounted data/ directory.
+3. Do not replace, delete, or initialize data/. Amazon authentication state, Amazon inventory, AMA endpoint registry, and other persisted records remain in the existing mounted data volume.
+4. Rebuild and restart:
+
+   cd /volume1/docker/alexa-manager-advanced
+
+   docker compose build --no-cache
+
+   docker compose up -d
+
+5. Verify /api/health reports 0.9.17.
+6. After installing Parent v0.7.33 and saving the existing Parent app, verify its Console registration succeeds. The Health-page discovery action then becomes available.

@@ -1,0 +1,25 @@
+AMA NAS Service v0.9.16 — Deployment
+
+1. Extract the ZIP directly into /volume1/docker/alexa-manager-advanced, replacing
+   source files at the project root. Do not create a nested folder.
+2. Preserve the existing .env file and data/ directory/volume. Neither is included.
+3. In the existing .env, set LOG_LEVEL=debug (or change the existing LOG_LEVEL value).
+   Do not replace the .env file.
+4. Rebuild and restart:
+
+   cd /volume1/docker/alexa-manager-advanced
+   docker compose build --no-cache
+   docker compose up -d
+
+5. Confirm GET http://192.168.1.23:4100/api/health reports version 0.9.16.
+6. Run the AMA Console through Connect to Alexa once. Then inspect the NAS container
+   logs for messages containing:
+     Alexa directive
+     API-key gate
+     Control Center
+     Observed inbound AMA diagnostic request
+     Observed outbound AMA diagnostic response
+
+The release preserves .env, data/, Amazon authentication state, and persisted inventory.
+The only recommended configuration change is LOG_LEVEL=debug in the existing .env.
+After capturing the diagnostic run, LOG_LEVEL may be returned to info.

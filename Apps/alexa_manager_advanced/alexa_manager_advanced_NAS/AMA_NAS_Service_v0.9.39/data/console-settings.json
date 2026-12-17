@@ -1,0 +1,842 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11T22:01:28.800Z",
+  "settings": {
+    "ama.hubitatDeviceExclusions.v1": {
+      "excludeEchoDevices": true,
+      "excludeTileDevices": true
+    },
+    "ama.selectionRequirements.v1": {
+      "schemaVersion": 5,
+      "categories": [],
+      "includeVirtual": true,
+      "includeUnclassified": true,
+      "includeGroups": false,
+      "includeAlexaNamed": true,
+      "includeModeSwitches": false
+    },
+    "ama.deviceManagement.stage1Capabilities.v1": [
+      "Actuator",
+      "AirQuality",
+      "AudioVolume",
+      "Battery",
+      "Bulb",
+      "ChangeLevel",
+      "ColorControl",
+      "ColorMode",
+      "ColorTemperature",
+      "Configuration",
+      "ContactSensor",
+      "CurrentMeter",
+      "DoubleTapableButton",
+      "EnergyMeter",
+      "GarageDoorControl",
+      "HealthCheck",
+      "HoldableButton",
+      "IlluminanceMeasurement",
+      "Initialize",
+      "Light",
+      "Momentary",
+      "MotionSensor",
+      "Notification",
+      "Outlet",
+      "Polling",
+      "PowerMeter",
+      "PowerSource",
+      "PresenceSensor",
+      "PressureMeasurement",
+      "PushableButton",
+      "Refresh",
+      "RelativeHumidityMeasurement",
+      "ReleasableButton",
+      "Sensor",
+      "SpeechSynthesis",
+      "Switch",
+      "SwitchLevel",
+      "TamperAlert",
+      "TemperatureMeasurement",
+      "Thermostat",
+      "UltravioletIndex",
+      "URL",
+      "Variable",
+      "VoltageMeasurement"
+    ],
+    "amaConsole.deviceAssignments.v1": {
+      "18": {
+        "classification": "Lighting"
+      },
+      "636": {
+        "primaryDeviceType": "Temperature Sensor"
+      },
+      "649": {
+        "primaryDeviceType": "Switch"
+      },
+      "1008": {
+        "primaryDeviceType": "Switch"
+      },
+      "1102": {
+        "classification": "Lighting"
+      },
+      "1104": {
+        "classification": "Lighting",
+        "primaryDeviceType": "Light"
+      },
+      "1108": {
+        "classification": "Lighting"
+      }
+    },
+    "amaConsole.stageCompletion.v1": {},
+    "amaConsole.deviceCompatibilityReviews.v1": {
+      "14": {
+        "fingerprint": "{\"primary\":\"Light\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:53:41.790Z"
+      },
+      "15": {
+        "fingerprint": "{\"primary\":\"Light - Color Temperature (CT)\",\"capabilities\":[\"actuator\",\"bulb\",\"changelevel\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:08:22.691Z"
+      },
+      "18": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:08:31.715Z"
+      },
+      "19": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:08:35.643Z"
+      },
+      "20": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:08:46.354Z"
+      },
+      "28": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:08:51.097Z"
+      },
+      "30": {
+        "fingerprint": "{\"primary\":\"Light - Color Temperature (CT)\",\"capabilities\":[\"actuator\",\"changelevel\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:08:55.479Z"
+      },
+      "39": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"changelevel\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T17:25:51.301Z"
+      },
+      "44": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"healthcheck\",\"initialize\",\"motionsensor\",\"refresh\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:09:01.250Z"
+      },
+      "45": {
+        "fingerprint": "{\"primary\":\"Button\",\"capabilities\":[\"actuator\",\"battery\",\"configuration\",\"doubletapablebutton\",\"holdablebutton\",\"pushablebutton\",\"refresh\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T21:13:39.458Z"
+      },
+      "46": {
+        "fingerprint": "{\"primary\":\"Button\",\"capabilities\":[\"actuator\",\"battery\",\"configuration\",\"doubletapablebutton\",\"holdablebutton\",\"pushablebutton\",\"refresh\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:09:04.814Z"
+      },
+      "48": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:09:07.497Z"
+      },
+      "55": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:09:09.494Z"
+      },
+      "72": {
+        "fingerprint": "{\"primary\":\"Light - RGBW / Color\",\"capabilities\":[\"actuator\",\"changelevel\",\"colorcontrol\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"sensor\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T19:23:05.968Z"
+      },
+      "73": {
+        "fingerprint": "{\"primary\":\"Light - RGBW / Color\",\"capabilities\":[\"actuator\",\"changelevel\",\"colorcontrol\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"sensor\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:09:13.538Z"
+      },
+      "74": {
+        "fingerprint": "{\"primary\":\"Light - RGBW / Color\",\"capabilities\":[\"actuator\",\"changelevel\",\"colorcontrol\",\"colormode\",\"colortemperature\",\"light\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:24:51.925Z"
+      },
+      "94": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"actuator\",\"battery\",\"configuration\",\"illuminancemeasurement\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:25:11.574Z"
+      },
+      "105": {
+        "fingerprint": "{\"primary\":\"Contact Sensor\",\"capabilities\":[\"battery\",\"contactsensor\",\"healthcheck\",\"illuminancemeasurement\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"tamperalert\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:25:19.575Z"
+      },
+      "106": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:25:25.214Z"
+      },
+      "107": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"changelevel\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:07.758Z"
+      },
+      "111": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"changelevel\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:09.042Z"
+      },
+      "124": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T00:07:55.289Z"
+      },
+      "144": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:18:05.721Z"
+      },
+      "150": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"initialize\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:18:01.486Z"
+      },
+      "151": {
+        "fingerprint": "{\"primary\":\"Light - RGBW / Color\",\"capabilities\":[\"actuator\",\"bulb\",\"changelevel\",\"colorcontrol\",\"colormode\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:10:07.769Z"
+      },
+      "168": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"initialize\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:18:22.031Z"
+      },
+      "173": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T00:08:16.562Z"
+      },
+      "175": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:24:20.163Z"
+      },
+      "176": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:25:40.213Z"
+      },
+      "177": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:25:43.208Z"
+      },
+      "181": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T00:08:20.638Z"
+      },
+      "182": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": false,
+        "updatedAt": "2026-12-11T00:05:46.098Z"
+      },
+      "189": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:25:53.131Z"
+      },
+      "191": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:26:00.164Z"
+      },
+      "194": {
+        "fingerprint": "{\"primary\":\"Light - RGBW / Color\",\"capabilities\":[\"actuator\",\"bulb\",\"changelevel\",\"colorcontrol\",\"colormode\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:10:10.532Z"
+      },
+      "216": {
+        "fingerprint": "{\"primary\":\"Appliance\",\"capabilities\":[\"actuator\",\"initialize\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:54:17.992Z"
+      },
+      "226": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"pressuremeasurement\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:26:08.218Z"
+      },
+      "230": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:26:13.921Z"
+      },
+      "263": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"initialize\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:18:33.612Z"
+      },
+      "270": {
+        "fingerprint": "{\"primary\":\"Contact Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"contactsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-11-27T05:10:50.637Z"
+      },
+      "271": {
+        "fingerprint": "{\"primary\":\"Contact Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"contactsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-11-27T05:10:52.783Z"
+      },
+      "349": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:27:02.977Z"
+      },
+      "379": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"healthcheck\",\"illuminancemeasurement\",\"motionsensor\",\"powersource\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:27:08.047Z"
+      },
+      "383": {
+        "fingerprint": "{\"primary\":\"Light\",\"capabilities\":[\"actuator\",\"configuration\",\"energymeter\",\"powermeter\",\"refresh\",\"sensor\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:54:33.568Z"
+      },
+      "390": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T00:08:25.044Z"
+      },
+      "393": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"changelevel\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:11.370Z"
+      },
+      "394": {
+        "fingerprint": "{\"primary\":\"Light\",\"capabilities\":[\"actuator\",\"configuration\",\"energymeter\",\"powermeter\",\"refresh\",\"sensor\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:54:41.022Z"
+      },
+      "400": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:27:20.853Z"
+      },
+      "405": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:27:28.462Z"
+      },
+      "440": {
+        "fingerprint": "{\"primary\":\"Contact Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"contactsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-11-27T05:10:54.247Z"
+      },
+      "445": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:27:38.960Z"
+      },
+      "459": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:27:47.779Z"
+      },
+      "469": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"illuminancemeasurement\",\"initialize\",\"motionsensor\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:27:52.551Z"
+      },
+      "472": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:02.795Z"
+      },
+      "498": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:05.835Z"
+      },
+      "499": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-01T21:37:54.290Z"
+      },
+      "500": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:11.197Z"
+      },
+      "501": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:14.881Z"
+      },
+      "510": {
+        "fingerprint": "{\"primary\":\"Thermostat\",\"capabilities\":[\"actuator\",\"battery\",\"configuration\",\"refresh\",\"sensor\",\"temperaturemeasurement\",\"thermostat\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T22:06:11.194Z"
+      },
+      "517": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"healthcheck\",\"illuminancemeasurement\",\"motionsensor\",\"powersource\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:19.363Z"
+      },
+      "521": {
+        "fingerprint": "{\"primary\":\"Button\",\"capabilities\":[\"battery\",\"configuration\",\"doubletapablebutton\",\"healthcheck\",\"holdablebutton\",\"powersource\",\"pushablebutton\",\"refresh\",\"releasablebutton\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T21:27:53.112Z"
+      },
+      "546": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"changelevel\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:13.603Z"
+      },
+      "552": {
+        "fingerprint": "{\"primary\":\"Fan\",\"capabilities\":[\"actuator\",\"configuration\",\"energymeter\",\"powermeter\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": false,
+        "updatedAt": "2026-11-30T20:34:14.816Z"
+      },
+      "558": {
+        "fingerprint": "{\"primary\":\"Fan\",\"capabilities\":[\"actuator\",\"configuration\",\"energymeter\",\"powermeter\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-11-30T20:34:37.287Z"
+      },
+      "577": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"actuator\",\"battery\",\"configuration\",\"illuminancemeasurement\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:29.664Z"
+      },
+      "578": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"actuator\",\"battery\",\"configuration\",\"illuminancemeasurement\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:33.436Z"
+      },
+      "579": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"actuator\",\"battery\",\"configuration\",\"illuminancemeasurement\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:37.650Z"
+      },
+      "581": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"actuator\",\"battery\",\"configuration\",\"illuminancemeasurement\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T06:41:23.721Z"
+      },
+      "584": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"changelevel\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:16.486Z"
+      },
+      "588": {
+        "fingerprint": "{\"primary\":\"Contact Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"contactsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-11-27T05:10:57.621Z"
+      },
+      "589": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"changelevel\",\"configuration\",\"light\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:17.808Z"
+      },
+      "608": {
+        "fingerprint": "{\"primary\":\"Light - RGBW / Color\",\"capabilities\":[\"actuator\",\"colorcontrol\",\"configuration\",\"illuminancemeasurement\",\"light\",\"motionsensor\",\"refresh\",\"sensor\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:10:13.652Z"
+      },
+      "622": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:45.665Z"
+      },
+      "625": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T06:28:52.675Z"
+      },
+      "626": {
+        "fingerprint": "{\"primary\":\"Humidity Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:18:58.750Z"
+      },
+      "636": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T06:59:55.891Z"
+      },
+      "638": {
+        "fingerprint": "{\"primary\":\"Light - RGBW / Color\",\"capabilities\":[\"actuator\",\"bulb\",\"changelevel\",\"colorcontrol\",\"colormode\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:10:16.068Z"
+      },
+      "639": {
+        "fingerprint": "{\"primary\":\"Light - RGBW / Color\",\"capabilities\":[\"actuator\",\"bulb\",\"changelevel\",\"colorcontrol\",\"colormode\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:10:17.794Z"
+      },
+      "642": {
+        "fingerprint": "{\"primary\":\"Light - Color Temperature (CT)\",\"capabilities\":[\"actuator\",\"changelevel\",\"colortemperature\",\"configuration\",\"light\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T18:38:00.225Z"
+      },
+      "644": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"initialize\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:19:06.779Z"
+      },
+      "645": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:21:20.140Z"
+      },
+      "646": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"currentmeter\",\"energymeter\",\"outlet\",\"powermeter\",\"refresh\",\"sensor\",\"switch\",\"voltagemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:21:17.877Z"
+      },
+      "647": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"switch\"]}",
+        "primaryReviewed": false,
+        "updatedAt": "2026-12-11T07:53:02.219Z"
+      },
+      "648": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:19:27.785Z"
+      },
+      "649": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"contactsensor\",\"initialize\",\"presencesensor\",\"sensor\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T17:11:27.972Z"
+      },
+      "665": {
+        "fingerprint": "{\"primary\":\"Contact Sensor\",\"capabilities\":[\"battery\",\"contactsensor\",\"healthcheck\",\"illuminancemeasurement\",\"refresh\",\"relativehumiditymeasurement\",\"sensor\",\"tamperalert\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-11-27T05:11:08.274Z"
+      },
+      "952": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:19:48.352Z"
+      },
+      "953": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:19:51.592Z"
+      },
+      "954": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:19:56.163Z"
+      },
+      "955": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:16.343Z"
+      },
+      "956": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:17.532Z"
+      },
+      "957": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:19.987Z"
+      },
+      "958": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:21.737Z"
+      },
+      "959": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:23.591Z"
+      },
+      "960": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:26.671Z"
+      },
+      "961": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:28.259Z"
+      },
+      "962": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:31.947Z"
+      },
+      "963": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:20:33.580Z"
+      },
+      "964": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T21:18:03.234Z"
+      },
+      "965": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T21:18:10.115Z"
+      },
+      "966": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T21:18:12.412Z"
+      },
+      "967": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T21:17:52.633Z"
+      },
+      "974": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T21:17:40.216Z"
+      },
+      "975": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T21:18:08.984Z"
+      },
+      "976": {
+        "fingerprint": "{\"primary\":\"Temperature Sensor\",\"capabilities\":[\"illuminancemeasurement\",\"light\",\"powermeter\",\"relativehumiditymeasurement\",\"temperaturemeasurement\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T21:18:07.028Z"
+      },
+      "1008": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"contactsensor\",\"initialize\",\"presencesensor\",\"sensor\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T17:12:32.187Z"
+      },
+      "1025": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:22:42.100Z"
+      },
+      "1030": {
+        "fingerprint": "{\"primary\":\"Thermostat\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"sensor\",\"temperaturemeasurement\",\"thermostat\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T22:06:12.889Z"
+      },
+      "1041": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"battery\",\"configuration\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T20:15:01.598Z"
+      },
+      "1090": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"actuator\",\"configuration\",\"initialize\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": false,
+        "updatedAt": "2026-12-11T19:00:44.469Z"
+      },
+      "1091": {
+        "fingerprint": "{\"primary\":\"Motion Sensor\",\"capabilities\":[\"actuator\",\"configuration\",\"initialize\",\"motionsensor\",\"refresh\",\"sensor\"]}",
+        "primaryReviewed": false,
+        "updatedAt": "2026-12-11T19:00:45.968Z"
+      },
+      "1102": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:24:22.636Z"
+      },
+      "1103": {
+        "fingerprint": "{\"primary\":\"Fan\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:32:49.617Z"
+      },
+      "1104": {
+        "fingerprint": "{\"primary\":\"Light\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:56:40.479Z"
+      },
+      "1105": {
+        "fingerprint": "{\"primary\":\"Switch\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:24:36.383Z"
+      },
+      "1106": {
+        "fingerprint": "{\"primary\":\"Light\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:56:46.742Z"
+      },
+      "1107": {
+        "fingerprint": "{\"primary\":\"Light\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:56:50.711Z"
+      },
+      "1108": {
+        "fingerprint": "{\"primary\":\"Light\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-11T07:56:55.203Z"
+      },
+      "1109": {
+        "fingerprint": "{\"primary\":\"Fan\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:32:51.867Z"
+      },
+      "1110": {
+        "fingerprint": "{\"primary\":\"Fan\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T06:25:31.254Z"
+      },
+      "1111": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:20.502Z"
+      },
+      "1112": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:21.823Z"
+      },
+      "1113": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:24.548Z"
+      },
+      "1114": {
+        "fingerprint": "{\"primary\":\"Light - Dimmable\",\"capabilities\":[\"actuator\",\"configuration\",\"refresh\",\"switch\",\"switchlevel\"]}",
+        "primaryReviewed": true,
+        "updatedAt": "2026-12-10T23:22:25.855Z"
+      }
+    },
+    "ama.deviceManagement.stage1SpecialCategories.v1": {
+      "includeGroups": true,
+      "includeVirtual": true,
+      "includeUnclassified": true,
+      "includeAlexaNamed": true,
+      "includeModeSwitches": true
+    },
+    "amaConsole.approvedExposureDevices.v1": {
+      "964": true,
+      "966": true,
+      "976": true,
+      "1041": true
+    },
+    "amaConsole.alexaCapabilityMilestones.v1": {
+      "contactsensor": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-01T19:09:01.985Z"
+        }
+      },
+      "switch": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-01T19:09:25.721Z"
+        }
+      },
+      "relativehumiditymeasurement": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-01T21:42:09.709Z"
+        }
+      },
+      "motionsensor": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T06:39:26.571Z"
+        }
+      },
+      "temperaturemeasurement": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T06:39:53.149Z"
+        }
+      },
+      "changelevel": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T17:34:56.750Z"
+        }
+      },
+      "switchlevel": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T18:16:57.427Z"
+        }
+      },
+      "colortemperature": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T18:39:11.629Z"
+        }
+      },
+      "colorcontrol": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T19:24:30.323Z"
+        }
+      },
+      "doubletapablebutton": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T20:51:56.654Z"
+        }
+      },
+      "holdablebutton": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T20:51:57.921Z"
+        }
+      },
+      "pushablebutton": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T20:52:00.599Z"
+        }
+      },
+      "thermostat": {
+        "adapter": {
+          "done": true,
+          "completedAt": "2026-12-10T22:05:22.238Z"
+        }
+      }
+    },
+    "amaConsole.deviceExposureNames.v1": {
+      "45": "Hallway Button with Temp",
+      "46": "Bedroom Button with Temp",
+      "230": "Kitchen Temp and Humidity with Display",
+      "270": "Garage to Foyer Door Contact",
+      "390": "Garage Tank with Power Monitor",
+      "498": "Bedroom Temp and Humidity with Display",
+      "499": "Office Temp and  Humidity with Display",
+      "500": "Hallway Temp and Humidity with Display",
+      "510": "Living Room Thermostat",
+      "581": "Guest Bedroom Motion-Lux",
+      "608": "Office Night Light",
+      "636": "Guest Bedroom Temp and Humidity",
+      "1030": "Office  Thermostat"
+    },
+    "amaConsole.deviceExposureCapabilities.v1": {
+      "216": [
+        "switch"
+      ],
+      "383": [
+        "switch"
+      ],
+      "394": [
+        "switch"
+      ],
+      "1025": [
+        "switch"
+      ],
+      "1090": [],
+      "1091": [],
+      "1102": [
+        "switch"
+      ],
+      "1105": [
+        "switch"
+      ]
+    }
+  }
+}

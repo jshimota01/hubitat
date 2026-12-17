@@ -1,0 +1,52 @@
+AMA CONSOLE v0.7.16 — VERSION SOURCE AND DISCOVERY FILTER CORRECTIONS
+
+BASELINE
+- Built from the current operational myama.zip supplied on 2026-11-22.
+- The existing console-config.js is carried forward byte-for-byte unchanged.
+- No NAS service, Hubitat Parent, Amazon, OAuth, InfluxDB, or core-connection behavior is changed.
+
+CHANGES
+1. Establishes one authoritative Console version value in the index.html meta element:
+   meta name="ama-console-version" content="0.7.16"
+   Browser title, top header, and footer are populated from that value.
+2. Removes the Alexa-named-device exclusion rule. The three existing Alexa Mode virtual devices
+   (Hubitat IDs 649, 1008, and 1025) are no longer hidden by that rule.
+3. Retains the independent Echo Devices and Tiles exclusion controls.
+   Both controls re-evaluate the complete live Hubitat snapshot and refresh the Discovery and
+   Device Management lists immediately.
+4. Applies the Types and Categories presentation filter consistently to the Discovery list and
+   Device Management list.
+5. Removes "Excluded" from the All Devices status dropdown.
+6. Makes "Show devices hidden by presentation filter" the visibility override:
+   unchecked = no Primary Status "Excluded" rows;
+   checked = excluded rows are displayed.
+
+VALIDATION AGAINST THE INCLUDED HUBITAT SNAPSHOT
+- Complete Hubitat inventory: 202 devices.
+- Echo-device filter matches: 15 devices.
+- Tile filter matches: 17 devices.
+- Unique devices hidden when both exclusions are enabled: 32.
+- Devices remaining after Stage 1 with both enabled: 170.
+- The three Alexa-named devices (649, 1008, 1025) are not Stage 1 exclusions.
+- With Echo exclusion unchecked, 185 devices remain after Stage 1.
+- With Tile exclusion unchecked, 187 devices remain after Stage 1.
+- With both exclusions unchecked, all 202 devices remain after Stage 1.
+
+DEPLOYMENT
+1. Back up the current live /volume1/web/myama/index.html.
+2. Replace only index.html in the existing myama Web Station document root.
+3. Keep the existing console-config.js. This package includes the exact supplied copy
+   (SHA-256 below) for continuity; it was not modified.
+4. Perform a hard browser refresh.
+5. Verify the browser tab title, Console header, and footer all show v0.7.16.
+6. Verify the Echo Devices and Tiles controls update the Discovery list immediately.
+7. Verify IDs 649, 1008, and 1025 are no longer excluded by the Alexa-name rule.
+8. In Device Management > All Devices, verify the Excluded dropdown choice is absent.
+9. Verify the presentation-filter checkbox hides/shows Primary Status "Excluded" rows.
+
+FILE INTEGRITY
+index.html SHA-256: 9218758a7a99ec2a0b843eb6345a4374c0174bdf7baa08832939d090e53e41b3
+console-config.js SHA-256 (unchanged): 2c78db9ce988ef802f9a10c3268f1c1d5bf6db74a0a07d5046877842751bbf0f
+
+ROLLBACK
+Restore the backed-up live index.html. No other live files need to be changed for rollback.

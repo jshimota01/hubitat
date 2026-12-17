@@ -1,0 +1,3 @@
+fc6171bfceb3be9f47ee8ed5e2004b9dae7cd5c482c5c02822bd5e45a924fedb  work_Kasa_Parent_v0.4.17-dev.groovy
+a002620e38e4f846d8924a152fab5ac5a61c8c6dd20099858d7c2fb85b3c03d1  Kasa_NAS_API_v0.2.2-dev.zip
+2f040f3c0624e3372e8bfd3778735494b27aece3a48ba6f09655d3d4798b5991  Kasa_Web_Console_v0.1.18-dev.zip

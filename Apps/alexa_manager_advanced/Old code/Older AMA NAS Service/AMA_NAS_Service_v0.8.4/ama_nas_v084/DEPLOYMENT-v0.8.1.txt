@@ -1,0 +1,9 @@
+AMA NAS Service v0.8.1 update
+
+This update adds Alexa callback evidence to GET /api/v1/console/snapshot. It does not alter Amazon authentication, OAuth, device data, the InfluxDB .env settings, or the Echos Speak service.
+
+New snapshot object: alexaCallback { count, successCount, lastReceivedAt, lastSuccessAt, lastDirective }. Counts/timestamps are in memory and reset on service restart. Successful means handler returned a non-ErrorResponse Alexa event.
+
+The existing POST /api/v1/telemetry/test endpoint remains the explicit InfluxDB writer validation action. It performs a real test point write and updates the existing write status.
+
+Deploy through the established AMA-only Docker Compose project. Do not modify Echos Speak or its ports 4000/4001. Review the current compose configuration and preserve the existing .env and data volume.

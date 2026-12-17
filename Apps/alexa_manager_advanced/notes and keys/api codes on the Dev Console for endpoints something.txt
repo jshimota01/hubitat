@@ -1,0 +1,4 @@
+Alexa Client Id:
+amzn1.application-oa2-client.aa02da2587284cbca3eefdc68df8666b 
+Alexa Client Secret:
+amzn1.oa2-cs.v1.de0e7362219d8a63d5b462811a1c910472a50f7f9782f507932a13c576ccf6fd

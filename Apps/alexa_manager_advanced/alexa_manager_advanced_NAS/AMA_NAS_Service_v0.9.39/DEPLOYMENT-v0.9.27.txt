@@ -1,0 +1,19 @@
+AMA NAS v0.9.27 deployment
+
+1. Back up the current source tree and the live data volume.
+2. Extract this package over the existing project source.
+3. Do NOT overwrite .env or data/. Preserve Amazon authentication, Event Gateway grant, inventories, settings, histories, and Console state.
+4. Run npm run check and npm test.
+5. Rebuild with docker compose up -d --build.
+6. Confirm docker compose ps and /api/health reports version 0.9.27.
+7. No Hubitat Parent source update is required. The NAS notifies the currently registered Parent after an AMA endpoint is removed.
+8. In AMA Console, open Inventory → Alexa Manager. Use Remove on the individual AMA endpoint. Confirm the prompt.
+9. Verify the endpoint disappears from AMA Inventory. The result line reports whether Alexa accepted DeleteReport and whether Parent registry refresh succeeded.
+
+Removal behavior:
+- The NAS-owned AMA endpoint is removed even if Alexa DeleteReport fails or the former Echo Skill is no longer connected.
+- Explicit inventory relationships for that AMA endpoint are removed.
+- The Parent is asked to refresh its active endpoint subscriptions.
+- Hubitat physical devices, Amazon native Echo devices, other Alexa skills, Amazon inventory, Hubitat inventory, Console settings, authentication, and operational history are not deleted.
+
+This package excludes .env, data/, and node_modules. Keep the live .env and data/ directories intact.

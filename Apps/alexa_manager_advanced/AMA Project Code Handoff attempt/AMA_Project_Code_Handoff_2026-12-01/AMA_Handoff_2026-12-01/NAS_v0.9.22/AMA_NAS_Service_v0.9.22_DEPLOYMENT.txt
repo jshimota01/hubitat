@@ -1,0 +1,9 @@
+AMA NAS Service v0.9.22 deployment
+
+Deploy the contents of this package's nas/ directory using the existing Docker Compose procedure. Preserve the live .env file and the entire data/ directory. Do not replace Amazon session/authentication files, AMA inventory, OAuth stores, Event Gateway grant state, Console settings, or Parent registration.
+
+After rebuild/restart, verify /api/health reports version 0.9.22. Then verify Control Center Health reports Alexa Event Gateway configured and permissionGrantStored=true.
+
+Stage 4B now registers and authorizes each endpoint, then sends a targeted Alexa.Discovery.AddOrUpdateReport. Alexa must accept the event (HTTP 202) for the item to count as successfully exposed. If the event grant is missing or delivery fails, the endpoint remains registered but the item remains failed/retryable; no household-wide discovery is triggered.
+
+Targeted endpoint deletion sends Alexa.Discovery.DeleteReport before removing the AMA registry record. A failed report preserves the record for retry.

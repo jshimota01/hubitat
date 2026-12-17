@@ -1,0 +1,27 @@
+Kasa-TPLink Manager — corrected deployment source set
+Release date: 2026-12-06
+
+Authoritative starting point:
+- The three files uploaded by the user in this conversation.
+- No older Library artifacts were used.
+
+Component versions:
+- Hubitat Parent: 0.4.17-dev (runtime version() method remains authoritative)
+- NAS API: 0.2.2-dev (package.json version is authoritative)
+- Web Console: 0.1.18-dev (version.js is authoritative)
+
+Corrections:
+- NAS snapshot, /api/health, and startup banner all read APP_VERSION from package.json.
+- Removed the redundant NAS VERSION file that could disagree with package.json.
+- Console sidebar/footer read the version from version.js; app.js cache-busting is derived from the same value.
+- Parent header no longer duplicates the runtime version literal; it points to version().
+- Preserved the intentionally fixed Hubitat Parent URL: http://192.168.1.36/apps/api/1030.
+- Preserved the Console API URL: http://mykasa:4180.
+- Preserved the 13-device expected inventory reference and existing workflow logic.
+- No NAS deployment or Hubitat installation was performed.
+
+Validation:
+- Node syntax checks passed for server.js, app.js, and version.js.
+- Packaged ZIP contents were reopened and checked.
+- Confirmed all version-source relationships and fixed configuration values listed above.
+- No live NAS/Docker deployment test was performed.

@@ -1,0 +1,51 @@
+# Echos Speak NAS Server v1.4.2
+
+## Included
+- Dockerfile (Node.js 26.13.1 Alpine)
+- docker-compose.yml
+- package.json (Express 5.3.0; Alexa libraries pinned to current project versions)
+- CHANGELOG.md
+- src/alexaWrapper.js
+- src/authManager.js
+- src/commandDispatcher.js
+- src/logger.js
+- src/server.js
+
+## Persistent Amazon session
+The persistent Amazon session is intentionally NOT included in this ZIP. Your existing `data/session.json` must remain on the Synology host.
+
+The compose file mounts `./data` into `/app/data`, preserving the existing session across container rebuilds. Do not delete or replace `data/session.json`.
+
+## Deploy on Synology
+Extract the package contents into the existing `/volume1/docker/echos-speak` project directory, preserving the existing `data` directory and session file. Then:
+
+```bash
+cd /volume1/docker/echos-speak
+
+docker compose down
+
+docker compose build --no-cache
+
+docker compose up -d
+
+docker compose ps
+
+docker exec echos-speak node --version
+
+docker exec echos-speak npm --version
+
+docker exec echos-speak node -p "require('/app/package.json').version"
+
+docker compose logs --tail=100 echos-speak
+```
+
+Expected application version: `1.4.2`. Expected Node major: `v26.13.1`.
+
+The build runs `npm install` using exact direct dependency versions in `package.json`. A complete registry-resolved `package-lock.json` is not included because the package-generation environment could not reach the npm registry; npm creates the resolved lockfile as part of the Docker image build. Consequently, transitive dependency resolution is not yet pinned in this source archive.
+
+## Compatibility and behavior notes
+- Express 5.3.0 is used by this Echos Speak server only.
+- Existing HTTP routes and response structures are retained.
+- `/api/command` now safely handles an absent/non-object JSON body and returns its normal validation error instead of throwing while destructuring.
+- The asynchronous feature-state workflow, one-canonical-entity sensor targeting, PARTIAL result propagation, playback independence, and 10-second HTTP boundary are unchanged.
+- No Hubitat files, credentials, session data, or AMA files are included.

@@ -1,0 +1,1 @@
+Deploy index.html and app.js to the existing Synology Web Station root /volume1/web/mykasa/. Preserve styles.css unless explicitly supplied as part of this release; v0.1.6-dev uses the existing v0.1.5 stylesheet. Keep hostname http://mykasa and API origin http://mykasa:4180 unchanged.

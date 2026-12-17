@@ -1,0 +1,10 @@
+AMA NAS Service v0.9.15 — Direct Hubitat Exposure and Command Path
+
+- Removes the Parent commandUrl and registryRefreshUrl requirement from Exposure Batch.
+- Validates approved Hubitat device IDs against NAS-owned direct /hub2/devicesList inventory.
+- Registers Hubitat endpoints without a Parent callback URL.
+- Executes Alexa Switch TurnOn/TurnOff directly against Hubitat /device/runmethod.
+- Removes Parent registry-refresh calls from exposure and endpoint removal.
+- Corrects config.js appVersion to 0.9.15 so /api/health agrees with package.json.
+
+Deployment preserves the live .env file and existing data/ directory. Extract the ZIP at the project root.

@@ -1,0 +1,13 @@
+{
+  "hubitat": {
+    "lastTestAt": "2026-12-11T18:12:46.668Z",
+    "lastTestStatus": "SUCCESS",
+    "lastTestMessage": "Hubitat Parent snapshot retrieved."
+  },
+  "influx": {
+    "lastVerifiedAt": "2026-12-11T18:12:49.010Z",
+    "lastVerifiedStatus": "SUCCESS",
+    "lastSuccessfulWriteAt": "2026-12-11T18:12:49.077Z",
+    "lastVerificationError": null
+  }
+}

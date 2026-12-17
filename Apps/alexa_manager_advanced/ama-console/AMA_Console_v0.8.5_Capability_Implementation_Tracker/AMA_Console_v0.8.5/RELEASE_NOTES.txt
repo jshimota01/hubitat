@@ -1,0 +1,17 @@
+AMA Console v0.8.5 — Capability Implementation Tracker
+
+Focused correction to the Platform Capability & Implementation Matrix.
+
+Changes:
+- Restored a per-capability Implementation Done checkbox.
+- Completion state is saved centrally to AMA NAS console settings under amaConsole.capabilityImplementationDone.v1 and survives browser refreshes and Console releases.
+- Completion tracking is deliberately separate from the technical support assessment and per-device exposure readiness.
+- Matrix counts now use the current Discovery working set after Stage 1 exclusions, special-category requirements, and selected Hubitat capability checkboxes.
+- Restored sortable columns for Hubitat evidence, device function, Alexa interface, AMA implementation, working-set count, assessment, and Done state.
+- Contact continues to use the live Alexa Event Gateway authorization assessment.
+- Fan on/off support is represented separately from optional FanControl / Fan.Speed support. Fan identity is retained even when Hubitat reports only Switch.
+- No NAS service or Hubitat Parent code changes.
+
+Validation:
+- JavaScript syntax check passed with Node.js.
+- Live NAS persistence, browser rendering, and live Hubitat counts require validation after deployment.

@@ -1,0 +1,24 @@
+AMA NAS Service v0.9.35 — Thermostat mode presentation correction
+
+Release contents
+- Carries forward the existing Alexa ThermostatController v3.2 implementation unchanged.
+- Aligns the runtime-reported appVersion, package.json, package-lock.json root package metadata, current README, deployment instructions, and release documentation to v0.9.35.
+- No application behavior, dependency versions, Hubitat Parent source, AMA Console source, or CentraLite driver source is intentionally changed in this release.
+- Historical changelog and release records are retained without relabeling.
+
+Thermostat functionality carried forward
+- Dual heating/cooling setpoints and supported thermostat mode discovery.
+- SetTargetTemperature, AdjustTargetTemperature, SetThermostatMode, and ReportState.
+- Ambient Alexa.TemperatureSensor reporting.
+- Hubitat Parent remains the command execution authority; driver safety limits remain authoritative.
+- Fan control, hold behavior, and scheduling remain deferred.
+
+Coordinated versions
+- NAS Service: v0.9.35
+- Hubitat Parent: v0.7.44 (unchanged)
+- AMA Console: v0.8.31 (unchanged)
+
+Validation
+- This release changes release metadata/documentation only relative to the prior source. Re-run npm run check and npm test after extraction.
+- Previously recorded result: npm run check passed; npm test passed 94 tests with 0 failures.
+- Hubitat compilation and live Alexa/Hubitat thermostat validation remain pending.

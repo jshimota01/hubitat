@@ -1,0 +1,14 @@
+AMA NAS v0.9.29 deployment — explicit Alexa function selection and interface diagnostics
+
+1. Back up current NAS source and live data/.
+2. Replace source from the v0.9.29 archive. Do NOT overwrite .env, data/, or node_modules/.
+3. Run npm run check and npm test (79 passed, 0 failed in package validation).
+4. Rebuild/restart: docker compose up -d --build.
+5. Confirm /api/health reports 0.9.29.
+6. Deploy Console v0.8.22 index.html. Keep Hubitat Parent v0.7.39; it is unchanged.
+7. In Device Management → Approval & Exposure → Step 4A, review the Alexa Functions to Expose checkboxes. For Office Ceiling Light Dimmer, both Switch and Switch Level / Dimming should be checked.
+8. Step 4B must list both selected functions before clicking Expose to Alexa.
+9. After exposure, inspect the Console batch result or NAS logs. The advertised interface list must include Alexa.PowerController and Alexa.BrightnessController.
+10. Only after confirming both interfaces were sent should Alexa app behavior be tested.
+
+Preserve .env, data/, Amazon session, Event Gateway grant, inventories, Console settings, and all persistent runtime records.

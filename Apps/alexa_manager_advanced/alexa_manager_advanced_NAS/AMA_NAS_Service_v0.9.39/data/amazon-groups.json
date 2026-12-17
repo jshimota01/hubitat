@@ -1,0 +1,1586 @@
+{
+  "schemaVersion": 1,
+  "source": "alexa-remote2:getSmarthomeGroups",
+  "retrievedAt": "2026-12-11T21:57:03.496Z",
+  "count": 24,
+  "groups": {
+    "applianceGroups": [
+      {
+        "name": "Kitchen",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.cbac615b-4b84-4566-8d09-bd4ea6d192f5",
+        "applianceIds": [
+          "{\"dsn\":\"GSM42807543705SM\",\"deviceType\":\"A2LLN0UXRW4N50\"}",
+          "AAA_SonarCloudService_25244585-cf10-3651-ab4a-363c72416562",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-960",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-230",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-176",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1111",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-459",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-151",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-469"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "ALEXA",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A2LLN0UXRW4N50",
+              "deviceSerialNumber": "GSM42807543705SM"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "4fbc746d-0c60-43df-90df-991de3cd773e",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "09fb25d9-a5e0-4925-b9e7-f85fbae6c191",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "785a3e0a-8ab3-4e95-b950-7e27cdaf9a66",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "a5111c9d-ea94-47bc-a531-8d6c124e2d24",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "9f06d3f0-aaa3-4306-83c8-4e4f592af79a",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "d6b77986-8a49-4019-83e5-07f450ae99e1",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "a7ef6b6e-3332-41d8-b25b-829cea02994a",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "3c2b6a41-fa6e-49d0-ab51-81fd73a04eec",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A2LLN0UXRW4N50",
+            "deviceSerialNumber": "GSM42807543705SM"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 6851869325569507,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Outside",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.d6c69117-355d-421e-b96c-c5b8cd15e79f",
+        "applianceIds": [],
+        "defaults": [],
+        "chrEndpoints": [],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1796978199406,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Dining Room",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.e9235332-0ea8-4fa8-884b-6ad875dbc48a",
+        "applianceIds": [
+          "{\"dsn\":\"G090VC0783960BL4\",\"deviceType\":\"A32DOYMUN6DTXA\"}",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-48",
+          "AAA_SonarCloudService_d40bde03-05b7-3e17-8e57-eb25153046c7",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-626",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1112",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-954"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "ALEXA",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A32DOYMUN6DTXA",
+              "deviceSerialNumber": "G090VC0783960BL4"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "5ca122fd-df2a-4b5f-a867-7dead4cde2b1",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "b2ff3026-b1c1-4a8e-8f4e-0596fc7f8377",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "c021d043-faa6-4bfd-b7ca-e65f83ce31a2",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "1cf5a539-dee9-4c87-8d87-c191638ca05d",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "ab2e9165-52cb-471c-84c6-ecb60668e7a2",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A32DOYMUN6DTXA",
+            "deviceSerialNumber": "G090VC0783960BL4"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 10357065536762056,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Hallway",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.be7710cd-d7b6-431c-b2a8-603bfa05d827",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-500",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-18",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-959",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-383",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-45"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "e34d6f18-88a8-40a0-9fdd-c7cf97abeeee",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "e9e916ac-9df0-4d0c-8784-cca68fdc06ee",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "7ec5a1a6-810d-4c79-a64e-791f1f0186a5",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "bd1f52bb-3a7a-4aaa-9155-04211b499094",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "23c1f4cb-be10-493a-b41a-1ed641635890",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1666020746715,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Guest Bedroom",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.46a3c995-d2b8-4c2c-978d-540c6e0cd7bb",
+        "applianceIds": [
+          "{\"dsn\":\"G6G22H0844260LVW\",\"deviceType\":\"A4ZXE0RM7LQ7A\"}",
+          "AAA_SonarCloudService_342a92f8-4f3d-339c-b6db-a3f783b8d7f4",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-546",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-636",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-581",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-958"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "ALEXA",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A4ZXE0RM7LQ7A",
+              "deviceSerialNumber": "G6G22H0844260LVW"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "ff4cfec7-90f1-4e83-85e9-0d798fb8b85c",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "04a49a01-a5ab-41b1-9f24-d2c9d109853c",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "3b3a5c6f-fd75-4760-b657-b885826460a0",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "66890bfc-091f-4dbb-a2ca-b133b05c5526",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "24920272-27d6-444a-b914-e49588b2c862",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A4ZXE0RM7LQ7A",
+            "deviceSerialNumber": "G6G22H0844260LVW"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 4109068821530430,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Entryway",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.0cdc42fd-fa67-4b90-93e4-1e660ca9dc15",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-517",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-105",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-955",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-394",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-270"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "eaf9bb57-92ca-4ae9-9ab2-f3aaed2b0e53",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "f20848d3-425a-4178-981d-6abb91931753",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "cf954c69-46de-48a2-9c12-92e9fc3ca523",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "2685f05e-fc88-434a-8e05-cb0981dab552",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "be43c97e-8804-4a78-8c14-72c7449eaa74",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1669228306981,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Bedroom Closet",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.e9147ca0-1b7a-465a-af8e-a9cd7ef7bdcd",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-393",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-648"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "a2eab3ce-826b-47c8-b65d-3aa5d378278e",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "4c8ca97b-8440-494a-87ea-d5492c67929d",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1767981332173,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Virtual",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.40e87b98-11f2-45a2-930e-b712d972ece7",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-644",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-216",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-150",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-144",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-263",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-649",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1008",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-168",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1025"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "759477c2-f29e-4a1b-9ea3-6adc0e4c9db9",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "3044571b-e134-4fa2-a5ec-75f4dc747ddb",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "65d2e82b-a933-4af9-98ff-8da034fc6607",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "c98769d2-cdd1-41a7-adc7-f8ea7e931c26",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "6b10e641-e7aa-4ac6-b44d-9dff75d6e887",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "dcc30d06-fe32-469f-b802-2fe23c78c75c",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "63aed205-50aa-4b75-8bd0-92b094891dd9",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "3ec57994-e3a6-46ad-9de6-d19bdf4895d9",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "3ea9c20c-8a0c-48b8-aa6e-dc04d5356511",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1667314525937,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Front Porch",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.a9fd8d95-2172-4b00-bc1e-8f8c10fbc3da",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-974",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-349",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1102",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLjAwNDhmMTgyLTliMzAtNDUxMy1iMDU2LTMzZGZlZjVmOWFkZSIsInN0YWdlIjoibGl2ZSJ9_eb97295d440d00841dzviv"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "6a051d00-6801-4358-b5b6-6aca71593418",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "ddb1a346-9245-48b4-8d63-b74d429e93b8",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "86e1d7bd-b714-49b9-a60e-98f1835e5359",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "13f315d2-1fbb-4ff1-a7bb-dbbd5b70c8c7",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1673592041704,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Laundry Room",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.b58f52a0-7245-46cc-8238-afb701d09f56",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1113",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-400",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-579",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-961",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1104",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1103"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "bb8a6719-95d2-4c25-9a5f-6ca7d8012d76",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "8f2c1fb9-6f73-4733-8b16-9969bac70926",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "82652984-7144-4b0d-aa9e-49a7d104df7a",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "19d7fbf9-e892-4879-961b-72b82e07d5e0",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "02c79796-ef42-43cd-9bbc-5affabea2872",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "20a93686-0bbd-458b-932a-c8a6ab6060ea",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1748203210896,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Bedroom",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.9d3455a1-1d95-443c-b850-3ea2406a9d53",
+        "applianceIds": [
+          "{\"dsn\":\"G6G22N063493008N\",\"deviceType\":\"A2DS1Q2TPDJ48U\"}",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-498",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-55",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-445",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-15",
+          "AAA_SonarCloudService_0cc7afb5-00e7-3632-a2cb-35eb0b518cde",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-953",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-194",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-107"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "ALEXA",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A2DS1Q2TPDJ48U",
+              "deviceSerialNumber": "G6G22N063493008N"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "554b4230-526b-42da-b669-61bdc53b366e",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "b23eca18-3a97-49d7-a49d-f238f8abb707",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "62bcfd06-1299-40e2-b420-452bb0450c75",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "e08f1e5a-3b76-4468-b975-292671bc35ad",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "f904184b-bea4-4d79-9f89-6d5e7c9fe8a8",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "f12a6c64-ab62-469a-a370-a6b91e375012",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "44645aef-44fb-4757-a64b-ee7b67513460",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "ef069176-8e79-4098-b4c1-6a5de5770659",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A2DS1Q2TPDJ48U",
+            "deviceSerialNumber": "G6G22N063493008N"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 9605357201024408,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Bathroom",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.b692670c-3870-4afc-9cd8-a048c8d7478e",
+        "applianceIds": [
+          "{\"dsn\":\"G6G22H0844270ECD\",\"deviceType\":\"A4ZXE0RM7LQ7A\"}",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-111",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-622",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1110",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-106",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-379",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-191",
+          "AAA_SonarCloudService_b60aa1b9-ed10-327b-ac82-8e15d0fe469b",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-952"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "ALEXA",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A4ZXE0RM7LQ7A",
+              "deviceSerialNumber": "G6G22H0844270ECD"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "13920bd4-9f23-468b-b73a-8242fd15cec9",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "faac530b-79c5-43e9-b255-4a3ed05576f9",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "1312fc9b-1d2b-4d32-9b57-e693703a4b4b",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "61cdae8e-f101-437a-9551-771cd4acd947",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "6fe2da29-dda9-4565-ad7e-a0fc058b9301",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "3987b035-06b0-42ed-b41a-74c775cd314c",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "ff4f4c1b-8170-46a7-aeb5-e78f539ec238",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "89b77afc-9104-45b2-97cc-d56fe29ed8ec",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A4ZXE0RM7LQ7A",
+            "deviceSerialNumber": "G6G22H0844270ECD"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 420488307838604,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Guest Bathroom",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.77c6d13d-ca2d-4dbb-a31f-ecd4387739c1",
+        "applianceIds": [
+          "{\"dsn\":\"G0916D100067042U\",\"deviceType\":\"A1Z88NGR2BK6A2\"}",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-226",
+          "AAA_SonarCloudService_38ac5b2a-8106-3b41-bcbc-6f065cd2c7ea",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1109",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1114",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-472",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1108",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-94"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "ALEXA",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A1Z88NGR2BK6A2",
+              "deviceSerialNumber": "G0916D100067042U"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "6e5f0897-cb10-4468-96d2-8ecf5629402b",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "bd390dad-2af0-45df-9b3a-46a0f4a739f5",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "6b1f00f4-d2bd-456d-bcfc-3e2fafa32fb1",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "cc22485b-c35e-4090-bb13-4a64166dda9c",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "8196ce25-87dd-422c-b28d-45f347f582a8",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "8db45f81-38f2-438d-a42e-102cc483275e",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "8ef1306a-d218-49b0-92e9-2577bbeaadd9",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A1Z88NGR2BK6A2",
+            "deviceSerialNumber": "G0916D100067042U"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 10357219817902700,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Downstairs",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.5b51d61b-cf69-4cad-8280-eec15b020bfd",
+        "applianceIds": [],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "MRMG",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A3C9PE6TNYLTCH",
+              "deviceSerialNumber": "75672f82ac5e444696c66757a6e89f1c"
+            }
+          }
+        ],
+        "chrEndpoints": [],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.69eb0509-aa87-4044-92d0-ab20cce62a84",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.b58f52a0-7245-46cc-8238-afb701d09f56",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.0cdc42fd-fa67-4b90-93e4-1e660ca9dc15",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.a9fd8d95-2172-4b00-bc1e-8f8c10fbc3da",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.e9235332-0ea8-4fa8-884b-6ad875dbc48a",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.cbac615b-4b84-4566-8d09-bd4ea6d192f5",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.f0287c59-c8cc-4e54-bc8b-83992f3822fb"
+        ],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 15003928186049036,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "House",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.20221580-e854-4bab-8f17-c7ff4b6c1872",
+        "applianceIds": [],
+        "defaults": [],
+        "chrEndpoints": [],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 11710885998397278,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "POE",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.9e9cff10-b279-4c19-8a58-f22091eff22d",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-645",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-646"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "7cfa0bf1-bdb2-4564-a17e-6ef6db982df1",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "1426888b-abdf-4f59-8984-786d0d5d85e7",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1767578500030,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "All Over",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.893633e5-4e1c-4de9-9c09-4b47d34c46e0",
+        "applianceIds": [],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "MRMG",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A3C9PE6TNYLTCH",
+              "deviceSerialNumber": "d2d6b0c499994155a36905b7ce83fa07"
+            }
+          }
+        ],
+        "chrEndpoints": [],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.89f65e15-ac3e-4416-830b-c41c09784df1",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.04281206-344b-4741-8297-483e30515576",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.5b51d61b-cf69-4cad-8280-eec15b020bfd"
+        ],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 15011845345077496,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Patio",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.433680af-6b7b-4471-adfb-013c1dad35e0",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1107",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-271",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-975",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-28"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "a855f9cb-439d-4f8e-bcc1-7a4b34a75407",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "908c6931-bc7c-4db9-9322-8d061569a883",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "66ae4e91-2dd4-4034-90e8-51aef159e809",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "8d3bef99-e3a3-449e-87c0-286254efe068",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1666021082083,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Linen Closet",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.108e009a-7140-4bab-8545-b615ae44de16",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-589",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-588"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "c3cbdf9f-2408-4693-baec-4c388036a39e",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "626f4b4c-d3cd-41b2-b37c-f13326bbc4cf",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1750685496074,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Office",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.c211d924-6e7b-4a79-baf9-fbe98b2136f7",
+        "applianceIds": [
+          "{\"dsn\":\"G6G22N063482007T\",\"deviceType\":\"A2DS1Q2TPDJ48U\"}",
+          "{\"dsn\":\"G090XG07939306XF\",\"deviceType\":\"A1RABVCI4QCIKC\"}",
+          "AAA_SonarCloudService_797f8159-ab0d-3686-b1c8-96ed0419deb4",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-608",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-642",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-521",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-44",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-175",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-181",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-963",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-173",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-14",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-39",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-499",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-20",
+          "AAA_SonarCloudService_4e0167cb-0d74-340d-9f52-5dbffb68b614",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1030",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-177"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "MRMG",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A3C9PE6TNYLTCH",
+              "deviceSerialNumber": "d8b2a0cb0f9042378df86e1185b68ee3"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "c2a7cfa2-6885-4a4c-ad2e-95bdd4ef5870",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "35698917-70bb-4e39-8c71-43a771437fc8",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "bf2052f0-9aa4-4cf5-8c6b-21eaad9f10d7",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "0b0b874c-20d7-47c9-808a-5d82bc71e3d4",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "ef54402c-94a7-44e0-af44-1a0e3c3de490",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "e29fc3a6-d654-4484-970b-ed8a63f748b3",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "8d5d172b-637c-4e40-8995-3718b38c3a56",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "9e8a7b5d-2e30-44f6-b36e-a9e5c7a4b0d9",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "1d7e2409-be16-4115-838b-fff00ea544ff",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "03fc73fc-f343-4914-90ae-69f618cf8262",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "ebf9c5e9-0fa4-476b-9ebe-7e0f85397c68",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "b722d3f4-2ac6-4138-9d06-520d7846e7ec",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "2fd5126f-c0ca-415e-a482-dd7fe35ece16",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "3bd30c3e-5daa-4d67-aec4-91a68db08844",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "9af91dba-8e21-4e9a-a39d-84607a0dc5db",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "23790f5e-9bee-450f-812f-208e6e49e0c3",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A2DS1Q2TPDJ48U",
+            "deviceSerialNumber": "G6G22N063482007T"
+          },
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A1RABVCI4QCIKC",
+            "deviceSerialNumber": "G090XG07939306XF"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 3385210952297024,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Upstairs",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.89f65e15-ac3e-4416-830b-c41c09784df1",
+        "applianceIds": [],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "MRMG",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A3C9PE6TNYLTCH",
+              "deviceSerialNumber": "85b2af0654904aea8db544f06c20c513"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "ce731d79-f952-47d8-8b0d-73ea3e1b1cd1",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.e9147ca0-1b7a-465a-af8e-a9cd7ef7bdcd",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.9e9cff10-b279-4c19-8a58-f22091eff22d",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.108e009a-7140-4bab-8545-b615ae44de16",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.9d3455a1-1d95-443c-b850-3ea2406a9d53",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.be7710cd-d7b6-431c-b2a8-603bfa05d827",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.c211d924-6e7b-4a79-baf9-fbe98b2136f7",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.46a3c995-d2b8-4c2c-978d-540c6e0cd7bb",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.f0287c59-c8cc-4e54-bc8b-83992f3822fb",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.77c6d13d-ca2d-4dbb-a31f-ecd4387739c1",
+          "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.b692670c-3870-4afc-9cd8-a048c8d7478e"
+        ],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 9907741102552790,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Stairwell",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.f0287c59-c8cc-4e54-bc8b-83992f3822fb",
+        "applianceIds": [
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-584",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-577",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-578",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-965"
+        ],
+        "defaults": [],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "e515fb03-9a0d-4358-90b0-d0cc60e25ecd",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "a742154f-f14f-4fa5-b59b-d1955746f02d",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "cf03cb7d-1ee5-4655-a23d-fc5b481fafe8",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "78426b26-2472-427c-93b8-1cf969fa0856",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "SYSTEM",
+            "managedBy": "AUTOMATIC_GROUP_MRMG_SYNC_PROCESS",
+            "processingStatus": "NO_AUTOMATIC_SELECTION_POSSIBLE",
+            "lastUpdatedMillis": 1749015864056,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Garage",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.04281206-344b-4741-8297-483e30515576",
+        "applianceIds": [
+          "{\"dsn\":\"G8M0XG111477089T\",\"deviceType\":\"A1RABVCI4QCIKC\"}",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-440",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-390",
+          "AAA_SonarCloudService_492b8ba0-5477-35e4-9611-dc360292c7ef",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-665",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-956",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-405",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1106"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "ALEXA",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A1RABVCI4QCIKC",
+              "deviceSerialNumber": "G8M0XG111477089T"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "d44f39a6-e2d2-4ee0-93f1-f366fbc4544d",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "16f26d05-a16a-48cb-bb2f-8d3db5498f4a",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "992f2410-a344-4780-ac11-9517283f7e5f",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "04ec19e7-d8ad-4bd1-842f-f986f3400d04",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "148fb297-4aa3-41eb-bcd2-4cd932057028",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "b09b6af7-7119-486e-962f-b91f818b8fa1",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "c7365b8c-8e58-4d71-a8fd-a15d8a993444",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A1RABVCI4QCIKC",
+            "deviceSerialNumber": "G8M0XG111477089T"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 15003987737302188,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      },
+      {
+        "name": "Living Room",
+        "alias": null,
+        "groupId": "amzn1.HomeAutomation.ApplianceGroup.A3JFUX7TA9UJOJ.69eb0509-aa87-4044-92d0-ab20cce62a84",
+        "applianceIds": [
+          "{\"dsn\":\"G8M11M110474035L\",\"deviceType\":\"A1RABVCI4QCIKC\"}",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-501",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-189",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-1105",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-74",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-638",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-962",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-72",
+          "AAA_SonarCloudService_31a80fc5-934e-3fe0-8e8b-4d11a7f86de1",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-30",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-639",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-73",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-19",
+          "SKILL_eyJza2lsbElkIjoiYW16bjEuYXNrLnNraWxsLmM5MjQ5YTJmLWFjNGYtNDMzZC1iMWQzLWQ0MGRmOWU4NWU1YSIsInN0YWdlIjoiZGV2ZWxvcG1lbnQifQ==_hubitat-510"
+        ],
+        "defaults": [
+          {
+            "defaultType": "AUDIO",
+            "endpointType": "ALEXA",
+            "defaultId": {
+              "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+              "deviceType": "A1RABVCI4QCIKC",
+              "deviceSerialNumber": "G8M11M110474035L"
+            }
+          }
+        ],
+        "chrEndpoints": [
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "5f259fce-d484-4682-a640-c0aef3915f15",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "978a6c10-d338-4c9b-a7c0-24fd792d1537",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "8f9f8b99-e2cc-41d4-94c1-b4b77894e6a2",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "586a00fe-1080-4556-bbfb-90bfa568fb35",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "a0ea4242-3324-4773-85d0-4a5087da1614",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "a82fd01d-fd3a-4346-955d-8c56e7b42c20",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "7d87e89b-823e-419b-a2c6-1ba864529401",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "e6692420-31ce-4304-85de-0db48bf9011d",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "29cb8816-6ae1-43d2-840d-f27004371fa5",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "b47a15df-045b-4868-8bcf-eaaf3df25b9e",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "efd819f7-0d74-44d5-80c9-c57d08505b70",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "f4a33b30-6dcd-424e-a840-fb6eeae19f32",
+            "entityType": "APPLIANCE"
+          },
+          {
+            "__type": "ChrEntityIdentifier:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "entityId": "0444f6e8-0347-4ba9-8069-1e06b802affb",
+            "entityType": "APPLIANCE"
+          }
+        ],
+        "dmsEndpoints": [
+          {
+            "__type": "AmazonBridgeIdentity:http://internal.amazon.com/coral/com.amazon.dee.web.coral.model/",
+            "deviceType": "A1RABVCI4QCIKC",
+            "deviceSerialNumber": "G8M11M110474035L"
+          }
+        ],
+        "type": "SPACE",
+        "childIds": [],
+        "defaultMetadataByType": {
+          "audio": {
+            "selectedBy": "USER",
+            "managedBy": "MANUAL",
+            "processingStatus": "SUCCESS",
+            "lastUpdatedMillis": 10348437061516868,
+            "message": null,
+            "defaultSelection": null
+          }
+        },
+        "implicitTargetingByType": {
+          "audio": "OFF"
+        },
+        "associatedUnitIds": null
+      }
+    ]
+  }
+}

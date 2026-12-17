@@ -1,0 +1,25 @@
+AMA Console v0.8.14 — Progressive Commissioning Funnel
+
+Changes
+- Establishes separate stage candidate sets for Step 3B Naming Analysis, Step 3C Voice Analysis, and Step 4A Final Approval.
+- Step 3B remains the complete disposition list for all devices that passed Preparation. Every device is shown with a PASS, WARNING, or HARD STOP disposition.
+- Exposure ownership is independent of naming conflicts. Legacy Echo Skill, existing AMA exposure, and unavailable/already-connected exposure states are hard stops and are not forwarded to Step 3C.
+- Duplicate and similar Hubitat/Amazon names remain warnings. They do not prevent progression; proposed names can still be changed.
+- Step 3C receives only Step 3B survivors. Voice warnings are advisory and do not block progression to Approval.
+- Step 4A receives only Step 3C survivors. A device stopped at an earlier stage does not reappear in Approval.
+- Step 3A displays an explicit pass-through disposition for each Preparation survivor. Preparation retains its per-device readiness and reason reporting.
+- Step summaries report candidate counts, warnings, hard stops, and the number advancing.
+- Step 4B exposure staging is restricted to the current Step 4A survivor set as well as explicit saved approvals.
+- Amazon inventory refresh recomputes the funnel so changed exposure relationships are reflected in stage eligibility.
+- Existing settings and inventory are retained; filtering is non-destructive.
+
+Scope
+- Console-only update based on AMA Console v0.8.13.
+- No NAS service source changes and no Hubitat Parent changes.
+- Uses the existing NAS Console Settings API for existing persistent configuration; no settings migration or reset.
+- Does not overwrite NAS .env, data/, Amazon authentication state, endpoint inventory, or persisted inventory.
+
+Validation
+- Inline JavaScript syntax checked with Node.js.
+- ZIP archive integrity and contents checked.
+- Live NAS deployment and browser interaction testing remain to be performed by the user.

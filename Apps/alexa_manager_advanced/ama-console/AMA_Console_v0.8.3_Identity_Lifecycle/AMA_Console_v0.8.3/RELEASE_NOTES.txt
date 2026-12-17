@@ -1,0 +1,5 @@
+AMA Console v0.8.3 — Targeted Alexa endpoint lifecycle
+
+- Stage 4B completion messaging now distinguishes Alexa-accepted targeted endpoint updates from an AMA registration whose Alexa update remains pending.
+- Workflow cleanup continues to apply only to successful endpoint operations; failed/pending devices remain in the batch for retry.
+- This release expects NAS v0.9.22 for targeted Alexa.Discovery.AddOrUpdateReport behavior.

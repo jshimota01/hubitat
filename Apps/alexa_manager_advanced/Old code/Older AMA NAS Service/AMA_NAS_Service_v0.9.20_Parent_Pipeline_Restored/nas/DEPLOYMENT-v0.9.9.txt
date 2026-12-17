@@ -1,0 +1,13 @@
+AMA NAS SERVICE v0.9.9 DEPLOYMENT
+
+1. Extract this package over the existing application directory. Do not replace the live .env file or data/ directory.
+2. Optional schedule setting in the existing .env:
+   INVENTORY_REFRESH_INTERVAL_MINUTES=360
+   Default: 360 minutes (6 hours). Set to 0 to disable scheduled refresh.
+3. The service reads the setting at startup. Rebuild/restart the container after deploying.
+4. GET /v1/amazon/inventory and GET /v1/amazon/groups read NAS caches only.
+5. POST /v1/amazon/inventory/refresh refreshes Amazon household inventory.
+6. POST /v1/amazon/groups/refresh refreshes Alexa Groups.
+7. GET /v1/hubitat/inventory reads the cached Hubitat inventory; POST /v1/hubitat/inventory/refresh refreshes it from Hubitat.
+8. Browser reload reads the latest cached datasets and does not trigger Amazon requests.
+9. Confirm /api/health reports version 0.9.9.

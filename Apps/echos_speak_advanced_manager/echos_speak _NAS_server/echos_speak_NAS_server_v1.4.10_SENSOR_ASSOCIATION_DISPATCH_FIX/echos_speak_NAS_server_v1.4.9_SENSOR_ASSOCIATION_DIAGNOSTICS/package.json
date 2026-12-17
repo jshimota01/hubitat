@@ -1,0 +1,17 @@
+{
+  "name": "echos-speak-server",
+  "version": "1.4.9",
+  "description": "Echos Speak local Alexa bridge with sensor association diagnostics and Phoenix HTTP tracing",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "alexa-cookie2": "5.0.6",
+    "alexa-remote2": "8.1.1",
+    "express": "5.3.0"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

@@ -1,0 +1,1 @@
+window.AMA_CONSOLE_VERSION = '0.8.6';

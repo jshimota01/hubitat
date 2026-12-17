@@ -1,0 +1,28 @@
+AMA Console v0.7.96 — Navigation and information architecture cleanup
+
+Human-interface reorganization only. Existing device-management workflows, inventory views, API calls, persistence keys, and service ownership are retained.
+
+Main navigation:
+- Added Inventory between Device Management and Intelligence.
+- Retained Monitoring & Analysis as the section name.
+- Kept Settings at the existing gear entry point; no Operations or Settings main-menu entries were added.
+
+Device Management:
+- Added an Overview landing page with concise descriptions of Discovery, Preparation, Identity, and Approval & Exposure.
+- Added a commissioning progress summary based on the existing persisted stage-completion markers. It does not infer an unpersisted substep or alter workflow state.
+- Kept the existing commissioning workspace and stage controls intact.
+
+Inventory:
+- Added an Inventory Overview describing the distinct Hubitat, Amazon, and AMA inventories and explicit Device Relationships.
+- Relocated the existing Hubitat Inventory, Amazon Inventory, AMA Inventory, and Device Relationships views into Inventory without rewriting their data or operational functions.
+
+Control Center:
+- Renamed Health and Activity to System Health and System Activity.
+- Added System Maintenance as a Control Center destination, moving the existing maintenance panel without introducing new maintenance actions.
+
+Monitoring & Analysis:
+- Added an Overview describing Monitoring, Analysis, and Reporting boundaries.
+- Added an Analysis landing panel and renamed Reports to Reporting.
+- Removed Maintenance from this section; its existing panel now lives under Control Center → System Maintenance.
+
+No NAS or Hubitat Parent source changes are included or required for this Console-only release.

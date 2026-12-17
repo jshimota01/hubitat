@@ -1,0 +1,11 @@
+AMA Console v0.8.2 — Exposure Batch and Inventory Sorting
+
+- Step 4B now excludes approved devices that are already connected or otherwise observed as exposed.
+- Existing AMA endpoints are matched directly by Hubitat device ID, even when no explicit cross-inventory relationship record exists.
+- Existing Amazon household observations continue to be checked through explicit relationships and the existing source-qualified legacy Echo Skill identity match.
+- Amazon Household Inventory columns are sortable by Observed Name, entityId, Type, and Source.
+- AMA Managed Endpoints columns are sortable by Endpoint ID, Alexa Name, Backend, Hubitat ID, and Status.
+- Sort direction is shown in each active column heading; repeated clicks reverse direction.
+- Existing inventory data, source values, relationship records, and saved approvals are not deleted or rewritten by sorting.
+
+Validation: JavaScript syntax check passed. Static source checks confirmed all nine sortable headers, direct AMA-to-Hubitat ID matching, and exclusion of non-available exposure states from Step 4B. Live browser and NAS integration testing remains required.

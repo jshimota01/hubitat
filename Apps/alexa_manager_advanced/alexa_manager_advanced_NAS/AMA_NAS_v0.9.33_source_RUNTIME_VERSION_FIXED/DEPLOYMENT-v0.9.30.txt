@@ -1,0 +1,13 @@
+AMA NAS v0.9.30 deployment — Alexa ColorTemperatureController
+
+1. Back up the currently running AMA NAS service directory and its persistent data.
+2. Replace the NAS service source with this v0.9.30 package. Preserve the existing .env and persistent data directory.
+3. Rebuild and restart the container using the existing Docker Compose deployment.
+4. Confirm /api/health reports 0.9.30.
+5. Install Hubitat AMA Parent v0.7.40 and save/reinitialize the app so its ColorTemperature subscription and command callback are active.
+6. Deploy AMA Console v0.8.24 index.html, README.md, and CHANGELOG.md.
+7. Run the documented package checks (`npm run check` and `npm test`; 82 tests passed in this build). In the Console, verify Office Test Lamp (Hubitat ID 642) reports ColorTemperature and the Alexa ColorTemperatureController adapter is registered.
+8. Mark Color Temperature Implemented in Intelligence only after confirming the adapter registration. Proceed to controlled exposure and live Alexa validation.
+9. Do not mark Color Temperature LIVE VALIDATED until the real Alexa test succeeds.
+
+Hubitat remains the sole device-execution authority. NAS translates Alexa directives and forwards commands through the Hubitat Parent callback.

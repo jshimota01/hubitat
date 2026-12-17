@@ -1,0 +1,236 @@
+sys:12026-12-16 07:17:55.103 PMtrace
+Starting firmware update for Third Reality Gen 3 w/Power Outlet, Third Reality, Inc from 00000038 to 0000003F.
+sys:12026-12-16 07:17:54.908 PMtrace
+Downloading firmware update for Third Reality Gen 3 w/Power Outlet, Third Reality, Inc.
+dev:11192026-12-16 07:17:47.911 PMinfo
+Third Reality Gen 3 w/Power Outlet:Checking for firmware updates...
+dev:11192026-12-16 07:17:39.644 PMinfo
+Third Reality Gen 3 w/Power Outlet:Health Check complete (online)
+dev:11192026-12-16 07:17:37.059 PMinfo
+Third Reality Gen 3 w/Power Outlet:Configuring device (Power Meter Capable: true)...
+dev:11192026-12-16 07:17:11.830 PMdebug
+Third Reality Gen 3 w/Power Outlet:Electrical Measurement status flag (0x0510) received: 00
+dev:11192026-12-16 07:17:11.826 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040810052800, dni: 0782, endpoint: 01, cluster: 0B04, size: 08, attrId: 0510, encoding: 28, command: 0A, value: 00
+dev:11192026-12-16 07:17:11.811 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0B05210000, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 050B, encoding: 21, command: 0A, value: 0000
+dev:11192026-12-16 07:17:11.753 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0805210000, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0508, encoding: 21, command: 0A, value: 0000
+dev:11192026-12-16 07:17:11.632 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0505219E04, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0505, encoding: 21, command: 0A, value: 9E04
+dev:11192026-12-16 07:17:05.473 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0506210A00, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0605, encoding: 21, command: 0A, value: 0A00
+dev:11192026-12-16 07:17:05.311 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0406210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0604, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:17:05.173 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A030621E803, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0603, encoding: 21, command: 0A, value: E803
+dev:11192026-12-16 07:17:05.016 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0206210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0602, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:17:04.891 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0106210A00, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0601, encoding: 21, command: 0A, value: 0A00
+dev:11192026-12-16 07:17:04.869 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0006210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0600, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:17:04.868 PMwarn
+Third Reality Gen 3 w/Power Outlet:Unknown Basic cluster attribute 0xFF01 (val 02)
+dev:11192026-12-16 07:17:04.862 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 07820100000801FF2002, dni: 0782, endpoint: 01, cluster: 0000, size: 08, attrId: FF01, encoding: 20, command: 0A, value: 02
+dev:11192026-12-16 07:17:04.716 PMwarn
+Third Reality Gen 3 w/Power Outlet:Unknown Basic cluster attribute 0x0001 (val 38)
+dev:11192026-12-16 07:17:04.712 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 07820100000801002038, dni: 0782, endpoint: 01, cluster: 0000, size: 08, attrId: 0001, encoding: 20, command: 0A, value: 38
+dev:11192026-12-16 07:17:04.703 PMdebug
+Third Reality Gen 3 w/Power Outlet:Device firmware version is 1.00.56
+dev:11192026-12-16 07:17:04.698 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 07820100001600404207312E30302E3536, dni: 0782, endpoint: 01, cluster: 0000, size: 16, attrId: 4000, encoding: 42, command: 0A, value: 07312E30302E3536
+dev:11192026-12-16 07:17:04.621 PMwarn
+Third Reality Gen 3 w/Power Outlet:Unknown Basic cluster attribute 0x0004 (val Third Reality, Inc)
+dev:11192026-12-16 07:17:04.616 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 07820100002C040042125468697264205265616C6974792C20496E63, dni: 0782, endpoint: 01, cluster: 0000, size: 2C, attrId: 0004, encoding: 42, command: 0A, value: 125468697264205265616C6974792C20496E63
+dev:11192026-12-16 07:17:04.558 PMwarn
+Third Reality Gen 3 w/Power Outlet:Unknown Basic cluster attribute 0x0005 (val 3RSP02064Z)
+dev:11192026-12-16 07:17:04.553 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 07820100001C0500420A3352535030323036345A, dni: 0782, endpoint: 01, cluster: 0000, size: 1C, attrId: 0005, encoding: 42, command: 0A, value: 0A3352535030323036345A
+dev:11192026-12-16 07:17:01.688 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 07820100060800001000, dni: 0782, endpoint: 01, cluster: 0006, size: 08, attrId: 0000, encoding: 10, command: 0A, value: 00
+dev:11192026-12-16 07:16:57.861 PMdebug
+Third Reality Gen 3 w/Power Outlet:Electrical Measurement status flag (0x0510) received: 00
+dev:11192026-12-16 07:16:57.855 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040810052800, dni: 0782, endpoint: 01, cluster: 0B04, size: 08, attrId: 0510, encoding: 28, command: 0A, value: 00
+dev:11192026-12-16 07:16:57.837 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0B05210000, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 050B, encoding: 21, command: 0A, value: 0000
+dev:11192026-12-16 07:16:57.761 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0805210000, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0508, encoding: 21, command: 0A, value: 0000
+dev:11192026-12-16 07:16:57.659 PMdebug
+Third Reality Gen 3 w/Power Outlet:Raw description -> read attr - raw: 0782010B040A0505219E04, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0505, encoding: 21, command: 0A, value: 9E04
+dev:11192026-12-16 07:16:50.562 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0506210A00, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0605, encoding: 21, command: 0A, value: 0A00
+dev:11192026-12-16 07:16:50.334 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0406210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0604, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:16:50.265 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A030621E803, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0603, encoding: 21, command: 0A, value: E803
+dev:11192026-12-16 07:16:50.131 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0206210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0602, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:16:50.033 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0106210A00, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0601, encoding: 21, command: 0A, value: 0A00
+dev:11192026-12-16 07:16:49.911 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0006210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0600, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:16:49.768 PMwarn
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown Basic cluster attribute 0xFF01 (val 02)
+dev:11192026-12-16 07:16:49.764 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100000801FF2002, dni: 0782, endpoint: 01, cluster: 0000, size: 08, attrId: FF01, encoding: 20, command: 0A, value: 02
+dev:11192026-12-16 07:16:49.743 PMwarn
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown Basic cluster attribute 0x0001 (val 38)
+dev:11192026-12-16 07:16:49.739 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100000801002038, dni: 0782, endpoint: 01, cluster: 0000, size: 08, attrId: 0001, encoding: 20, command: 0A, value: 38
+dev:11192026-12-16 07:16:49.733 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Device firmware version is 1.00.56
+dev:11192026-12-16 07:16:49.729 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100001600404207312E30302E3536, dni: 0782, endpoint: 01, cluster: 0000, size: 16, attrId: 4000, encoding: 42, command: 0A, value: 07312E30302E3536
+dev:11192026-12-16 07:16:49.614 PMwarn
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown Basic cluster attribute 0x0004 (val Third Reality, Inc)
+dev:11192026-12-16 07:16:49.608 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100002C040042125468697264205265616C6974792C20496E63, dni: 0782, endpoint: 01, cluster: 0000, size: 2C, attrId: 0004, encoding: 42, command: 0A, value: 125468697264205265616C6974792C20496E63
+dev:11192026-12-16 07:16:49.573 PMwarn
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown Basic cluster attribute 0x0005 (val 3RSP02064Z)
+dev:11192026-12-16 07:16:49.568 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100001C0500420A3352535030323036345A, dni: 0782, endpoint: 01, cluster: 0000, size: 1C, attrId: 0005, encoding: 42, command: 0A, value: 0A3352535030323036345A
+dev:11192026-12-16 07:16:43.946 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Electrical Measurement status flag (0x0510) received: 00
+dev:11192026-12-16 07:16:43.939 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040810052800, dni: 0782, endpoint: 01, cluster: 0B04, size: 08, attrId: 0510, encoding: 28, command: 0A, value: 00
+dev:11192026-12-16 07:16:43.879 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0B05210000, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 050B, encoding: 21, command: 0A, value: 0000
+dev:11192026-12-16 07:16:43.843 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0805210000, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0508, encoding: 21, command: 0A, value: 0000
+dev:11192026-12-16 07:16:43.721 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0505219E04, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0505, encoding: 21, command: 0A, value: 9E04
+dev:11192026-12-16 07:16:36.585 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0104 0702 01 01 0040 00 0782 00 00 0000 09 01 8B000000
+dev:11192026-12-16 07:16:36.209 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Zigbee reporting config verified [attr: 0x0000, dataType: 16, min:0s, max: 3600s, change:null]
+dev:11192026-12-16 07:16:36.204 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0104 0006 01 01 0040 00 0782 00 00 0000 09 01 00000000100000100E
+dev:11192026-12-16 07:16:36.158 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0104 0B04 01 01 0040 00 0782 00 00 0000 09 01 8B000505
+dev:11192026-12-16 07:16:36.137 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0104 0B04 01 01 0040 00 0782 00 00 0000 09 01 8B000B05
+dev:11192026-12-16 07:16:36.003 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0506210A00, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0605, encoding: 21, command: 0A, value: 0A00
+dev:11192026-12-16 07:16:35.942 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0406210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0604, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:16:35.894 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A030621E803, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0603, encoding: 21, command: 0A, value: E803
+dev:11192026-12-16 07:16:35.805 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 078201070214000025000000000000, dni: 0782, endpoint: 01, cluster: 0702, size: 14, attrId: 0000, encoding: 25, command: 01, value: 000000000000
+dev:11192026-12-16 07:16:35.793 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0206210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0602, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:16:35.770 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0106210A00, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0601, encoding: 21, command: 0A, value: 0A00
+dev:11192026-12-16 07:16:35.522 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Third Reality Gen3 Plug w/Power Meter Support (Custom) - Instantaneous Voltage is now 118 V
+dev:11192026-12-16 07:16:35.517 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Third Reality Gen3 Plug w/Power Meter Support (Custom) - voltage is now 118 V
+dev:11192026-12-16 07:16:35.500 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B04300003213C0008050021000005050021A0040B0500290000, dni: 0782, endpoint: 01, cluster: 0B04, size: 30, attrId: 0300, encoding: 21, command: 01, value: 3C0008050021000005050021A0040B0500290000
+dev:11192026-12-16 07:16:35.351 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0006210100, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0600, encoding: 21, command: 0A, value: 0100
+dev:11192026-12-16 07:16:35.231 PMwarn
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown Basic cluster attribute 0xFF01 (val 02)
+dev:11192026-12-16 07:16:35.226 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100000801FF2002, dni: 0782, endpoint: 01, cluster: 0000, size: 08, attrId: FF01, encoding: 20, command: 0A, value: 02
+dev:11192026-12-16 07:16:35.158 PMwarn
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown Basic cluster attribute 0x0001 (val 38)
+dev:11192026-12-16 07:16:35.153 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100000801002038, dni: 0782, endpoint: 01, cluster: 0000, size: 08, attrId: 0001, encoding: 20, command: 0A, value: 38
+dev:11192026-12-16 07:16:35.103 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Device firmware version is 1.00.56
+dev:11192026-12-16 07:16:35.098 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100001600404207312E30302E3536, dni: 0782, endpoint: 01, cluster: 0000, size: 16, attrId: 4000, encoding: 42, command: 0A, value: 07312E30302E3536
+dev:11192026-12-16 07:16:35.022 PMwarn
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown Basic cluster attribute 0x0004 (val Third Reality, Inc)
+dev:11192026-12-16 07:16:35.016 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100002C040042125468697264205265616C6974792C20496E63, dni: 0782, endpoint: 01, cluster: 0000, size: 2C, attrId: 0004, encoding: 42, command: 0A, value: 125468697264205265616C6974792C20496E63
+dev:11192026-12-16 07:16:35.004 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 078201070222020322E80300000300300003030018FF, dni: 0782, endpoint: 01, cluster: 0702, size: 22, attrId: 0302, encoding: 22, command: 01, value: E80300000300300003030018FF
+dev:11192026-12-16 07:16:34.969 PMwarn
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown Basic cluster attribute 0x0005 (val 3RSP02064Z)
+dev:11192026-12-16 07:16:34.960 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100001C0500420A3352535030323036345A, dni: 0782, endpoint: 01, cluster: 0000, size: 1C, attrId: 0005, encoding: 42, command: 0A, value: 0A3352535030323036345A
+dev:11192026-12-16 07:16:34.861 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown cluster message: [raw:078201FF030A410021800C, dni:0782, endpoint:01, cluster:FF03, size:0A, attrId:0041, encoding:21, command:0A, value:0C80, clusterInt:65283, attrInt:65]
+dev:11192026-12-16 07:16:34.856 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 078201FF030A410021800C, dni: 0782, endpoint: 01, cluster: FF03, size: 0A, attrId: 0041, encoding: 21, command: 0A, value: 800C
+dev:11192026-12-16 07:16:34.838 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown cluster message: [raw:078201FF030A400021800C, dni:0782, endpoint:01, cluster:FF03, size:0A, attrId:0040, encoding:21, command:0A, value:0C80, clusterInt:65283, attrInt:64]
+dev:11192026-12-16 07:16:34.832 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 078201FF030A400021800C, dni: 0782, endpoint: 01, cluster: FF03, size: 0A, attrId: 0040, encoding: 21, command: 0A, value: 800C
+dev:11192026-12-16 07:16:34.670 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown cluster message: [raw:078201FF030A0200210000, dni:0782, endpoint:01, cluster:FF03, size:0A, attrId:0002, encoding:21, command:0A, value:0000, clusterInt:65283, attrInt:2]
+dev:11192026-12-16 07:16:34.665 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 078201FF030A0200210000, dni: 0782, endpoint: 01, cluster: FF03, size: 0A, attrId: 0002, encoding: 21, command: 0A, value: 0000
+dev:11192026-12-16 07:16:34.573 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown cluster message: [raw:078201FF030A0100210000, dni:0782, endpoint:01, cluster:FF03, size:0A, attrId:0001, encoding:21, command:0A, value:0000, clusterInt:65283, attrInt:1]
+dev:11192026-12-16 07:16:34.568 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 078201FF030A0100210000, dni: 0782, endpoint: 01, cluster: FF03, size: 0A, attrId: 0001, encoding: 21, command: 0A, value: 0000
+dev:11192026-12-16 07:16:34.555 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Unknown cluster message: [raw:078201FF030850002000, dni:0782, endpoint:01, cluster:FF03, size:08, attrId:0050, encoding:20, command:0A, value:00, clusterInt:65283, attrInt:80]
+dev:11192026-12-16 07:16:34.546 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 078201FF030850002000, dni: 0782, endpoint: 01, cluster: FF03, size: 08, attrId: 0050, encoding: 20, command: 0A, value: 00
+dev:11192026-12-16 07:16:34.390 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B0448020621010003060021E803000600210100010600210A00040600210100050600210A00, dni: 0782, endpoint: 01, cluster: 0B04, size: 48, attrId: 0602, encoding: 21, command: 01, value: 010003060021E803000600210100010600210A00040600210100050600210A00
+dev:11192026-12-16 07:16:34.183 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100060A00001000, dni: 0782, endpoint: 01, cluster: 0006, size: 0A, attrId: 0000, encoding: 10, command: 01, value: 00
+dev:11192026-12-16 07:16:33.954 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Power restore mode is 'Last State' (0xFF)
+dev:11192026-12-16 07:16:33.947 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100060A034030FF, dni: 0782, endpoint: 01, cluster: 0006, size: 0A, attrId: 4003, encoding: 30, command: 01, value: FF
+dev:11192026-12-16 07:16:33.778 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Device firmware version is 1.00.56
+dev:11192026-12-16 07:16:33.755 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100001800404207312E30302E3536, dni: 0782, endpoint: 01, cluster: 0000, size: 18, attrId: 4000, encoding: 42, command: 01, value: 07312E30302E3536
+dev:11192026-12-16 07:16:33.611 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Requesting electrical measurement and metering cluster attributes...
+dev:11192026-12-16 07:16:33.596 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Executing refresh()...
+dev:11192026-12-16 07:16:31.722 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Third Reality Gen3 Plug w/Power Meter Support (Custom) - frequency is now 60 Hz
+dev:11192026-12-16 07:16:31.715 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B040A0003213C00, dni: 0782, endpoint: 01, cluster: 0B04, size: 0A, attrId: 0300, encoding: 21, command: 0A, value: 3C00
+dev:11192026-12-16 07:16:31.567 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0104 0B04 01 01 0040 00 0782 00 00 0000 07 01 00
+dev:11192026-12-16 07:16:31.323 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0000 8021 00 00 0040 00 0782 00 00 0000 00 00 A800
+dev:11192026-12-16 07:16:31.152 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Executing coalesced electrical reporting configuration pass.
+dev:11192026-12-16 07:16:29.850 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100060800001000, dni: 0782, endpoint: 01, cluster: 0006, size: 08, attrId: 0000, encoding: 10, command: 0A, value: 00
+dev:11192026-12-16 07:16:29.833 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 078201070222020322E80300000300300003030018FF, dni: 0782, endpoint: 01, cluster: 0702, size: 22, attrId: 0302, encoding: 22, command: 01, value: E80300000300300003030018FF
+dev:11192026-12-16 07:16:29.807 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 07820100060800001000, dni: 0782, endpoint: 01, cluster: 0006, size: 08, attrId: 0000, encoding: 10, command: 0A, value: 00
+dev:11192026-12-16 07:16:29.600 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> read attr - raw: 0782010B0448020621010003060021E803000600210100010600210A00040600210100050600210A00, dni: 0782, endpoint: 01, cluster: 0B04, size: 48, attrId: 0602, encoding: 21, command: 01, value: 010003060021E803000600210100010600210A00040600210100050600210A00
+dev:11192026-12-16 07:16:29.454 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0104 0006 01 01 0040 00 0782 00 00 0000 07 01 00
+dev:11192026-12-16 07:16:29.149 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0000 8021 00 00 0040 00 0782 00 00 0000 00 00 A400
+dev:11192026-12-16 07:16:28.679 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Raw description -> catchall: 0104 0006 01 01 0040 00 0782 00 00 0000 04 01 00
+sys:12026-12-16 07:16:28.673 PMinfo
+Zigbee Discovery Stopped
+sys:12026-12-16 07:16:28.540 PMinfo
+Created Zigbee Device Third Reality Gen3 Plug w/Power Meter Support (Custom)
+dev:11192026-12-16 07:16:28.473 PMdebug
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Requesting electrical and metering multipliers/divisors for dynamic reporting configuration...
+dev:11192026-12-16 07:16:28.460 PMinfo
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Configuring device (Power Meter Capable: true)...
+dev:11192026-12-16 07:16:28.413 PMinfo
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Debug logging enabled for 30 minutes.
+dev:11192026-12-16 07:16:27.956 PMinfo
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Device model [3RSP02064Z] detected: Gen 3 power metering capabilities enabled.
+dev:11192026-12-16 07:16:27.941 PMinfo
+Third Reality Gen3 Plug w/Power Meter Support (Custom):Installing driver v1.01 (2026/12/15 09:10 AM)...
+sys:12026-12-16 07:16:25.286 PMinfo
+Zigbee device endpoints for 4CE175B726A40000 (0782): [ endpointId:01, profileId:0104, inClusters:0000,0003,0004,0005,0006,0702,0B04,FF03, outClusters:0006,0019, application:38, manufacturer:Third Reality, Inc, model:3RSP02064Z ]
+sys:12026-12-16 07:16:19.204 PMinfo
+Initializing Zigbee Device 4CE175B726A40000, 0782

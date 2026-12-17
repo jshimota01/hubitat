@@ -1,0 +1,15 @@
+AMA NAS Service v0.9.15 — Deployment
+
+1. Extract the ZIP directly into /volume1/docker/alexa-manager-advanced, replacing source files at the project root. Do not create a nested folder.
+2. Preserve the existing .env file and data/ directory/volume. Neither is included in this source package.
+3. Rebuild and restart:
+
+   cd /volume1/docker/alexa-manager-advanced
+   docker compose build --no-cache
+   docker compose up -d
+
+4. Confirm GET http://192.168.1.23:4100/api/health reports version 0.9.15.
+
+This release removes Parent commandUrl and registryRefreshUrl dependencies from the exposure/registration/removal path. Alexa Switch commands are sent by the NAS directly to Hubitat's local /device/runmethod endpoint, derived from HUBITAT_DEVICES_URL. No Parent authorization selector is consulted for those operations.
+
+The package excludes .env, data/, node_modules/, and all live Amazon authentication and inventory state.

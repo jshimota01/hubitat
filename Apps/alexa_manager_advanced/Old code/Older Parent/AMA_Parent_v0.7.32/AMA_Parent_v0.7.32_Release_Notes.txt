@@ -1,0 +1,26 @@
+AMA Parent v0.7.32
+Release date: 2026-11-28
+
+Purpose
+Restore a Parent-owned, on-demand Alexa discovery trigger using an existing Echo device's SpeechSynthesis commands.
+
+Changes
+- Adds a configurable Echo device selector (capability.speechSynthesis).
+- Adds the Parent GUI action: Run Alexa Discovery.
+- Sequence: mute -> wait 3 seconds -> voiceCmdAsText('discover') -> wait 55 seconds -> unmute.
+- Uses Hubitat runIn scheduled callbacks; no blocking sleep.
+- Adds POST /console/discovery, protected by the Hubitat app access token in the registered endpoint URL.
+- Adds a token-protected Parent endpoint at POST /console/discovery for a later NAS/Console proxy integration.
+- Adds alexaDiscovery progress/result fields to the Parent Console snapshot.
+
+Operational notes
+- Select the Echo device that should speak the discovery command.
+- Do not change the selected Echo while the sequence is running.
+- The manual button and endpoint reject duplicate runs while a sequence is active.
+- The Parent reports sequence execution; Alexa's actual discovery response remains observable through NAS discovery diagnostics and Amazon inventory.
+- NAS registration/proxy forwarding and the Console button are intentionally not changed in this Parent-only release.
+- This release does not change NAS Alexa directive handling, endpoint registration semantics, device capabilities, or Console UI.
+
+Validation
+- Static source checks: version/header consistency, required selector/button/handlers, endpoint mapping, endpoint registration, sequence delays and command order, and balanced delimiters.
+- Hubitat runtime execution and Echo Speaks device-command behavior must be confirmed on the C-7 after installing the app update.

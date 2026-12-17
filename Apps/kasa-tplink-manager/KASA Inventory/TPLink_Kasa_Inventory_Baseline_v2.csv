@@ -1,0 +1,14 @@
+Device Name,Model Label,IP Last Octet,Observed Network Status,Protocol,Hubitat Device ID,DNI,Migration Status,Observed Hubitat/Room Name,Reported Internal Model,Reported Device Type,Reported Firmware,Raw Metadata Fields
+Guest Bathroom Kasa HS220,HS220,53,Responding to ping,KLAP,,,,Guest Bathroom Vanity Dimmer,,Dimmer,2.4.2a,true; 3
+hs220 Washroom Dimmer Switch,HS220,39,Responding to ping,KLAP,,,,Laundry Room Dimmer,SMART.KASASWITCH,Dimmer,2.4.2a,true; true; false; 3
+hs220 Diningroom Dimmer Light Switch,HS220,56,Responding to ping,KLAP,,,,Dining Room Dimmer,SMART.KASASWITCH,Dimmer,2.4.2a,true; true; false; 3
+ks200.LR BkCase Outlet Switch,KS200,51,Responding to ping,Unverified,,,,,,,,
+ks220 Kitchen Dimmer Switch,KS220,25,Responding to ping,Unverified,,,,,,,,
+ks200 Patio Light Switch,KS200,54,Responding to ping,Unverified,,,,,,,,
+ks200 Front Porch Lights Switch,KS200,21,Responding to ping,Unverified,,,,,,,,
+ks200.Garage Overhead Light Switch,KS200,52,Responding to ping,Unverified,,,,,,,,
+ks200 Guest Bath Overhead Light Switch,KS200,41,Responding to ping,Unverified,,,,,,,,
+ks200 Guest Bath Overhead Fan Switch,KS200,42,Responding to ping,Unverified,,,,,,,,
+ks200 Bathroom Vanity Switch,KS200,43,Responding to ping,Unverified,,,,,,,,
+ks200 Washroom Fan Switch,KS200,45,Responding to ping,Unverified,,,,,,,,
+ks200.Washroom Overhead Light Switch,KS200,46,Responding to ping,Unverified,,,,,,,,

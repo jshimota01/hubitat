@@ -1,0 +1,226 @@
+## v0.8.53 — Discovery exclusion terminology, counts, and search (2026-12-13)
+- Renamed `Default Exclusions` to `Device Label/Name Exclusions` and `Special Categories Exclusions` to `Device Type Exclusions` throughout the Intelligence UI and rule catalog.
+- Added live Device Type Exclusion counts by type plus a unique excluded total and remaining count, calculated from the complete Hubitat inventory.
+- Kept Device Management search intentionally narrow: Device Label and Device Name only.
+- Fixed the left-side Device Management search to open Discovery and apply the query to the inventory lists; type-excluded devices are included in the search view.
+- No changes to NAS Service, Hubitat Parent, exclusion persistence, prefix matching, or the underlying type-exclusion rules.
+
+## v0.8.51 — Label-first Discovery prefix exclusions (2026-12-13)
+- Applies user-managed Discovery prefix exclusions to the Hubitat Device Label when a nonblank label exists.
+- Falls back to the Hubitat Device Name only when the Device Label is blank or whitespace.
+- Retains case-insensitive matching at the beginning of the selected field and preserves intentional spaces in configured prefixes.
+- Based on the v0.8.49 tested persistence implementation; does not change NAS persistence, prefix-rule records, or Special Categories.
+- Console-only release. NAS Service and Hubitat Parent are unchanged.
+
+## v0.8.49 — Verified Exclusion persistence (2026-12-13)
+- Changes Console settings writes from PATCH-acknowledgement success to read-after-write verification: after PATCH, the Console performs a fresh GET of `/v1/console/settings` and confirms every changed key matches the submitted value before reporting success.
+- Uses key-order-independent comparison for nested objects and arrays, and updates the in-memory settings document only from the verified fresh read.
+- Reports explicit persistence-verification failures for Discovery prefix exclusions and Special Categories, including the Echos Speak Devices exclusion; save status no longer claims success without a fresh NAS read.
+- Applies the verified-write contract to all Console settings using the shared persistence helper, not only the Exclusion card.
+- Console-only release. NAS Service and Hubitat Parent are unchanged.
+
+## v0.8.48 — Echos Speak driver exclusion (2026-12-13)
+- Adds Echos Speak Devices to Special Categories Exclusions.
+- Excludes devices only when the Hubitat driver type exactly matches `Echos Speak Device Standard` or `Echos Speak Device W/Sensors` (case-insensitive exact comparison).
+- Does not require device-name prefixes and does not use broad Echos/Alexa name, namespace, or origin matching.
+- Enabled by default for existing and new configurations; users can disable it through the Special Categories checkbox.
+- Console-only release. NAS Service and Hubitat Parent are unchanged.
+
+## v0.8.47 — User-managed Discovery prefix exclusions (2026-12-13)
+- Replaces the fixed Default Exclusions checkboxes with a NAS-persisted, user-managed prefix rule table.
+- Seeds only two starter rules: `Mode - ` and `Alexa - `; users build the remaining list during testing.
+- Supports adding a prefix and description, enabling/disabling individual rules, and deleting rules with confirmation. Prefix matching is case-insensitive, exact at the beginning of the Hubitat device name, and preserves intentional trailing spaces.
+- Removes the fixed Echos Speak driver exclusion and all hard-coded THIPL, ZMA, WOL, and ECHOS prefix exclusions.
+- Moves Tiles into Special Categories Exclusions, retaining name-or-driver detection. Removes Modes Switches and Alexa-Named Devices from Special Categories; they are handled by the two starter prefix rules.
+- Preserves existing Discovery workflow and complete Hubitat inventory. Prefix changes affect the Discovery working set after evaluation; they do not expose devices to Alexa.
+- Console-only release. NAS Service and Hubitat Parent are unchanged.
+
+## v0.8.46 — Workspace visibility hotfix (2026-12-13)
+- Fixes a CSS specificity regression introduced by the Device Management navigator: the inventory workspace grid layout now applies only while the Device Management workspace is active.
+- Restores normal top-level workspace visibility so selecting Intelligence, Control Center, Inventory, or other sections hides Device Management as expected.
+- Retains the navigator layout and all v0.8.45 behavior.
+
+## v0.8.45 — Device Management navigator and live funnel counts (2026-12-13)
+- Replaces the top-row Device Management stage tabs with a compact vertical visual navigator beside the existing workflow workspaces.
+- Adds a complete Hubitat source-inventory count and stage counts for Discovery, Preparation, Identity, Approval, and confirmed Alexa Exposure.
+- Counts are calculated from the current inventory and existing stage evaluation results; the navigator remains presentation-only and does not control workflow eligibility or saved decisions.
+- Adds one shared Device Management search field that mirrors the existing stage-specific search controls, so the same query follows the user between workflow stages.
+- Starts a fresh Device Management presentation session on entry: returns to Discovery, clears transient search text, resets temporary pagination, and collapses prior stage/substage disclosures without deleting saved device decisions or operational records.
+- Keeps free navigation between stages; navigator badges and counts are informational.
+- Console-only release. NAS Service and Hubitat Parent are unchanged.
+
+## v0.8.44 — Intelligence Cards and Preparation rule authority (2026-12-13)
+- Reorganizes Preparation Intelligence into three section-specific Cards: Classification Rules, Primary Device Type Rules, and Functionality & Readiness Rules, mapped to Device Management Steps 2A, 2B, and 2C.
+- Exposes the existing shared driver-classification defaults, adds an editable ordered Primary Device Type rule editor, and documents the automatic readiness gates and outcomes.
+- Makes Primary Device Type evaluation consume the ordered Intelligence rules before built-in inference; individual device overrides remain highest priority.
+- Makes Classification evaluation honor explicit driver defaults before automatic suggestions, while preserving individual device overrides.
+- Adds default-on app-prefix exclusions for device names beginning exactly with `THIPL - `, `ZMA - `, `WOL - `, and `ECHOS - `; these use the established device-name convention rather than Hubitat app ownership queries.
+- Adds a rule catalog and explicit Intelligence rule IDs on the corresponding Device Management steps so the relationship is identifiable in source.
+- Maps existing Platform Readiness, Identity, and Approval & Exposure Cards to their Device Management consumers; replaces the Exceptions placeholder with a current override-authority and scope reference.
+- Console-only change. Existing NAS settings persistence is reused; no NAS Service or Hubitat Parent changes.
+
+## v0.8.42 — Hierarchy-colored disclosure carets
+- Establishes a three-color caret vocabulary: Panels use pink, Cards use cyan, and Sections/Subsections use salmon.
+- Keeps every caret to the left of its title; caret direction continues to show expanded or collapsed state.
+- Applies the hierarchy colors to Intelligence Cards and Panels, Discovery disclosures, Health connection groups, and Device Management stages/substages.
+- Presentation-only change; existing disclosure behavior, content, controls, tables, APIs, and data handling remain unchanged.
+
+## v0.8.41 — Unified Panels and disclosure caret consistency
+- Wraps the three existing Control Center result components in one shared Results Panel while preserving their position, three-column layout, content, and data bindings.
+- Keeps Operational Status and Recent Activity as separate independent Panels with their existing spacing.
+- Combines Discovery & Classification into one navigation Card on Intelligence → Overview, matching the single-card treatment used for Approval & Exposure; the destination remains the existing Discovery & Classification Subsection.
+- Standardizes expandable Cards and Panels across the Console with a visible blue caret to the left of each title; the caret indicates expanded/collapsed state.
+- Presentation-only change: no table, API, data structure, event, operational output, control action, or workflow logic changes.
+
+## v0.8.40 — Console presentation standards, Intelligence navigation, and naming rules
+- Establishes shared CSS presentation standards for Sections, Subsections, expandable Cards, and functional Panels.
+- Improves the Intelligence Overview explanation and adds compact shortcuts to the seven Intelligence Subsections.
+- Removes the unnecessary outer Card around the Platform Capability & Implementation Matrix Card; preserves its existing table and behavior.
+- Expands Identity → Naming into documented rule Panels covering name ownership, normalization, approved room shorthand, duplicate/collision protection, and recommendations/manual decisions.
+- Presentation-only pass: preserves existing operational outputs, tables, APIs, data structures, and naming execution logic.
+
+## v0.8.39 — Amazon-to-Hubitat name reconciliation
+- Renames the Amazon inventory comparison column to **Name Comparison to Hubitat**.
+- Reconciles AMA-origin Amazon records by the stable AMA endpoint ID embedded in Amazon's `applianceId`, then resolves the endpoint's Hubitat device ID against the direct Hubitat inventory.
+- Compares Amazon's observed name with the Hubitat device label (falling back to the Hubitat device name). Displays **Matches**, **Different — Hubitat: [name]**, **Unmatched**, or **Name unavailable**. Non-AMA Amazon devices are labeled **Not an AMA device**.
+- Recalculates the comparison whenever the Amazon inventory view is rendered/refreshed; does not create relationships, rename devices, or change exposure state.
+- Removes the dependency on manually recorded Device Relationships for this routine inventory audit.
+
+# AMA Console Changelog
+
+## v0.8.38 — Retained exposure failures and explicit retry
+- Displays retained first-exposure failures in Step 3B with failure stage, error code, HTTP status, and message; failed devices remain visible as hard stops rather than appearing available.
+- Adds an explicit “Clear failure for explicit retry” action. It calls the NAS retry-reset route, preserves the original failure in activity history, and returns the device to the normal approval workflow only after user confirmation.
+- Keeps failed devices out of the Step 4B exposure batch until the failure has been explicitly cleared and the device re-approved.
+- Preserves the v0.8.37 Parent access maintenance operation and all prior Discovery / Preparation / Identity / Approval behavior.
+
+
+## v0.8.37 — Parent device access maintenance
+- Adds Monitoring & Analysis maintenance action to rebuild and verify Parent dynamic Hubitat device grants and event subscriptions from enabled NAS endpoint records.
+- Displays the registry, authorization, active-subscription, skipped-endpoint, and missing-authorization counts returned by the NAS.
+- Refreshes the Console snapshot after the maintenance operation; does not modify approvals, capability selections, endpoint enablement, or Alexa exposure.
+- Preserves all v0.8.36 Discovery exclusion and Step 2C sorting behavior.
+
+## v0.8.36 — Consistent AMA exposure exclusions and sortable Step 2C review
+- Unifies Discovery exclusion and Step 3B exposure classification around the same AMA ownership evidence: AMA registry records, linked AMA endpoint records, and Parent per-device exposure observations identifying AMA as owner.
+- Ensures devices identified as already registered/managed by AMA are removed from the initial Discovery working inventory and cannot reappear later as new-device candidates.
+- Updates the exclusion summary count to include the same AMA registry and exposure evidence used by the actual exclusion decision.
+- Adds sorting to all three Step 2C Per-device Functionality Review columns: Hubitat device identity, Primary Device Type, and Alexa compatibility/readiness. Sorting preserves each device's paired additional-capabilities row.
+- Clarifies that additional function declarations are additional capabilities reported by the same devices, not additional devices.
+- Preserves the separate Amazon relationship and exact-name safety checks; a name-only match is still not treated as proof of identity.
+- Console-only release; no NAS Service or Hubitat Parent changes.
+
+## v0.8.35 — Existing exposure exclusion and independent Amazon verification
+- Adds default-on Discovery exclusions for devices already registered as AMA endpoints and devices explicitly linked to an Amazon household endpoint.
+- Applies both exclusions to the initial Discovery working inventory while retaining excluded devices in the complete Hubitat inventory.
+- Separates AMA registry ownership from confirmed Amazon household presence in the Exposure Status column; an AMA registry record no longer implies Amazon has the endpoint.
+- Flags exact Amazon-name matches without a Hubitat-to-Amazon relationship as **Amazon name match — verify identity**, a hard stop rather than treating a name match as proof.
+- Keeps the legacy Echo Skill ownership check as a defensive compatibility check; no NAS or Parent changes.
+- Console-only release.
+
+## v0.8.34 — independent Group and Alexa-named eligibility
+- Prevents the generic Other / Unclassified exclusion from overriding the dedicated Group Devices inclusion setting.
+- Prevents the generic Other / Unclassified exclusion from overriding the dedicated Alexa-named Devices inclusion setting.
+- Preserves explicit exclusion behavior for Groups, Alexa-named devices, Virtual Devices, and Echos Speak devices; these remain separate controls.
+- Console-only change; no NAS, Parent, driver, device-record, or exposure changes.
+
+## v0.8.33 — Device-name lighting classification
+- Adds individual device-name evidence for common lighting terms, including Overhead, Chandelier, Sconce, Ceiling Light, Vanity Light, Bulb, Light, and Lamp.
+- Evaluates name evidence after explicit driver-family and color-function checks, preventing generic naming hints from overriding specialized identities.
+- Keeps actual control functions gated by reported capabilities: SwitchLevel/level control for dimming, ColorControl for RGB, and ColorTemperature for CT.
+- Generic on/off switches named for a lighting purpose classify as Light rather than Light - Dimmable.
+- Applies per device; no global KS200 driver mapping is introduced.
+- Preserves manual per-device Primary Device Type overrides.
+- Console-only release; no NAS, Parent, driver, or device-record changes.
+
+## v0.8.32 — Primary Device Type classification correction
+- Adds Light as a distinct on/off-only Primary Device Type.
+- Separates semantic device purpose from supported control capabilities.
+- Requires SwitchLevel/level control for automatic dimmable-light classification.
+- Preserves RGB and ColorTemperature as distinct capability-driven classifications.
+
+# Changelog
+
+## v0.8.31 — Thermostat adapter implementation status
+- Updates the capability matrix to show Alexa.ThermostatController as implemented at source level, pending Hubitat and Alexa live validation.
+- Documents the first milestone scope: dual setpoints, mode control, ReportState, and ambient temperature reporting; fan, hold, and scheduling remain excluded.
+- No Centralite or Advanced vThermostat driver changes.
+
+## v0.8.30 — Button controller and multi-button Alexa mapping
+- Maps the Button primary device type to its implemented PushableButton, HoldableButton, and DoubleTapableButton functions, eliminating the false primary-type no-match result.
+- Adds ReleasableButton to the capability matrix as an explicitly unmapped function because Alexa REMOTE SimpleEventSource has no standard release-event asset.
+- Documents Alexa's supported multi-instance SimpleEventSource model: each logical button gets its own instance; TS004F knob clockwise/counterclockwise events arrive as button 2/button 3 and can be represented as Second Button/Third Button routine triggers.
+- No NAS Service or Hubitat Parent changes; existing three-button discovery and event routing already support the three logical button instances.
+
+## v0.8.29 — Multifunction button classification
+- Prioritizes button-controller identity over secondary TemperatureMeasurement when inferring Primary Device Type.
+- Classifies button controllers and devices with button-event capabilities as Detectors, rather than Environmental or Power based on secondary measurement or generic switch wording.
+- Applies to PushableButton, HoldableButton, DoubleTapableButton, and ReleasableButton evidence; temperature remains available as a separate capability for Alexa exposure.
+- No NAS Service or Hubitat Parent changes.
+
+
+## v0.8.28 — Button event implementation
+- Adds separate PushableButton, HoldableButton, and DoubleTapableButton capability rows, each mapped to Alexa.SimpleEventSource.
+- Documents single-push, long-push, and double-tap event forwarding; implementation is complete at source level and live validation remains pending.
+- Keeps the three Hubitat capabilities separate in the capability relationship matrix.
+
+
+## v0.8.27 — Live validation updates
+- Promotes Switch / Alexa.PowerController to LIVE VALIDATED based on Linen Closet switch and Bathroom Fan app and voice testing, including fast two-way Hubitat/Alexa state synchronization.
+- Promotes ContactSensor / Alexa.ContactSensor to LIVE VALIDATED based on Linen Closet contact testing and confirmed fast, accurate Hubitat/Alexa state synchronization.
+- Promotes ColorControl / Alexa.ColorController to LIVE VALIDATED based on full Living Room Right Ambiance Lamp RGBW testing, including Alexa app color wheel, presets, voice commands, and fast two-way state synchronization.
+- Preserves existing device counts, implementation milestone values, and all other capability assessments.
+
+## v0.8.26 — 2026-12-10
+- Corrects automatic Primary Device Type precedence for color-capable lights.
+- Hubitat `ColorControl` now takes precedence over `ColorTemperature` and CT/CCT/tunable-white driver or name hints.
+- Devices with both capabilities classify as `Light - RGBW / Color`; `ColorTemperature`-only devices remain `Light - Color Temperature (CT)`.
+- Preserves manually selected per-device Primary Device Type overrides and all per-device Alexa function selections.
+
+# AMA Console Changelog
+
+## v0.8.38 — Retained exposure failures and explicit retry
+- Displays retained first-exposure failures in Step 3B with failure stage, error code, HTTP status, and message; failed devices remain visible as hard stops rather than appearing available.
+- Adds an explicit “Clear failure for explicit retry” action. It calls the NAS retry-reset route, preserves the original failure in activity history, and returns the device to the normal approval workflow only after user confirmation.
+- Keeps failed devices out of the Step 4B exposure batch until the failure has been explicitly cleared and the device re-approved.
+- Preserves the v0.8.37 Parent access maintenance operation and all prior Discovery / Preparation / Identity / Approval behavior.
+
+
+## v0.8.25 — ColorControl implementation
+- Adds Alexa ColorController as an implemented capability in the capability relationship matrix.
+- Documents numeric Alexa HSB to Hubitat hue/saturation/level mapping; driver-specific color names remain owned by Hubitat drivers.
+- Promotes ColorTemperature to LIVE VALIDATED based on Office Test Lamp (Hubitat ID 642) app and voice testing.
+- ColorControl remains pending live validation on Living Room Right Ambiance Lamp (Hubitat ID 72).
+
+## v0.8.24 — ColorTemperature
+- Adds ColorTemperature capability review and implementation readiness.
+
+## v0.8.36 — Consistent AMA exposure exclusions and sortable Step 2C review
+- Unifies Discovery exclusion and Step 3B exposure classification around the same AMA ownership evidence: AMA registry records, linked AMA endpoint records, and Parent per-device exposure observations identifying AMA as owner.
+- Ensures devices identified as already registered/managed by AMA are removed from the initial Discovery working inventory and cannot reappear later as new-device candidates.
+- Updates the exclusion summary count to include the same AMA registry and exposure evidence used by the actual exclusion decision.
+- Adds sorting to all three Step 2C Per-device Functionality Review columns: Hubitat device identity, Primary Device Type, and Alexa compatibility/readiness. Sorting preserves each device's paired additional-capabilities row.
+- Clarifies that additional function declarations are additional capabilities reported by the same devices, not additional devices.
+- Preserves the separate Amazon relationship and exact-name safety checks; a name-only match is still not treated as proof of identity.
+- Console-only release; no NAS Service or Hubitat Parent changes.
+
+
+## v0.8.43 — Intelligence structure and management placement (2026-12-12)
+
+- Added **Platform Readiness** as the first working Intelligence Subsection, immediately after Overview.
+- Moved the existing Platform Capability & Implementation Matrix Card into Platform Readiness without changing its table, IDs, controls, or data-rendering functions.
+- Updated Intelligence Overview shortcuts and descriptions to reflect the new workflow order.
+- Retained **Ongoing Management** and clarified its role as the home for post-setup renaming, cleanup, reconciliation, corrective actions, and one-off device/integration upkeep.
+- Relocated the existing **Parent device access maintenance** operation from Monitoring & Analysis into Ongoing Management; its command, status, and result element IDs are unchanged.
+- Updated the Intelligence disclosure wrapper so all content inside Ongoing Management is retained when the Subsection is made collapsible.
+- Monitoring & Analysis is left focused on monitoring, analysis, and reporting; no monitoring/reporting behavior or data structures were changed.
+- No NAS or Hubitat Parent changes.
+
+## v0.8.52 — User-owned prefix records and truthful persistence status (2026-12-13)
+- Removed all built-in Discovery prefix starter records. Missing NAS key now loads as an empty user-owned list.
+- Startup migration no longer seeds `Mode - ` or `Alexa - ` (or any other defaults).
+- Intelligent Defaults no longer creates, replaces, or deletes user-managed prefix rules.
+- Prefix-rule rendering no longer claims changes are saved. Load status distinguishes a saved NAS key from an absent key; save success is reported only after PATCH plus fresh GET verification.
+- Save failure status explicitly warns that the change was not verified.
+- Retains label-first matching with Device Name fallback from v0.8.51.
+- Console-only; NAS Service and Hubitat Parent unchanged.

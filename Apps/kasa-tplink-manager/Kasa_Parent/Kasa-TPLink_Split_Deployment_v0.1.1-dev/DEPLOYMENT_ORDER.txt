@@ -1,0 +1,36 @@
+Kasa-TPLink Split Deployment v0.1.1-dev
+
+INTENDED SEPARATION
+1) docker-service/ -> /volume1/docker/kasa-tplink-manager/ (API service source only)
+2) web-station/    -> /volume1/web/mykasa/ (browser Console only)
+
+BACKUP FIRST
+- Back up the current Kasa Docker project folder.
+- Back up /volume1/web/mykasa.
+- Preserve the live .env and data/ exactly. Never replace them with package contents.
+- This package does not include live .env or data/.
+
+DEPLOYMENT
+A. Web Station:
+   Copy web-station/index.html, app.js, styles.css to /volume1/web/mykasa/.
+B. Docker service:
+   Update service source files from docker-service/ in the existing Kasa Docker project.
+   Do not replace .env or data/. Keep existing config/ unless deliberately updating the bundled read-only inventory baseline.
+   Rebuild/restart the existing Kasa service using the current compose project.
+C. Synology reverse proxy:
+   Add a path-based rule on the same mykasa hostname:
+     /api/ -> http://127.0.0.1:4180/api/
+   Preserve path and query string. Enable websocket/streaming support if the DSM UI offers it; /api/stream uses Server-Sent Events.
+   The browser uses relative /api/ requests, so session cookies remain same-origin.
+D. Validate:
+   - Open http://mykasa.e-wiz.world/
+   - Login using the existing KASA_CONSOLE_ADMIN_TOKEN from the live .env.
+   - Verify GET /api/health via the same hostname.
+   - Verify snapshot, discovery, and event stream.
+   - Confirm static assets load from Web Station, not Docker.
+
+ROLLBACK
+Restore the backed-up Web Station files and Docker source files. Keep the live .env and data/ untouched.
+
+SCOPE NOTE
+This package only separates static Console hosting from the API service. It intentionally does not implement the proposed Hubitat Parent API integration. The existing NAS discovery behavior remains as it was in v0.1.0-dev. That integration is a separate functional change and must be designed/tested against the current Parent source before being claimed complete.

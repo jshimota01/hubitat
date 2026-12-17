@@ -1,0 +1,6 @@
+AMA NAS v0.9.37
+
+- Adds an authenticated Parent log callback registration (logUrl).
+- Adds a NAS-to-Parent log bridge with bounded single-line messages and level allow-list.
+- Direct Hubitat inventory refresh now emits start, success (count and retrieval timestamp), and failure messages in Hubitat Logs under AMA Parent, prefixed AMA NAS.
+- Existing direct NAS-to-Hubitat inventory collection is unchanged. Older Parent registrations remain valid; log forwarding is skipped until the updated Parent registers logUrl.

@@ -1,0 +1,12 @@
+AMA NAS Service v0.8.7 — Deployment Notes
+
+Adds explicit cross-inventory relationship APIs and improves Amazon inventory normalization. Preserve the existing persistent data directory; the existing inventory-relationships.json file is reused without migration.
+
+Authenticated routes:
+- GET /v1/inventory/relationships
+- POST /v1/inventory/relationships (at least two of hubitatDeviceId, amazonEntityId, amaEndpointId)
+- DELETE /v1/inventory/relationships/:relationshipId
+
+Amazon entityId is populated only from entityId (including legacyAppliance.entityId). applianceId is retained separately. Amazon records include source classification from driverIdentity evidence.
+
+Run npm test after build/deployment.

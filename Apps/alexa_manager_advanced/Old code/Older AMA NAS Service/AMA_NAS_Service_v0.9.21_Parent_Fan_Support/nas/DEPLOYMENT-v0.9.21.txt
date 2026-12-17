@@ -1,0 +1,10 @@
+AMA NAS Service v0.9.21 Deployment
+
+1. Back up the current NAS application package.
+2. Replace application source files from this package.
+3. Do NOT replace the live .env file, data/ directory, Amazon authentication state, or persisted inventory.
+4. Rebuild/restart the existing Docker Compose service using the existing live configuration and data mounts.
+5. Verify /api/health reports version 0.9.21 and status ok.
+6. Verify /api/v1/console/snapshot is reachable from the Console.
+7. Confirm the Hubitat Parent registration is intact.
+8. Test one already-registered Switch command through the Parent callback before testing Fan.

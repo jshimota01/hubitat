@@ -1,0 +1,57 @@
+AMA NAS SERVICE v0.9.4 — DEPLOYMENT
+
+BASELINE
+- Starts from the user's November 26 NAS v0.8.7 source backup and the accepted v0.9.3 coordinated framework.
+- The experimental v0.8.8 NAS package remains discarded.
+
+DEPLOY NAS SOURCE
+1. Back up the existing `/volume1/docker/alexa-manager-advanced` source folder for rollback.
+2. Extract this NAS ZIP. The application files and project folders are at the ZIP root; there is no enclosing project folder.
+3. Copy/merge the ZIP contents into `/volume1/docker/alexa-manager-advanced`, replacing matching source files.
+4. PRESERVE the existing `.env` file and the entire existing `data/` directory. Neither is included in this archive. Do not replace `.env` with `.env.example`.
+5. Preserve the existing `docker-compose.yml` network/IP/port bindings if your live settings differ. This release passes the three `ALEXA_EVENT_*` values from `.env` to the container.
+6. Add the Alexa Event Messaging credentials to the existing `.env`:
+
+   ALEXA_EVENT_CLIENT_ID=YOUR_ALEXA_SKILL_MESSAGING_CLIENT_ID
+   ALEXA_EVENT_CLIENT_SECRET=YOUR_ALEXA_SKILL_MESSAGING_CLIENT_SECRET
+   ALEXA_EVENT_GATEWAY_URL=https://api.amazonalexa.com/v3/events
+
+   Obtain the Client ID and Client Secret from Alexa Developer Console > AMA skill > PERMISSIONS > Send Alexa Events > Alexa Skill Messaging > SHOW. They are not the existing OAUTH_CLIENT_ID/OAUTH_CLIENT_SECRET.
+7. From `/volume1/docker/alexa-manager-advanced`, rebuild/restart the existing service using the normal Docker Compose procedure:
+
+   sudo docker compose down
+   sudo docker compose build --no-cache
+   sudo docker compose up -d
+
+8. Verify `/api/health` reports version `0.9.4` and the container is running.
+
+HUBITAT COMPANION UPDATE
+1. In Hubitat Apps Code, update the existing Candidate Selection app source to v0.3.4 in place (no code change in this release; it remains the Parent's required device authorization dependency).
+2. Update the existing Alexa Manager Advanced Parent source to v0.7.26 in place.
+3. Open the Parent app once and confirm it initializes and refreshes its endpoint subscriptions.
+4. Do not uninstall/reinstall the Parent, Candidate Selection, or any other AMA child app.
+
+ALEXA EVENT PERMISSION / GRANT
+1. In the Alexa Developer Console, enable Send Alexa Events for the AMA skill and confirm the event-messaging Client ID/Secret were copied into the existing NAS `.env`.
+2. Re-enable the AMA skill in the Alexa app so Alexa sends a fresh `Alexa.Authorization.AcceptGrant` authorization code to the NAS.
+3. The NAS exchanges that code with Login with Amazon and stores the resulting event access/refresh tokens in the existing `data/alexa-event-gateway.json` file.
+4. Open the Console v0.7.48 and confirm Contact Sensor changes to SUPPORTED only after its live NAS status shows both `configured` and `permissionGrantStored` true.
+5. Run Alexa discovery. The NAS sends the known state for each enabled Contact Sensor endpoint immediately after discovery. Then open/close the contact sensor and verify ChangeReports in the NAS logs.
+
+CONSOLE COMPANION UPDATE
+1. Deploy Console v0.7.48 separately. Its package includes `index.html` and the readable `console-config.js` together at the ZIP root; also includes README and changelog.
+2. Replace both `index.html` and `console-config.js` together in `/volume1/web/myama/`.
+3. Hard refresh with Ctrl+F5.
+
+PERSISTENT DATA
+- Preserve `.env` and all of `data/`. The service writes the Event Gateway grant to `data/alexa-event-gateway.json` and Contact Sensor property sample timestamps to the existing AMA endpoint records.
+- No runtime data snapshot is supplied in this package.
+
+VALIDATION LIMITS
+- `npm run check` passed.
+- `npm test`: 49 passed, 0 failed.
+- Parent Groovy source was inspected but was not compiled in a Hubitat Groovy runtime here.
+- Actual Alexa Event Gateway delivery requires the user-side developer permission, credentials, and fresh AcceptGrant. Do not interpret mocked automated tests as proof of live Amazon delivery.
+
+ROLLBACK
+Restore the backed-up service source files and prior package manifest without replacing the live `.env` or `data/`. Restore the prior Parent Groovy source in Hubitat Apps Code if needed. Restore the prior Console `index.html` and `console-config.js` together if needed.

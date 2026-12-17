@@ -1,0 +1,13 @@
+AMA NAS Service v0.9.13 deployment
+
+Deploy the source update using the existing NAS project directory and Docker Compose workflow.
+Do not replace the live .env file or the mounted data/ directory.
+
+After rebuilding/restarting, verify:
+  curl -i -H "Authorization: Bearer <existing AMA_API_KEY>" \\
+    http://127.0.0.1:4100/api/v1/console/security-inventory
+
+Expected: HTTP 200 and JSON containing credentials, environment, endpoints, persistence, generatedAt, and note.
+An HTTP 401 indicates the API key was not supplied/matched. An HTTP 404 indicates the new route is not deployed.
+
+Then reload AMA Console, open Settings > Connections & Security, and use Refresh inventory.

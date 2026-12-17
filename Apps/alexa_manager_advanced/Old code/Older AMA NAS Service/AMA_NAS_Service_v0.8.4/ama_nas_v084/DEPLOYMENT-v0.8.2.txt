@@ -1,0 +1,10 @@
+AMA NAS Service v0.8.2 update
+
+Adds NAS-owned AMA endpoint discovery status to GET /api/v1/console/snapshot under nas.alexaDevices:
+- registeredCount: enabled AMA endpoints in the NAS device registry.
+- discoveredCount: enabled AMA endpoints recorded as returned in an Alexa Discover response.
+- lastDiscoveryAt: latest recorded Alexa discovery response timestamp.
+
+This is an additive snapshot field. Existing device registry data, Amazon session, OAuth data, API key, InfluxDB settings, and Echos Speak are unchanged. The Console v0.7.9 Alexa card consumes discoveredCount.
+
+Deploy using the existing AMA-only Docker Compose project. Preserve the current .env and persistent data volume. Do not modify Echos Speak.

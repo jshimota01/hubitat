@@ -1,0 +1,103 @@
+# AMA Console Changelog
+
+## v0.8.37 — Parent device access maintenance
+- Adds Monitoring & Analysis maintenance action to rebuild and verify Parent dynamic Hubitat device grants and event subscriptions from enabled NAS endpoint records.
+- Displays the registry, authorization, active-subscription, skipped-endpoint, and missing-authorization counts returned by the NAS.
+- Refreshes the Console snapshot after the maintenance operation; does not modify approvals, capability selections, endpoint enablement, or Alexa exposure.
+- Preserves all v0.8.36 Discovery exclusion and Step 2C sorting behavior.
+
+## v0.8.36 — Consistent AMA exposure exclusions and sortable Step 2C review
+- Unifies Discovery exclusion and Step 3B exposure classification around the same AMA ownership evidence: AMA registry records, linked AMA endpoint records, and Parent per-device exposure observations identifying AMA as owner.
+- Ensures devices identified as already registered/managed by AMA are removed from the initial Discovery working inventory and cannot reappear later as new-device candidates.
+- Updates the exclusion summary count to include the same AMA registry and exposure evidence used by the actual exclusion decision.
+- Adds sorting to all three Step 2C Per-device Functionality Review columns: Hubitat device identity, Primary Device Type, and Alexa compatibility/readiness. Sorting preserves each device's paired additional-capabilities row.
+- Clarifies that additional function declarations are additional capabilities reported by the same devices, not additional devices.
+- Preserves the separate Amazon relationship and exact-name safety checks; a name-only match is still not treated as proof of identity.
+- Console-only release; no NAS Service or Hubitat Parent changes.
+
+## v0.8.35 — Existing exposure exclusion and independent Amazon verification
+- Adds default-on Discovery exclusions for devices already registered as AMA endpoints and devices explicitly linked to an Amazon household endpoint.
+- Applies both exclusions to the initial Discovery working inventory while retaining excluded devices in the complete Hubitat inventory.
+- Separates AMA registry ownership from confirmed Amazon household presence in the Exposure Status column; an AMA registry record no longer implies Amazon has the endpoint.
+- Flags exact Amazon-name matches without a Hubitat-to-Amazon relationship as **Amazon name match — verify identity**, a hard stop rather than treating a name match as proof.
+- Keeps the legacy Echo Skill ownership check as a defensive compatibility check; no NAS or Parent changes.
+- Console-only release.
+
+## v0.8.34 — independent Group and Alexa-named eligibility
+- Prevents the generic Other / Unclassified exclusion from overriding the dedicated Group Devices inclusion setting.
+- Prevents the generic Other / Unclassified exclusion from overriding the dedicated Alexa-named Devices inclusion setting.
+- Preserves explicit exclusion behavior for Groups, Alexa-named devices, Virtual Devices, and Echos Speak devices; these remain separate controls.
+- Console-only change; no NAS, Parent, driver, device-record, or exposure changes.
+
+## v0.8.33 — Device-name lighting classification
+- Adds individual device-name evidence for common lighting terms, including Overhead, Chandelier, Sconce, Ceiling Light, Vanity Light, Bulb, Light, and Lamp.
+- Evaluates name evidence after explicit driver-family and color-function checks, preventing generic naming hints from overriding specialized identities.
+- Keeps actual control functions gated by reported capabilities: SwitchLevel/level control for dimming, ColorControl for RGB, and ColorTemperature for CT.
+- Generic on/off switches named for a lighting purpose classify as Light rather than Light - Dimmable.
+- Applies per device; no global KS200 driver mapping is introduced.
+- Preserves manual per-device Primary Device Type overrides.
+- Console-only release; no NAS, Parent, driver, or device-record changes.
+
+## v0.8.32 — Primary Device Type classification correction
+- Adds Light as a distinct on/off-only Primary Device Type.
+- Separates semantic device purpose from supported control capabilities.
+- Requires SwitchLevel/level control for automatic dimmable-light classification.
+- Preserves RGB and ColorTemperature as distinct capability-driven classifications.
+
+# Changelog
+
+## v0.8.31 — Thermostat adapter implementation status
+- Updates the capability matrix to show Alexa.ThermostatController as implemented at source level, pending Hubitat and Alexa live validation.
+- Documents the first milestone scope: dual setpoints, mode control, ReportState, and ambient temperature reporting; fan, hold, and scheduling remain excluded.
+- No Centralite or Advanced vThermostat driver changes.
+
+## v0.8.30 — Button controller and multi-button Alexa mapping
+- Maps the Button primary device type to its implemented PushableButton, HoldableButton, and DoubleTapableButton functions, eliminating the false primary-type no-match result.
+- Adds ReleasableButton to the capability matrix as an explicitly unmapped function because Alexa REMOTE SimpleEventSource has no standard release-event asset.
+- Documents Alexa's supported multi-instance SimpleEventSource model: each logical button gets its own instance; TS004F knob clockwise/counterclockwise events arrive as button 2/button 3 and can be represented as Second Button/Third Button routine triggers.
+- No NAS Service or Hubitat Parent changes; existing three-button discovery and event routing already support the three logical button instances.
+
+## v0.8.29 — Multifunction button classification
+- Prioritizes button-controller identity over secondary TemperatureMeasurement when inferring Primary Device Type.
+- Classifies button controllers and devices with button-event capabilities as Detectors, rather than Environmental or Power based on secondary measurement or generic switch wording.
+- Applies to PushableButton, HoldableButton, DoubleTapableButton, and ReleasableButton evidence; temperature remains available as a separate capability for Alexa exposure.
+- No NAS Service or Hubitat Parent changes.
+
+
+## v0.8.28 — Button event implementation
+- Adds separate PushableButton, HoldableButton, and DoubleTapableButton capability rows, each mapped to Alexa.SimpleEventSource.
+- Documents single-push, long-push, and double-tap event forwarding; implementation is complete at source level and live validation remains pending.
+- Keeps the three Hubitat capabilities separate in the capability relationship matrix.
+
+
+## v0.8.27 — Live validation updates
+- Promotes Switch / Alexa.PowerController to LIVE VALIDATED based on Linen Closet switch and Bathroom Fan app and voice testing, including fast two-way Hubitat/Alexa state synchronization.
+- Promotes ContactSensor / Alexa.ContactSensor to LIVE VALIDATED based on Linen Closet contact testing and confirmed fast, accurate Hubitat/Alexa state synchronization.
+- Promotes ColorControl / Alexa.ColorController to LIVE VALIDATED based on full Living Room Right Ambiance Lamp RGBW testing, including Alexa app color wheel, presets, voice commands, and fast two-way state synchronization.
+- Preserves existing device counts, implementation milestone values, and all other capability assessments.
+
+## v0.8.26 — 2026-12-10
+- Corrects automatic Primary Device Type precedence for color-capable lights.
+- Hubitat `ColorControl` now takes precedence over `ColorTemperature` and CT/CCT/tunable-white driver or name hints.
+- Devices with both capabilities classify as `Light - RGBW / Color`; `ColorTemperature`-only devices remain `Light - Color Temperature (CT)`.
+- Preserves manually selected per-device Primary Device Type overrides and all per-device Alexa function selections.
+
+# AMA Console Changelog
+
+## v0.8.25 — ColorControl implementation
+- Adds Alexa ColorController as an implemented capability in the capability relationship matrix.
+- Documents numeric Alexa HSB to Hubitat hue/saturation/level mapping; driver-specific color names remain owned by Hubitat drivers.
+- Promotes ColorTemperature to LIVE VALIDATED based on Office Test Lamp (Hubitat ID 642) app and voice testing.
+- ColorControl remains pending live validation on Living Room Right Ambiance Lamp (Hubitat ID 72).
+
+## v0.8.24 — ColorTemperature
+- Adds ColorTemperature capability review and implementation readiness.
+
+## v0.8.36 — Consistent AMA exposure exclusions and sortable Step 2C review
+- Unifies Discovery exclusion and Step 3B exposure classification around the same AMA ownership evidence: AMA registry records, linked AMA endpoint records, and Parent per-device exposure observations identifying AMA as owner.
+- Ensures devices identified as already registered/managed by AMA are removed from the initial Discovery working inventory and cannot reappear later as new-device candidates.
+- Updates the exclusion summary count to include the same AMA registry and exposure evidence used by the actual exclusion decision.
+- Adds sorting to all three Step 2C Per-device Functionality Review columns: Hubitat device identity, Primary Device Type, and Alexa compatibility/readiness. Sorting preserves each device's paired additional-capabilities row.
+- Clarifies that additional function declarations are additional capabilities reported by the same devices, not additional devices.
+- Preserves the separate Amazon relationship and exact-name safety checks; a name-only match is still not treated as proof of identity.
+- Console-only release; no NAS Service or Hubitat Parent changes.

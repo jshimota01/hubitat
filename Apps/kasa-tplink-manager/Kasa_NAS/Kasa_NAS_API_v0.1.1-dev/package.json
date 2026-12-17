@@ -1,0 +1,14 @@
+{
+  "name": "kasa-tplink-nas-api",
+  "version": "0.1.1-dev",
+  "private": true,
+  "description": "API-only NAS management service for the Kasa-TPLink Hubitat project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

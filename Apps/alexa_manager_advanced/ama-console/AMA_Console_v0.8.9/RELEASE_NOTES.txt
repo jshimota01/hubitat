@@ -1,0 +1,21 @@
+AMA Console v0.8.9 — Live capability roadmap and persistent implementation tracking
+
+- Replaces the fixed capability matrix with rows generated from Hubitat capability declarations reported by devices in the complete Hubitat inventory.
+- Adds a short description, reviewed Alexa interface mapping (blank when no approved mapping exists), NAS adapter implementation status, complete-inventory device count, assessment, and persistent Implemented milestone.
+- Reads implementation facts from the NAS capability adapter registry rather than maintaining a duplicate static implementation-status list.
+- Saves the manual Implemented checkbox to the existing NAS setting amaConsole.alexaCapabilityMilestones.v1, under each Hubitat capability's adapter milestone. Completion timestamps are retained; unchecking clears only that adapter milestone.
+- Refreshes the Hubitat device and capability inventories once when the Console opens. The NAS preserves and returns the last successful cached inventory with a stale marker if the live Hubitat refresh fails.
+- Uses the same reviewed Alexa equivalency rules in Device Management. Additional capability cards without an approved Alexa interface are omitted; existing mapped capability assessments and stage handoffs remain in place.
+- Makes all three columns in Discovery / Classifications → Hubitat Capabilities sortable.
+- Keeps all seven Platform Capability & Implementation Matrix columns sortable.
+- Leaves the Hubitat Parent unchanged and does not add periodic polling or Amazon inventory refreshes on Console load.
+
+Version handling:
+- The Console version is embedded once in index.html as AMA_CONSOLE_VERSION.
+- The external console-version.js dependency remains removed.
+- Historical release notes remain hardcoded.
+
+Validation:
+- Inline JavaScript syntax check passed.
+- Focused logic tests passed for dynamic capability rows, reviewed mappings, NAS adapter registry status, persistent milestone storage key/schema, and Device Management filtering.
+- Live Hubitat refresh and browser rendering require deployment verification.

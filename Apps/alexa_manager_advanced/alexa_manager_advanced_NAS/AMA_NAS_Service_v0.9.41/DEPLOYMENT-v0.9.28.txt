@@ -1,0 +1,16 @@
+AMA NAS v0.9.28 deployment — SwitchLevel / Alexa brightness
+
+1. Back up the current source tree and the live data/ directory.
+2. Extract this package over the existing AMA NAS source directory.
+3. Do NOT overwrite .env or data/. Preserve Amazon authentication, Event Gateway grant, inventories, settings, histories, and Console state.
+4. Run npm run check and npm test. Expected test result: 77 passed, 0 failed.
+5. Rebuild and restart with docker compose up -d --build.
+6. Confirm docker compose ps and /api/health reports version 0.9.28.
+7. Update the Hubitat Parent to v0.7.39 and AMA Console to v0.8.20.
+8. Refresh the Parent endpoint registry/subscriptions after all three components are updated.
+9. In the Console, verify Hubitat device 39 (Office Ceiling Light Dimmer) has Switch and SwitchLevel capabilities and that both PowerController and BrightnessController are selected for its endpoint.
+10. Run the live test sequence documented with the release notes.
+
+Transition behavior: no transition or zero milliseconds means immediate setLevel(level). Positive transitionTimeInMilliseconds is converted to a whole-second Hubitat setLevel(level, rate) duration.
+
+Preserve .env, data/, node_modules/ and all runtime state. This source archive excludes live secrets and data.

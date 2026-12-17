@@ -1,0 +1,8 @@
+AMA NAS v0.9.25 deployment
+
+1. Back up the current source tree.
+2. Extract this package over the existing project source.
+3. Do NOT overwrite .env or data/. Preserve Amazon auth, Event Gateway grant, inventory, settings, and history.
+4. Run npm run check and the focused capability/event tests.
+5. Rebuild with docker compose up -d --build.
+6. Confirm docker compose ps and http://192.168.1.23:4100/api/health.

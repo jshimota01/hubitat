@@ -1,0 +1,9 @@
+AMA NAS Service v0.9.19
+
+Corrective release for the v0.9.18 capability registry package.
+
+- Corrects runtime appVersion in src/config.js as well as package.json and package-lock.json. /api/health and startup logs report 0.9.19.
+- Retains GET /api/v1/capabilities/registry, derived from the actual NAS adapter registry.
+- Retains NAS-persisted per-capability milestone records in the existing console-settings.json store.
+- Keeps ContactSensor adapter, state normalization, ReportState property generation, and event-driven ChangeReport as distinct implementation paths.
+- No .env, data/, Amazon authentication state, or persisted inventory is included.

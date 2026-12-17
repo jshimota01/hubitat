@@ -26,6 +26,10 @@
  * Uses local REST API endpoints to serve a standalone HTML/JS Single Page Application (SPA) dashboard and matrix editor.
  *
  * Changelog:
+ * v4.0.7 - 2026/12/14 - Device Serial Identification & Console Version:
+ *                         - Displays each Echo serial number beside its device name in the Fleet Live Status table and all matrix tables.
+ *                         - Adds a persistent bottom-left UI version label to the console action bar.
+ *                         - Keeps the console UI version independent of the Hubitat Parent App version.
  * v4.0.6 - 2026/10/29 - Dashboard Density and Folder Tabs:
  *                         - Further reduces dashboard metric-card height and text size.
  *                         - Places the unmanaged fleet count inline with the physical-device count.
@@ -221,6 +225,14 @@
             background-color: var(--card-sub-bg); 
         }
 
+        .device-serial {
+            color: #b8c2cc;
+            font-size: 0.78em;
+            font-weight: 400;
+            white-space: nowrap;
+            margin-left: 0.3em;
+        }
+
         tbody tr:nth-child(even) { background-color: var(--row-alt-bg); }
         tbody tr:nth-child(odd) { background-color: var(--card-bg); }
         tbody tr:hover { background-color: #263746; transition: background-color 0.15s ease-in-out; }
@@ -346,6 +358,16 @@
         .fleet-refresh-status.error { border-left-color: var(--danger-color); color: #fadbd8; }
         .fleet-refresh-status strong { color: #fff; font-size: 0.98rem; font-weight: 800; }
 
+        .console-version {
+            margin-right: auto;
+            align-self: center;
+            color: #aeb8c2;
+            font-size: 0.76rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
         .action-bar {
             position: fixed;
             bottom: 0;
@@ -466,6 +488,7 @@
     <div id="dynamic-action-bar" class="action-bar"></div>
 
     <script>
+        const CONSOLE_VERSION = "4.0.7";
         const ACCESS_TOKEN = "__ACCESS_TOKEN__";
         const API_BASE = "__API_BASE__";
 
@@ -645,6 +668,24 @@
             return actVal ? actHtml : desHtml;
         }
 
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[char]);
+        }
+
+        function renderDeviceName(dev) {
+            const label = escapeHtml(dev.label || 'Unknown Device');
+            const serial = escapeHtml(dev.serialNumber || dev.id || '');
+            return serial
+                ? `${label} <span class="device-serial">(${serial})</span>`
+                : label;
+        }
+
         function renderDashboard() {
             if (!appState.devices) return;
 
@@ -698,7 +739,7 @@
 
                 return `
                     <tr>
-                        <td class="dev-name">${dev.label}</td>
+                        <td class="dev-name">${renderDeviceName(dev)}</td>
                         <td>${dndCell}</td>
                         <td>${muteCell}</td>
                         <td>${volCell}</td>
@@ -737,7 +778,7 @@
                         return;
                     }
 
-                    html += `<tr><td class="dev-name">${dev.label}</td>`;
+                    html += `<tr><td class="dev-name">${renderDeviceName(dev)}</td>`;
                     workingMatrix.modes.forEach(m => {
                         const val = ((workingMatrix.matrices && workingMatrix.matrices[type] && workingMatrix.matrices[type][dev.id]) || {})[m];
                         html += `<td>${buildCellInput(type, dev.id, m, val, dev)}</td>`;
@@ -844,11 +885,16 @@
 
         function renderActionBar(tabId) {
             const container = document.getElementById('dynamic-action-bar');
+            const versionLabel = `<span class="console-version">Echos Speak Environment Manager UI v${CONSOLE_VERSION}</span>`;
             if (tabId === 'dashboard') {
-                container.innerHTML = `<button class="btn btn-secondary" onclick="refreshFleetStatus(this)">🔄 Refresh Fleet Status</button>`;
+                container.innerHTML = `
+                    ${versionLabel}
+                    <button class="btn btn-secondary" onclick="refreshFleetStatus(this)">🔄 Refresh Fleet Status</button>
+                `;
             } else {
                 const title = TAB_TITLES[tabId] || 'Section';
                 container.innerHTML = `
+                    ${versionLabel}
                     <button class="btn btn-secondary" onclick="refreshFleetStatus(this)">🔄 Refresh Fleet Status</button>
                     <button id="btn-save-${tabId}" class="btn btn-primary" onclick="saveSectionData('${tabId}')">💾 Save ${title}</button>
                     <button id="btn-apply-${tabId}" class="btn btn-success" onclick="applySectionData('${tabId}')">⚡ Save ${title} & Apply Now</button>

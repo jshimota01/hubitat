@@ -1,0 +1,668 @@
+/**
+ * Health & Battery Monitor - Device Inventory (Custom)
+ * Platform: Hubitat Elevation
+ * Notes: Scheduled inventory inspection of existing Hubitat devices and their available health-monitoring indicators.
+ * Category: Utility
+ **/
+/**
+ * Copyright 2026 James Shimota
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ **/
+/**
+ * Purpose:
+ *   Inspect the Hubitat device inventory on a schedule and identify existing
+ *   health-monitoring indicators exposed by each device and driver.
+ *
+ *   This app classifies health using status values already reported by devices.
+ *   Last Activity is used only when no recognized online/offline result is available.
+ *   It does not issue ping, refresh, Health Check, radio, LAN, or connectivity commands.
+ *
+ * Setup:
+ *   1. Install as a Hubitat User App and add an instance.
+ *   2. Choose the scheduled inventory scan interval.
+ *   3. Run Scan Now or allow the first scheduled scan to complete.
+ *   4. Review the monitoring-method sections and complete device inventory.
+ *
+ * Changelog:
+ *   v1.0.7  12/15/26  jshimota  Added optional Notification-capable tile device
+ *                               and publishes completed problem-only inventory
+ *                               results to the dedicated tile driver.
+ *   v1.0.6  12/15/26  jshimota  Added configurable Last Activity cutoff and
+ *                               online/offline status evaluation. Explicit
+ *                               status results take precedence; Last Activity
+ *                               is fallback only when no usable status exists.
+ *                               Publishes problem classifications in app state.
+ *   v1.0.5  12/15/26  jshimota  Restored exact JAS method names throughout the UI.
+ *                               Renamed the device-initiated method and reads
+ *                               Hubitat DeviceWrapper.getLastActivity() for
+ *                               the platform Last Activity At timestamp.
+ *   v1.0.4  12/15/26  jshimota  Rebuilt inventory classification around the five
+ *                               agreed health-check types; added per-type status
+ *                               columns, overlapping classifications, category
+ *                               filter, and explicit review flags. Preserved all
+ *                               Maker API records in the master inventory.
+ *   v1.0.3  12/15/26  jshimota  Replaced Scan Now navigation link with a
+ *                               native Hubitat app button and appButtonHandler.
+ *                               Reduced HTTP request timeout to 10 seconds.
+ *                               Prevented overlapping inventory requests.
+ *   v1.0.2  12/15/26  jshimota  Replaced unsupported getAllDevices() with
+ *                               dedicated Maker API /devices/all retrieval.
+ *                               Parses returned device capabilities, commands,
+ *                               attributes, battery values, and status indicators.
+ *   v1.0.1  12/15/26  jshimota  Fixed dynamic-page registration and replaced
+ *                               unsupported runEvery24Hours scheduling with
+ *                               a self-rescheduling runIn scan cycle.
+ *   v1.0.0  12/15/26  jshimota  Initial release. Scheduled device inventory
+ *                               inspection and health-monitoring classification.
+ **/
+
+static String version() { return '1.0.7' }
+def timeStamp() { return "2026/12/15" }
+
+definition(
+    name: "Health & Battery Monitor - Device Inventory (Custom)",
+    namespace: "jshimota",
+    author: "James Shimota",
+    description: "Inventories Hubitat devices and classifies reported online/offline status or Last Activity against a configurable cutoff.",
+    category: "Utility",
+    iconUrl: "",
+    iconX2Url: "",
+    iconX3Url: ""
+)
+
+preferences {
+    page(name: "mainPage")
+}
+
+def mainPage() {
+    dynamicPage(name: "mainPage", title: "", install: true, uninstall: true) {
+        String currentVersion = version()
+
+        section() {
+            paragraph "<div style='background-color:#1A252F; color:#FFFFFF; padding:12px; border-radius:6px; text-align:center; margin-bottom:10px;'>" +
+                      "<h2 style='color:#FFFFFF; margin:0; font-size:20px; font-weight:600;'>Health &amp; Battery Monitor</h2>" +
+                      "<span style='font-size:12px; opacity:0.8;'>Device Inventory v${currentVersion} (${timeStamp()})</span></div>"
+        }
+
+        section("<b>Maker API Connection</b>") {
+            input name: "makerApiUrl", type: "text", title: "Maker API Full Inventory URL",
+                defaultValue: "http://192.168.1.36/apps/api/1038/devices/all", required: true
+            input name: "makerApiToken", type: "password", title: "Maker API Access Token", required: true
+            paragraph "<i>Use the dedicated Maker API instance created for this app. The access token is stored in this app's preferences and is not written to the logs.</i>"
+        }
+
+        section("<b>Dashboard Tile Integration</b>") {
+            input name: "healthBatteryTile", type: "capability.notification", title: "Health & Battery Monitor Tile Device", required: false, multiple: false
+            paragraph "<i>Select the virtual device created with the separate Health & Battery Monitor - Tile driver. A complete, error-free inventory scan publishes its problem-only findings to that device.</i>"
+        }
+
+        section("<b>Health Evaluation Thresholds</b>") {
+            input name: "lastActivityCutoffHours", type: "number", title: "Last Activity cutoff (hours)",
+                defaultValue: 24, range: "1..720", required: true
+            paragraph "<i>Used only when no recognized online/offline health status is returned. A device older than this threshold is classified as a problem. A reported Online status takes precedence over an old Last Activity timestamp.</i>"
+            paragraph "<b>Current cutoff:</b> ${getLastActivityCutoffHours()} hours"
+        }
+
+        section("<b>Inventory Scan</b>") {
+            input name: "scanInterval", type: "enum", title: "Scheduled Scan Interval",
+                options: ["6": "Every 6 hours", "12": "Every 12 hours", "24": "Every 24 hours"],
+                defaultValue: "24", required: true
+            paragraph "<i>Scans inspect Maker API device metadata and current attributes only. No device commands or connectivity tests are issued.</i>"
+            if (state.lastScanAt) {
+                paragraph "<b>Last scan:</b> ${escapeHtml(state.lastScanAt.toString())}"
+                paragraph "<b>Devices discovered:</b> ${state.deviceCount ?: 0}"
+                paragraph "<b>Scan result:</b> ${escapeHtml(state.lastScanResult ?: "Unknown")}"
+            } else {
+                paragraph "No inventory scan has completed yet."
+            }
+            input name: "btnScanNow", type: "button", title: "Scan Now"
+        }
+
+        section("<b>Health Check Classification</b>") {
+            Map counts = (state.methodCounts instanceof Map) ? state.methodCounts : [:]
+            paragraph "<i>Categories overlap. A device may use more than one method. Classification is based on known driver implementation rules plus Maker API metadata; uncertain matches are flagged for review.</i>"
+            paragraph "JAS Active Request/Response Check: <b>${counts.jasActive ?: 0}</b> devices (${counts.jasActiveValue ?: 0} returning status)"
+            paragraph "JAS Device Initiated Health Check: <b>${counts.jasPassive ?: 0}</b> devices (${counts.jasPassiveValue ?: 0} returning status)"
+            paragraph "Hubitat HealthCheck (Ping): <b>${counts.hubitatPing ?: 0}</b> devices (${counts.hubitatPingValue ?: 0} returning status)"
+            paragraph "3rd Party Online/Health Status Check: <b>${counts.thirdParty ?: 0}</b> devices (${counts.thirdPartyValue ?: 0} returning status)"
+            paragraph "Last Activity Check: <b>${counts.lastActivity ?: 0}</b> devices (${counts.lastActivityValue ?: 0} returning timestamp)"
+            paragraph "Needs Classification Review: <b>${counts.review ?: 0}</b> devices"
+            Map healthCounts = (state.healthCounts instanceof Map) ? state.healthCounts : [:]
+            paragraph "<b>Health classification:</b> ${healthCounts.problem ?: 0} problem devices; ${healthCounts.healthy ?: 0} healthy; ${healthCounts.review ?: 0} unresolved."
+            paragraph "<b>Problem cutoff:</b> ${getLastActivityCutoffHours()} hours (Last Activity fallback only)"
+            if (state.problemDevices instanceof List && state.problemDevices) {
+                paragraph "<b>Devices currently classified as problems</b>"
+                paragraph buildProblemTable(state.problemDevices)
+            } else {
+                paragraph "<b>Problem devices:</b> None identified in the latest successful scan."
+            }
+        }
+
+        section("<b>Show Devices by Health Check Type</b>") {
+            input name: "methodFilter", type: "enum", title: "Show devices", defaultValue: "all", options: [
+                "all": "All Devices",
+                "jasActive": "Show JAS Active Request/Response Check",
+                "jasPassive": "Show JAS Device Initiated Health Check",
+                "hubitatPing": "Show Hubitat HealthCheck (Ping)",
+                "thirdParty": "Show 3rd Party Online/Health Status",
+                "lastActivity": "Show Last Activity",
+                "review": "Show Needs Review"
+            ], submitOnChange: true
+            List filtered = filterInventoryRows((state.inventory instanceof List) ? state.inventory : [], settings.methodFilter?.toString() ?: "all")
+            paragraph "<b>Matching devices: ${filtered.size()}</b>"
+            paragraph buildInventoryTable(filtered)
+        }
+
+        section("<b>Complete Device Inventory (${state.deviceCount ?: 0})</b>", hideable: true, hidden: false) {
+            paragraph "<i>This is the complete Maker API result. Every returned device remains here, regardless of classification.</i>"
+            paragraph buildInventoryTable((state.inventory instanceof List) ? state.inventory : [])
+        }
+
+        section("<b>App Preferences &amp; Logging Options</b>", hideable: true, hidden: true) {
+            input name: "showVersionInLabel", type: "bool", title: "Show Version in App Label?", defaultValue: true
+            paragraph "<hr style='border:0; border-top:1px solid #E0E0E0; margin:8px 0;'/>"
+            input name: "logInfoEnable", type: "bool", title: "Logging - Enable Info Logging", defaultValue: true, required: true
+            input name: "logErrorEnable", type: "bool", title: "Logging - Enable Error Logging", defaultValue: true, required: true
+            input name: "logWarnEnable", type: "bool", title: "Logging - Enable Warning Logging", defaultValue: true, required: true
+            input name: "logDebugEnable", type: "bool", title: "Logging - Enable Debug Logging", defaultValue: false, required: true
+            input name: "logTraceEnable", type: "bool", title: "Logging - Enable Trace Logging", defaultValue: false, required: true
+        }
+    }
+}
+
+private List filterInventoryRows(List rows, String filterKey) {
+    if (!filterKey || filterKey == "all") return rows
+    if (filterKey == "review") return rows.findAll { it.needsReview == true }
+    return rows.findAll { (it.methods ?: []).contains(filterKey) }
+}
+
+private String buildInventoryTable(List rows) {
+    if (!rows) return "No devices match this view."
+    String html = "<div style='overflow-x:auto;'><table style='width:100%;border-collapse:collapse;font-size:10px;'>" +
+        "<tr style='background:#263746;color:#fff;'>" +
+        "<th>ID</th><th>Device</th><th>Driver</th><th>JAS Active Request/Response Check</th><th>JAS Device Initiated Health Check</th>" +
+        "<th>Hubitat HealthCheck (Ping)</th><th>3rd Party Online/Health</th><th>Last Activity</th><th>Health Result</th><th>Review</th></tr>"
+    rows.each { row ->
+        html += "<tr>" +
+            "<td>${escapeHtml(row.id)}</td><td>${escapeHtml(row.label ?: row.name)}</td><td>${escapeHtml(row.driver)}</td>" +
+            "<td>${escapeHtml(row.values?.jasActive ?: (row.methods?.contains('jasActive') ? 'No value returned' : ''))}</td>" +
+            "<td>${escapeHtml(row.values?.jasPassive ?: (row.methods?.contains('jasPassive') ? 'No value returned' : ''))}</td>" +
+            "<td>${escapeHtml(row.values?.hubitatPing ?: (row.methods?.contains('hubitatPing') ? 'No value returned' : ''))}</td>" +
+            "<td>${escapeHtml(row.values?.thirdParty ?: (row.methods?.contains('thirdParty') ? 'No value returned' : ''))}</td>" +
+            "<td>${escapeHtml(row.values?.lastActivity ?: '')}</td><td>${escapeHtml(row.healthClassification ?: 'Unresolved')}${row.healthReason ? ' — ' + escapeHtml(row.healthReason) : ''}</td><td>${escapeHtml(row.reviewReason ?: '')}</td></tr>"
+    }
+    html += "</table></div>"
+    return html
+}
+
+private void scheduleNextInventoryScan() {
+    String interval = settings.scanInterval?.toString() ?: "24"
+    Integer hours = (interval in ["6", "12", "24"]) ? interval.toInteger() : 24
+    Integer delaySeconds = hours * 3600
+    runIn(delaySeconds, "scanDevices", [overwrite: true])
+    logDebug "Next inventory scan scheduled in ${hours} hours."
+}
+
+private void scanDevices() {
+    requestInventoryScan()
+}
+
+void appButtonHandler(String buttonName) {
+    if (buttonName == "btnScanNow") {
+        logInfo "Scan Now button pressed."
+        requestInventoryScan()
+    }
+}
+
+private void requestInventoryScan() {
+    if (state.scanInProgress == true) {
+        logWarn "Inventory scan request ignored because a scan is already in progress."
+        return
+    }
+
+    String baseUrl = settings.makerApiUrl?.toString()?.trim()
+    String token = settings.makerApiToken?.toString()?.trim()
+
+    if (!baseUrl || !token) {
+        state.lastScanAt = new Date().format("yyyy-MM-dd HH:mm:ss", location.timeZone)
+        state.lastScanResult = "Not configured: Maker API URL or token is missing"
+        logError "Maker API URL or access token is not configured."
+        scheduleNextInventoryScan()
+        return
+    }
+
+    String separator = baseUrl.contains("?") ? "&" : "?"
+    String encodedToken = java.net.URLEncoder.encode(token, "UTF-8")
+    String requestUrl = "${baseUrl}${separator}access_token=${encodedToken}"
+
+    state.scanInProgress = true
+    state.lastScanResult = "Requesting Maker API inventory"
+    logInfo "Requesting device inventory from dedicated Maker API."
+
+    try {
+        asynchttpGet("inventoryResponse", [
+            uri: requestUrl,
+            contentType: "application/json",
+            timeout: 10
+        ], [requestedAt: now()])
+    } catch (Exception e) {
+        state.scanInProgress = false
+        state.lastScanAt = new Date().format("yyyy-MM-dd HH:mm:ss", location.timeZone)
+        state.lastScanResult = "Request failed: ${e.message}"
+        logError "Maker API inventory request failed: ${e.message}"
+        scheduleNextInventoryScan()
+    }
+}
+
+void inventoryResponse(resp, data) {
+    state.scanInProgress = false
+    state.lastScanAt = new Date().format("yyyy-MM-dd HH:mm:ss", location.timeZone)
+
+    try {
+        if (resp == null || resp.status != 200) {
+            Integer statusCode = resp?.status ?: 0
+            String responseMessage = ""
+            try { responseMessage = resp?.getErrorMessage()?.toString() ?: "" } catch (ignored) {}
+            state.lastScanResult = "Maker API HTTP error (${statusCode})"
+            logError "Maker API returned HTTP status ${statusCode}${responseMessage ? ': ' + responseMessage : ''}."
+            scheduleNextInventoryScan()
+            return
+        }
+
+        def payload = resp.getJson()
+        if (!(payload instanceof List)) {
+            state.lastScanResult = "Invalid response: expected a JSON device array"
+            logError "Maker API response was not a JSON array."
+            scheduleNextInventoryScan()
+            return
+        }
+
+        // Resolve the same device IDs from the Hubitat platform so we can read
+        // Device Details > Last Activity At. This is metadata access only; no
+        // device commands, refreshes, pings, or connectivity checks are issued.
+        List<Long> deviceIds = payload.collect { rec ->
+            try { rec?.id != null ? rec.id.toString().toLong() : null } catch (ignored) { null }
+        }.findAll { it != null }.unique()
+        Map<String, Object> platformDevices = [:]
+        try {
+            getDevicesByIds(deviceIds).each { dev ->
+                if (dev?.id != null) platformDevices[dev.id.toString()] = dev
+            }
+            logDebug "Resolved ${platformDevices.size()} platform device objects for ${deviceIds.size()} Maker API IDs."
+        } catch (Exception lookupError) {
+            logWarn "Could not resolve platform device objects for Last Activity lookup: ${lookupError.message}"
+        }
+
+        List inventory = []
+        Map counts = [jasActive:0, jasActiveValue:0, jasPassive:0, jasPassiveValue:0, hubitatPing:0, hubitatPingValue:0, thirdParty:0, thirdPartyValue:0, lastActivity:0, lastActivityValue:0, review:0]
+        Map healthCounts = [problem:0, healthy:0, review:0]
+        int errors = 0
+
+        payload.each { deviceRecord ->
+            try {
+                Map row = inspectMakerApiRecord(deviceRecord as Map, platformDevices[deviceRecord?.id?.toString()])
+                classifyDeviceHealth(row)
+                inventory << row
+                if (row.healthClassification == "Problem") healthCounts.problem++
+                else if (row.healthClassification == "Healthy") healthCounts.healthy++
+                else healthCounts.review++
+                (row.methods ?: []).each { methodKey ->
+                    if (counts.containsKey(methodKey)) counts[methodKey] = (counts[methodKey] ?: 0) + 1
+                    String valueKey = methodKey + "Value"
+                    if (counts.containsKey(valueKey) && row.values?.get(methodKey)) counts[valueKey] = (counts[valueKey] ?: 0) + 1
+                }
+                if (row.needsReview) counts.review = (counts.review ?: 0) + 1
+            } catch (Exception e) {
+                errors++
+                logWarn "Could not classify one Maker API device record: ${e.message}"
+            }
+        }
+
+        inventory.sort { a, b ->
+            (a.label ?: a.name ?: "").toString().compareToIgnoreCase((b.label ?: b.name ?: "").toString())
+        }
+
+        state.inventory = inventory
+        state.methodCounts = counts
+        state.healthCounts = healthCounts
+        state.problemDevices = inventory.findAll { it.healthClassification == "Problem" }.collect { row ->
+            [id:row.id, name:(row.label ?: row.name), driver:row.driver, reason:row.healthReason,
+             status:row.healthValue, lastActivity:row.lastActivity, battery:row.battery]
+        }
+        state.healthEvaluationAt = new Date().format("yyyy-MM-dd HH:mm:ss", location.timeZone)
+        if (errors == 0 && inventory.size() == payload.size()) {
+            publishProblemFindingsToTile()
+        } else {
+            logWarn "Tile publication skipped because the inventory scan was incomplete; the tile retains its last complete findings."
+        }
+        state.deviceCount = inventory.size()
+        if (inventory.size() != payload.size()) logWarn "Inventory row count (${inventory.size()}) differs from Maker API records (${payload.size()}); inspect record errors."
+        state.lastScanResult = errors ? "Completed with ${errors} record errors" : "Completed successfully"
+        state.lastApiRecordCount = payload.size()
+        logInfo "Maker API inventory scan complete: ${inventory.size()} devices received; ${errors} record errors."
+    } catch (Exception e) {
+        state.lastScanResult = "Unable to parse Maker API response: ${e.message}"
+        logError "Unable to parse Maker API inventory response: ${e.message}"
+    }
+
+    scheduleNextInventoryScan()
+}
+
+/** Publish only the app's completed, already-classified problem list. */
+private void publishProblemFindingsToTile() {
+    def tile = settings.healthBatteryTile
+    if (!tile) return
+    try {
+        String payload = groovy.json.JsonOutput.toJson((state.problemDevices instanceof List) ? state.problemDevices : [])
+        tile.setInventoryProblems(payload)
+        logInfo "Published ${(state.problemDevices instanceof List) ? state.problemDevices.size() : 0} problem findings to the Health & Battery Monitor tile."
+    } catch (Exception e) {
+        logWarn "Could not publish findings to the selected Health & Battery Monitor tile: ${e.message}"
+    }
+}
+
+private Map inspectMakerApiRecord(Map record, def platformDevice = null) {
+    Map attrs = (record.attributes instanceof Map) ? record.attributes : [:]
+    List caps = (record.capabilities instanceof List) ? record.capabilities : []
+    List commandRecords = (record.commands instanceof List) ? record.commands : []
+    Set<String> attributeNames = attrs.keySet().collect { it.toString().toLowerCase() } as Set
+    Set<String> capabilityNames = caps.collect { it.toString().toLowerCase() } as Set
+    Set<String> commandNames = commandRecords.collect { item ->
+        (item instanceof Map ? item.command : item)?.toString()?.toLowerCase()
+    }.findAll { it } as Set
+
+    String driver = record.type?.toString() ?: ""
+    String driverLower = driver.toLowerCase()
+    boolean hasBattery = capabilityNames.contains("battery") || attributeNames.contains("battery")
+    List<String> methods = []
+    Map values = [:]
+    String reviewReason = ""
+
+    List statusKeys = [
+        attrs.keySet().find { it.toString().equalsIgnoreCase("healthStatus") },
+        attrs.keySet().find { it.toString().equalsIgnoreCase("onlineStatus") }
+    ].findAll { it != null }
+    String statusValue = ""
+    // Prefer a status attribute whose value is explicitly understood; retain
+    // the first present value for diagnostics if neither is recognized.
+    statusKeys.each { key ->
+        String candidate = attrs[key] != null ? "${key}: ${attrs[key]}" : ""
+        if (candidate && (!statusValue || normalizeHealthStatus(candidate))) statusValue = candidate
+    }
+
+    // Driver-family rules are intentionally explicit. They are a first-pass map for
+    // the user's known JAS driver families; unknown custom drivers are not guessed.
+    boolean jasActiveDriver = (driverLower.contains("jasco/ge") ||
+        driverLower.contains("third reality plug") ||
+        driverLower.contains("third reality gen 3 outlet") ||
+        driverLower.contains("third reality rgbw bulb") ||
+        driverLower.contains("third reality night light") ||
+        driverLower.contains("kasa-tplink"))
+
+    boolean jasPassiveDriver = (driverLower.contains("third reality motion sensor") ||
+        driverLower.contains("third reality contact sensor") ||
+        driverLower.contains("third reality temperature & humidity") ||
+        driverLower.contains("ewelink ms01") ||
+        (hasBattery && driverLower.contains("jshimota")))
+
+    if (jasActiveDriver) {
+        methods << "jasActive"
+        if (statusValue) values.jasActive = statusValue
+    }
+    if (jasPassiveDriver) {
+        methods << "jasPassive"
+        if (statusValue) values.jasPassive = statusValue
+    }
+
+    if (capabilityNames.contains("healthcheck") || commandNames.contains("ping")) {
+        methods << "hubitatPing"
+        if (statusValue) values.hubitatPing = statusValue
+    }
+
+    // Third-party status is assigned only when a status attribute exists and
+    // the driver is not already identified as one of the JAS families.
+    if (statusValue && !jasActiveDriver && !jasPassiveDriver && !capabilityNames.contains("healthcheck") && !commandNames.contains("ping")) {
+        methods << "thirdParty"
+        values.thirdParty = statusValue
+    }
+
+    // Last Activity At is platform device metadata, not a Maker API attribute.
+    // Read the DeviceWrapper property directly; never substitute record.date.
+    String lastActivity = ""
+    Long lastActivityEpoch = null
+    try {
+        Date activityDate = platformDevice?.getLastActivity()
+        if (activityDate != null) {
+            lastActivityEpoch = activityDate.time
+            lastActivity = activityDate.format("yyyy-MM-dd HH:mm:ss", location.timeZone)
+            values.lastActivity = lastActivity
+            methods << "lastActivity"
+        }
+    } catch (Exception activityError) {
+        logDebug "Last Activity lookup failed for device ${record.id}: ${activityError.message}"
+    }
+
+    if (!jasActiveDriver && !jasPassiveDriver && !methods.contains("hubitatPing") && !methods.contains("thirdParty")) {
+        reviewReason = statusValue ? "Status source not identified" : "No recognized health method"
+    }
+    if ((jasActiveDriver || jasPassiveDriver) && !statusValue) {
+        reviewReason = "JAS method inferred from driver family; no status value returned in this scan"
+    }
+
+    String name = record.name?.toString() ?: ""
+    String label = record.label?.toString() ?: name
+    return [
+        id: record.id?.toString() ?: "", name: name, label: label, driver: driver,
+        methods: methods.unique(), values: values, healthValue: statusValue,
+        lastActivity: lastActivity, lastActivityEpoch: lastActivityEpoch,
+        needsReview: reviewReason ? true : false, reviewReason: reviewReason,
+        hasBattery: hasBattery,
+        battery: attrs.keySet().find { it.toString().equalsIgnoreCase("battery") } != null ? attrs[attrs.keySet().find { it.toString().equalsIgnoreCase("battery") }] : null
+    ]
+}
+
+/** Normalize only unambiguous status values. Unknown values remain unresolved. */
+private String normalizeHealthStatus(String raw) {
+    if (raw == null) return ""
+    String value = raw.toString().trim().toLowerCase()
+    if (value.contains(":")) value = value.substring(value.indexOf(":") + 1).trim()
+    value = value.replaceAll(/[._-]+/, " ").trim()
+    if (value in ["online", "connected", "active", "reachable", "healthy", "good", "ok", "true", "1", "up", "responding"]) return "Healthy"
+    if (value in ["offline", "disconnected", "inactive", "unreachable", "unhealthy", "poor", "dead", "failed", "failure", "error", "false", "0", "down", "not responding"]) return "Problem"
+    return ""
+}
+
+private Integer getLastActivityCutoffHours() {
+    try {
+        Integer value = settings.lastActivityCutoffHours != null ? settings.lastActivityCutoffHours.toString().toInteger() : 24
+        return Math.max(1, Math.min(720, value))
+    } catch (ignored) { return 24 }
+}
+
+/** Health status takes precedence. Last Activity is a fallback only when no usable status is present. */
+private void classifyDeviceHealth(Map row) {
+    String normalized = normalizeHealthStatus(row.healthValue?.toString())
+    if (normalized == "Healthy") {
+        row.healthClassification = "Healthy"
+        row.healthReason = "Device reports online/healthy"
+        return
+    }
+    if (normalized == "Problem") {
+        row.healthClassification = "Problem"
+        row.healthReason = "Device reports offline/unhealthy: ${row.healthValue}"
+        return
+    }
+
+    if (row.lastActivityEpoch != null) {
+        try {
+            long ageMs = now() - row.lastActivityEpoch.toString().toLong()
+            long cutoffMs = getLastActivityCutoffHours() * 3600000L
+            if (ageMs > cutoffMs) {
+                long ageHours = Math.round(ageMs / 3600000.0d)
+                row.healthClassification = "Problem"
+                row.healthReason = "No usable online/offline result; Last Activity ${ageHours}h ago (cutoff ${getLastActivityCutoffHours()}h)"
+            } else {
+                row.healthClassification = "Healthy"
+                row.healthReason = "No usable online/offline result; Last Activity within ${getLastActivityCutoffHours()}h cutoff"
+            }
+        } catch (ignored) {
+            row.healthClassification = "Unresolved"
+            row.healthReason = "Last Activity timestamp could not be evaluated"
+            row.needsReview = true
+            row.reviewReason = row.reviewReason ? row.reviewReason + "; invalid Last Activity timestamp" : "Invalid Last Activity timestamp"
+        }
+    } else {
+        row.healthClassification = "Unresolved"
+        row.healthReason = "No usable online/offline result or Last Activity timestamp"
+        row.needsReview = true
+        row.reviewReason = row.reviewReason ? row.reviewReason + "; no health result or Last Activity" : "No health result or Last Activity"
+    }
+}
+
+private String buildProblemTable(List rows) {
+    if (!rows) return "None"
+    String html = "<div style='overflow-x:auto;'><table style='width:100%;border-collapse:collapse;font-size:11px;'><tr style='background:#263746;color:#fff;'><th>Device</th><th>Finding</th><th>Last Activity</th><th>Battery</th></tr>"
+    rows.each { row ->
+        html += "<tr><td>${escapeHtml(row.label ?: row.name)}</td><td>${escapeHtml(row.healthReason)}</td><td>${escapeHtml(row.lastActivity)}</td><td>${escapeHtml(row.battery)}</td></tr>"
+    }
+    return html + "</table></div>"
+}
+
+private String escapeHtml(Object value) {
+    String s = value == null ? "" : value.toString()
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace("\"", "&quot;").replace("'", "&#39;")
+}
+
+private void scheduleInventoryScan(Boolean initialDelay = false) {
+    unschedule("scanDevices")
+    if (initialDelay) {
+        runIn(10, "scanDevices", [overwrite: true])
+    }
+    logDebug "Inventory scan will repeat every ${settings.scanInterval ?: '24'} hours after each completed scan."
+}
+
+// Single-Shot Version Demarcation Trace Logging Helper
+private void checkAndLogVersionDemarcation() {
+    String currentVer = version()
+    if (state.appVersion != currentVer) {
+        logTrace "=================== APP VERSION UPDATE: v${currentVer} (${timeStamp()}) ==================="
+        state.appVersion = currentVer
+    }
+}
+
+// Dynamic App Label Badging Helper
+private void updateAppLabel() {
+    Boolean showVersion = getSettingBool("showVersionInLabel", true)
+    String baseLabel = "Health & Battery Monitor - Device Inventory"
+    if (showVersion) baseLabel += " v${version()}"
+    if (app.label != baseLabel) app.updateLabel(baseLabel)
+}
+
+// Settings Hash Snapshot Helper
+private String captureSettingsSnapshot() {
+    Map snapshot = [:]
+    List<String> sortedKeys = settings.keySet().collect { it.toString() }
+        .findAll { k -> !(k == "label" || k.startsWith("btn")) }.sort()
+    sortedKeys.each { k ->
+        snapshot[k] = (k == "makerApiToken") ? (settings[k] ? "configured" : "") : settings[k]?.toString()
+    }
+    String jsonString = groovy.json.JsonOutput.toJson(snapshot)
+    return java.security.MessageDigest.getInstance("MD5").digest(jsonString.bytes).encodeHex().toString()
+}
+
+// Hubitat App Lifecycle Routines
+void installed() {
+    checkAndLogVersionDemarcation()
+    logInfo "Installing app v${version()} (${timeStamp()})..."
+    state.lastSettingsSnapshot = captureSettingsSnapshot()
+    initialize(true)
+}
+
+void updated() {
+    checkAndLogVersionDemarcation()
+    logInfo "Updating app configuration..."
+    String currentSnapshot = captureSettingsSnapshot()
+    Boolean settingsChanged = (state.lastSettingsSnapshot == null || state.lastSettingsSnapshot != currentSnapshot)
+    Boolean codeVersionChanged = (state.appVersion != version())
+    if (settingsChanged || codeVersionChanged) {
+        logInfo "Settings or code version modification detected. Re-establishing schedules..."
+        state.lastSettingsSnapshot = currentSnapshot
+        unsubscribe()
+        unschedule()
+        initialize(false)
+    } else {
+        logDebug "App closed without setting or version changes. Skipping re-initialization."
+    }
+    updateAppLabel()
+}
+
+void uninstalled() {
+    logInfo "Uninstalling app..."
+    unsubscribe()
+    unschedule()
+}
+
+private void initialize(Boolean isInstall = false) {
+    checkAndLogVersionDemarcation()
+    updateAppLabel()
+    scheduleInventoryScan()
+    if (state.problemDevices instanceof List && settings.healthBatteryTile) {
+        runIn(3, "publishProblemFindingsToTile")
+    }
+    if (isInstall) {
+        app.updateSetting("logDebugEnable", [type: "bool", value: true])
+        logInfo "Debug logging enabled for 30 minutes."
+        runIn(1800, "disableDebugLogging")
+        runIn(10, "scanDevices")
+    } else {
+        if (getSettingBool("logDebugEnable", false)) {
+            logInfo "Debug logging active. Automatic turn-off scheduled."
+            runIn(1800, "disableDebugLogging", [overwrite: false])
+        } else {
+            unschedule("disableDebugLogging")
+        }
+        runIn(5, "scanDevices")
+    }
+}
+
+// Auto-Disable Debug Routine
+void disableDebugLogging() {
+    if (getSettingBool("logDebugEnable", false)) {
+        logWarn "30 minutes have elapsed. Automatically disabling debug logging."
+        app.updateSetting("logDebugEnable", [type: "bool", value: false])
+    }
+}
+
+// Centralized Logging Engine
+private void logMessage(String level, String msg) {
+    String lowerLevel = level?.toLowerCase() ?: "info"
+    String appLabel = app.label ?: app.name ?: "App"
+    String settingKey = "log${lowerLevel.capitalize()}Enable"
+    Boolean defaultEnabled = (lowerLevel in ["info", "warn", "error"])
+    if (getSettingBool(settingKey, defaultEnabled)) log."${lowerLevel}" "${appLabel}: ${msg}"
+}
+
+private void logInfo(String msg)  { logMessage("info", msg) }
+private void logDebug(String msg) { logMessage("debug", msg) }
+private void logTrace(String msg) { logMessage("trace", msg) }
+private void logWarn(String msg)  { logMessage("warn", msg) }
+private void logError(String msg) { logMessage("error", msg) }
+
+private Boolean getSettingBool(String key, Boolean defaultVal = false) {
+    def val = settings[key]
+    if (val == null) return defaultVal
+    if (val instanceof Boolean) return val
+    return val.toString().toBoolean()
+}

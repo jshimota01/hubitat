@@ -1,0 +1,21 @@
+AMA NAS Service v0.9.30 — Alexa ColorTemperatureController
+
+Coordinated components:
+- NAS Service: v0.9.30
+- Hubitat Parent: v0.7.40
+- AMA Console: v0.8.24
+
+Implemented:
+- Alexa.ColorTemperatureController v3 discovery and state reporting.
+- SetColorTemperature, IncreaseColorTemperature, and DecreaseColorTemperature directives.
+- Kelvin normalization from Hubitat colorTemperature state.
+- Hubitat Parent subscription to colorTemperature and execution through setColorTemperature(Kelvin).
+- Proactive ChangeReport support when Alexa Event Gateway authorization is available.
+- Brightness capability matrix now records Office Ceiling Light Dimmer (Hubitat ID 39) as LIVE VALIDATED based on the successful real-device Alexa test.
+
+Validation status:
+- `npm run check`: passed.
+- `npm test`: 82 passed, 0 failed.
+- Automated NAS tests are included in this package.
+- ColorTemperature live validation is pending on Office Test Lamp (Hubitat ID 642).
+- Brightness remains live validated.

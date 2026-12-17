@@ -1,0 +1,15 @@
+AMA NAS SERVICE v0.8.6 — HUBITAT INVENTORY REFRESH FIX
+
+FIX
+- Corrects the missing config import in src/hubitat-inventory.js.
+- The live Hubitat refresh now reads config.hubitatDevicesUrl from the shared service configuration instead of throwing `config is not defined`.
+- Existing cached Hubitat inventory and all other data files are preserved.
+
+DEPLOYMENT
+1. Back up the current AMA source tree.
+2. Replace application source/package files from this release. Preserve the live .env and data/ directory.
+3. Rebuild and recreate only the existing AMA Docker Compose project. Do not touch Echos Speak.
+4. Confirm /api/health reports 0.8.6.
+5. The Console's direct Hubitat inventory GET should now return stale:false and a fresh retrievedAt timestamp.
+
+No Hubitat Parent update or inventory data migration is required for this fix.

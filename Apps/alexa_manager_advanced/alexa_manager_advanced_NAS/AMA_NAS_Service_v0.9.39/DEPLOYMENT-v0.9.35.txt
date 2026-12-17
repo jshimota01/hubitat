@@ -1,0 +1,11 @@
+AMA NAS Service v0.9.35 — Thermostat mode presentation correction
+
+1. Back up the existing AMA project directory and data/ before replacing source.
+2. Extract AMA_NAS_v0.9.35_source.zip directly into /volume1/docker/alexa-manager-advanced, replacing application files. Preserve .env, data/, and node_modules/.
+3. Confirm src/config.js reports appVersion: '0.9.35' and package.json reports version 0.9.35.
+4. Install the coordinated Hubitat Parent app v0.7.44 from AMA_Parent_v0.7.44_Thermostat.groovy.
+5. Rebuild and start using the existing docker compose workflow.
+6. Confirm /api/health reports version 0.9.35 and status ok.
+7. Test Alexa thermostat mode display and then test setpoint commands. No changes are required to either thermostat device driver.
+
+Coordinated versions: NAS 0.9.35; Parent 0.7.44; Console remains 0.8.31.

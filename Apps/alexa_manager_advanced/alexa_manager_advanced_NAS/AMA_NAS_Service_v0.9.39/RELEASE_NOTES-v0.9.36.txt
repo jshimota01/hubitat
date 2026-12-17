@@ -1,0 +1,22 @@
+AMA NAS Service v0.9.36 — Parent operations persistence concurrency fix
+
+Release contents
+- Serializes every parent-operations read-modify-write mutation through one process-wide queue.
+- Uses a unique, exclusive temporary file for each atomic write, followed by rename.
+- Cleans up a temporary file if staging or rename fails.
+- Applies the same protection to management records, voice tests, monitoring events, exposure events, and legacy imports.
+- Adds concurrent-write regression tests for monitoring events and mixed operational mutations.
+- No Hubitat Parent or AMA Console changes; no dependency changes.
+
+Root-cause rationale
+The previous store allowed concurrent mutations to read the same snapshot and write through the same `${process.pid}.tmp` staging path. Concurrent Hubitat event deliveries could therefore race during the read-modify-write cycle and interfere with the shared staging file. The new mutation queue serializes the entire operation, while unique staging filenames and atomic rename protect the file replacement.
+
+Coordinated versions
+- NAS Service: v0.9.36
+- Hubitat Parent: v0.7.44 (unchanged)
+- AMA Console: v0.8.31 (unchanged)
+
+Validation
+- Run `npm run check` and `npm test` after extraction.
+- Concurrent mutation regression tests are included in `test/parent-operations-store.test.js`.
+- After deployment, recheck `data/parent-operations.json` for valid JSON and confirm both Parent operations API routes return successfully.

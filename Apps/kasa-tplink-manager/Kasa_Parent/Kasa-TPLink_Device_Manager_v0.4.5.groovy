@@ -1,0 +1,2222 @@
+/**
+ * Kasa-TPLink Device Manager
+ * Platform: Hubitat Elevation
+ * Purpose: Discover and inventory supported Kasa devices over the local IP network.
+ * Scope: Legacy XOR/UDP and KLAP only; no Matter, camera, vacuum, TPAP, or cloud control.
+ * Author and maintainer: James Shimota
+ * Version: 0.4.5
+ *
+ * Copyright 2026 James Shimota
+ *
+ * All rights reserved. This software is private-use software supplied solely
+ * for the author's personal Hubitat installation.
+ *
+ * PRIVATE-USE LICENSE
+ * Permission is granted to the copyright holder to install, execute, and modify
+ * this software solely for personal use on the author's Hubitat installation.
+ * No license or permission is granted to any other person to redistribute,
+ * publish, sublicense, sell, commercially exploit, or otherwise distribute
+ * this software or derivative works.
+ *
+ * ACKNOWLEDGMENT
+ * The origins of this application trace to Dave G and his original TP-Link
+ * Tapo and Kasa applications. This reference is offered as a thank-you and
+ * acknowledgment of that foundational work.
+ **/
+/**
+ * Purpose:
+ * Discover devices in a configured inclusive IPv4 host range using local
+ * KLAP UDP 20002 discovery. Legacy Kasa XOR/UDP implementation is retained
+ * dormant for future compatibility. Discovery does not authenticate or control
+ * devices. No Kasa cloud service is contacted.
+ *
+ * Discovery is non-destructive. It does not create, remove, adopt, migrate,
+ * or modify existing Hubitat devices. After network discovery, the manager
+ * reconciles discovered MAC identities against the local Hubitat administrative
+ * device inventory and reads full details only for related Kasa/TP-Link candidates.
+ *
+ * Changelog:
+ * v0.4.5      2026-12-03  Removes full Hubitat devicesList response-body logging after
+ *             successful reconciliation was confirmed. Starts sequential automatic
+ *             KLAP authentication for every discovered KLAP device after discovery
+ *             completes, using the saved Kasa credentials. Authentication remains
+ *             limited to handshake1/handshake2; no control commands are sent.
+ * v0.4.4      2026-12-03  Corrects the displayed application version() value to 0.4.4.
+ *             v0.4.3 source header was updated, but its runtime version() method
+ *             remained at 0.4.0, causing the UI banner to display the stale version.
+ * v0.4.3      2026-12-03  Removes sandbox-blocked getClass() calls from reconciliation
+ *             diagnostics. Response type is identified using instanceof checks.
+ * v0.4.2      2026-12-03  Adds diagnostic logging of the complete Hubitat devicesList
+ *             HTTP response before parsing, including status, content type, response
+ *             class, and chunked body output. Intended to identify the actual
+ *             administrative endpoint response shape; no reconciliation behavior
+ *             changed.
+ * v0.4.1      2026-12-03  Hardens scheduled discovery against callback failures and stalled
+ *             scans with progress reporting, a watchdog, and terminal error cleanup.
+ *             Normalizes Hubitat devicesList responses returned as arrays, wrapped
+ *             collections, or keyed maps before reconciliation. No device operations
+ *             or protocol behavior changed.
+ * v0.4.0      2026-12-03  Adds explicit single-device KLAP authentication testing using
+ *             the manager's saved credentials. Adds KS200 to the supported model set,
+ *             and clarifies device states as NOT YET IMPLEMENTED and DISCOVERED — NOT
+ *             AUTHENTICATED. Authentication stops after successful handshake2; no
+ *             device control, child creation, or migration is performed.
+ * v0.3.9      2026-12-03  Adds a single ICMP ping per configured IP before KLAP
+ *             discovery. Only ping responders receive the existing sequential
+ *             KLAP UDP 20002 probe; ping failures/errors are marked unreachable
+ *             and receive no KLAP fallback. Keeps existing reconciliation,
+ *             device management, and dormant XOR implementation unchanged.
+ * v0.3.8      2026-12-03  Replaces manual device selection with local Hubitat admin
+ *             inventory retrieval from http://127.0.0.1:8080/hub2/devicesList.
+ *             Reconciles only records related to discovered network devices, reads
+ *             full device details for parent-app IDs, and classifies known legacy
+ *             Kasa (536), legacy Tapo (733), and manager (1030) ownership. Uses
+ *             driver/name fallbacks and runs automatically after network discovery.
+ *             Read-only; no existing device is modified.
+ * v0.3.7      2026-12-03  Replaces restricted System.currentTimeMillis() calls with
+ *             Hubitat's supported now() timestamp function. No discovery behavior
+ *             or protocol changes.
+ * v0.3.6      2026-12-03  Replaces burst discovery with adaptive sequential UDP probes.
+ *             Measures the first response and uses a 20% pacing margin for
+ *             subsequent targets; applies a conservative timeout when no reply
+ *             arrives. Normalizes hyphenated/colon-separated MAC addresses.
+ * v0.3.5      2026-12-03  Fixes duplicate findExistingDevice method signature that
+ *             prevented compilation. Consolidates MAC/DNI matching into one
+ *             method compatible with the stored Hubitat inventory map records.
+ *             Audits apostrophes in comments and user-facing references;
+ *             contractions and possessives occur only in comments or double-quoted
+ *             strings, so they do not terminate Groovy single-quoted literals.
+ * v0.3.4      2026-12-03  Reworks network discovery to mirror the successful NAS
+ *             per-IP UDP probe: KLAP UDP 20002 only, one unicast request per IP,
+ *             no credential-gated authentication during discovery, and inventory
+ *             records created directly from discovery payloads. Retains legacy XOR
+ *             implementation dormant for future compatibility; removes UDP 20004
+ *             from the active discovery path.
+ * v0.3.3      2026-12-03  Replaces unsupported allDevices access with the AMA-proven
+ *             capability.* authorization selector and an explicit Hubitat inventory scan.
+ *             Adds retained Hubitat inventory, separate refresh action, and detailed
+ *             per-protocol/per-port discovery diagnostics. Corrects KLAP failure cleanup
+ *             and waits for each asynchronous device interrogation to finish.
+ *             Discovery remains non-destructive.
+ * v0.3.2      2026-12-03  Split discovered inventory by XOR/KLAP; added automatic
+ *             authorized-Hubitat-device MAC/DNI matching and an eligible-device selector
+ *             with Select All/Unselect All controls. Corrected comparator return type.
+ *             Discovery remains non-destructive.
+ * v0.3.1      2026-12-03  Corrected KLAP digest helper resolution, byte-array
+ *             construction and comparison, and handshake failure/retry handling.
+ *             No discovery passes or protocol behavior changed; XOR/KLAP scan order retained.
+ * v0.3.0-dev  2026-12-03  Renamed application; discovery runs only on explicit
+ *             button action; persistent inventory and existing-device status
+ *             comparison; removed unrelated protocol and cloud scope from project identity.
+ * v0.2.3-dev  2026-12-03  Logging wrappers accept Object messages.
+ * v0.2.2-dev  2026-12-03  Removed generated internal library-marker annotations.
+ * v0.2.1-dev  2026-12-03  Restored XOR and secure/KLAP discovery command builders.
+ * v0.2.0-dev  2026-12-03  Rebuilt app UI on app_master_template architecture.
+ **/
+
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+import javax.crypto.Cipher
+import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.SecretKeySpec
+
+static String version() { return '0.4.5' }
+def timeStamp() { return '2026/12/03' }
+String nameSpace() { return 'jshimota' }
+
+definition(
+    name: 'Kasa-TPLink Device Manager',
+    namespace: nameSpace(),
+    author: 'James Shimota',
+    description: 'Local IP discovery and inventory for supported TP-Link Kasa devices.',
+    category: 'Convenience',
+    iconUrl: '',
+    iconX2Url: '',
+    iconX3Url: '',
+    singleInstance: true
+)
+
+preferences {
+    page(name: 'mainPage')
+    page(name: 'discoveryPage')
+    page(name: 'deviceManagementPage')
+}
+
+// -----------------------------------------------------------------------------
+// Main application UI — based on app_master_template_v1.2.2
+// -----------------------------------------------------------------------------
+def mainPage() {
+    return dynamicPage(name: 'mainPage', title: '', install: true, uninstall: true) {
+        section() {
+            paragraph "<div style='background-color:#1A252F;color:#FFFFFF;padding:12px;border-radius:6px;text-align:center;margin-bottom:10px;'>" +
+                "<h2 style='color:#FFFFFF;margin:0;font-size:20px;font-weight:600;'>Kasa-TPLink Device Manager</h2>" +
+                "<span style='font-size:12px;opacity:0.85;'>Version ${version()} (${timeStamp()})</span></div>"
+        }
+        section('<b>Configuration</b>') {
+            input name: 'lanSegment', type: 'string', title: 'LAN Subnet', defaultValue: getDefaultSubnet(), required: true
+            input name: 'lowIP', type: 'number', title: 'Low IP', defaultValue: 20, required: true
+            input name: 'highIP', type: 'number', title: 'High IP', defaultValue: 69, required: true
+            paragraph 'Active network discovery uses individual KLAP discovery probes on UDP port 20002. Legacy XOR discovery code is retained for future compatibility but is not run by this discovery workflow.'
+            paragraph "<div style='padding:8px;background:#F3F5F7;border-radius:4px;'>Scan scope: <b>${scanRangeLabel()}</b></div>"
+        }
+        section('<b>Kasa Device Credentials (KLAP)</b>') {
+            paragraph 'These credentials are used for automatic sequential KLAP authentication after network discovery. Discovery itself does not use them.'
+            input name: 'userName', type: 'text', title: 'Kasa Account Email', required: false
+            input name: 'userPassword', type: 'password', title: 'Kasa Account Password', required: false
+        }
+        section('<b>Discovery & Inventory</b>') {
+            href 'discoveryPage', title: '<b>Discover and Review Devices</b>'
+        }
+        section('<b>Device Management</b>') {
+            paragraph 'Device creation and migration are intentionally deferred until discovery and the independent drivers are validated.'
+        }
+        section('<b>App Preferences & Logging Options</b>', hideable: true, hidden: true) {
+            input name: 'showVersionInLabel', type: 'bool', title: 'Show Version in App Label?', defaultValue: true
+            paragraph "<hr style='border:0;border-top:1px solid #E0E0E0;margin:8px 0;'/>"
+            input name: 'logInfoEnable', type: 'bool', title: 'Logging - Enable Info Logging', defaultValue: true, required: true
+            input name: 'logErrorEnable', type: 'bool', title: 'Logging - Enable Error Logging', defaultValue: true, required: true
+            input name: 'logWarnEnable', type: 'bool', title: 'Logging - Enable Warning Logging', defaultValue: true, required: true
+            input name: 'logDebugEnable', type: 'bool', title: 'Logging - Enable Debug Logging', defaultValue: false, required: true
+            input name: 'logTraceEnable', type: 'bool', title: 'Logging - Enable Detailed Trace Logging', defaultValue: false, required: true
+        }
+    }
+}
+
+private String getDefaultSubnet() {
+    try {
+        String[] octets = location.hubs[0].localIP.split('\\.')
+        return octets[0..2].join('.')
+    } catch (ignored) { return '192.168.1' }
+}
+
+private String scanRangeLabel() {
+    String subnet = (settings.lanSegment ?: getDefaultSubnet()).trim()
+    Integer low = 20
+    Integer high = 69
+    try { if (settings.lowIP != null && settings.lowIP.toString().trim()) low = settings.lowIP.toString().toInteger() } catch (ignored) { }
+    try { if (settings.highIP != null && settings.highIP.toString().trim()) high = settings.highIP.toString().toInteger() } catch (ignored) { }
+    return "${subnet}.${low} - ${subnet}.${high} (inclusive)"
+}
+
+private Boolean validateScanRange() {
+    String subnet = (settings.lanSegment ?: '').trim()
+    Integer low
+    Integer high
+    try {
+        low = settings.lowIP == null ? 20 : settings.lowIP.toString().toInteger()
+        high = settings.highIP == null ? 69 : settings.highIP.toString().toInteger()
+    } catch (ignored) { return false }
+    if (!(subnet ==~ /\d{1,3}\.\d{1,3}\.\d{1,3}/)) return false
+    if (subnet.split('\\.').any { it.toInteger() < 0 || it.toInteger() > 255 }) return false
+    return low >= 1 && high <= 254 && low <= high
+}
+
+// -----------------------------------------------------------------------------
+// Template lifecycle, label, settings snapshot, and centralized logging
+// -----------------------------------------------------------------------------
+private void checkAndLogVersionDemarcation() {
+    String currentVer = version()
+    if (state.appVersion != currentVer) {
+        logTrace "=================== APP VERSION UPDATE: v${currentVer} (${timeStamp()}) ==================="
+        state.appVersion = currentVer
+    }
+}
+
+private void updateAppLabel() {
+    Boolean showVersion = getSettingBool('showVersionInLabel', true)
+    String target = 'Kasa-TPLink Device Manager'
+    if (showVersion) target += " v${version()}"
+    if (app.label != target) app.updateLabel(target)
+}
+
+private String captureSettingsSnapshot() {
+    Map snapshot = [:]
+    settings.keySet().collect { it.toString() }.findAll { !(it == 'label' || it.startsWith('btn')) }.sort().each {
+        snapshot[it] = settings[it]?.toString()
+    }
+    String jsonString = groovy.json.JsonOutput.toJson(snapshot)
+    return java.security.MessageDigest.getInstance('MD5').digest(jsonString.bytes).encodeHex().toString()
+}
+
+void installed() {
+    checkAndLogVersionDemarcation()
+    logInfo "Installing Kasa-TPLink Device Manager v${version()} (${timeStamp()})"
+    if (!settings.lanSegment) app.updateSetting('lanSegment', [type: 'string', value: getDefaultSubnet()])
+    if (settings.lowIP == null) app.updateSetting('lowIP', [type: 'number', value: 20])
+    if (settings.highIP == null) app.updateSetting('highIP', [type: 'number', value: 69])
+    state.lastSettingsSnapshot = captureSettingsSnapshot()
+    initialize(true)
+}
+
+void updated() {
+    checkAndLogVersionDemarcation()
+    logInfo 'Updating application configuration'
+    String snapshot = captureSettingsSnapshot()
+    Boolean changed = (state.lastSettingsSnapshot == null || state.lastSettingsSnapshot != snapshot)
+    Boolean versionChanged = (state.appVersion != version())
+    if (changed || versionChanged) {
+        unsubscribe()
+        unschedule()
+        state.lastSettingsSnapshot = snapshot
+        initialize(false)
+    }
+    updateAppLabel()
+}
+
+void uninstalled() {
+    logInfo 'Kasa-TPLink Device Manager uninstalled; manager-owned child devices are retained.'
+    unsubscribe()
+    unschedule()
+}
+
+private void initialize(Boolean isInstall = false) {
+    checkAndLogVersionDemarcation()
+    updateAppLabel()
+    atomicState.iotDevices = atomicState.iotDevices ?: [:]
+    atomicState.smartDevices = atomicState.smartDevices ?: [:]
+    atomicState.findingSecure = false
+    atomicState.findingXor = false
+    atomicState.deviceWait = false
+    if (atomicState.discoveryStatus == null) atomicState.discoveryStatus = 'NOT RUN'
+    if (settings.userName && settings.userPassword) createSecureCreds()
+    if (isInstall) {
+        app.updateSetting('logDebugEnable', [type: 'bool', value: true])
+        logInfo 'Debug logging enabled for 30 minutes after installation.'
+        runIn(1800, 'disableDebugLogging')
+    } else if (getSettingBool('logDebugEnable', false)) {
+        runIn(1800, 'disableDebugLogging', [overwrite: false])
+    } else {
+        unschedule('disableDebugLogging')
+    }
+}
+
+void disableDebugLogging() {
+    if (getSettingBool('logDebugEnable', false)) {
+        logWarn 'Debug logging automatically disabled after 30 minutes.'
+        app.updateSetting('logDebugEnable', [type: 'bool', value: false])
+    }
+}
+
+private void logMessage(String level, Object message) {
+    String key = "log${level.capitalize()}Enable"
+    Boolean defaultEnabled = level in ['info', 'error', 'warn']
+    if (getSettingBool(key, defaultEnabled)) {
+        String renderedMessage = (message instanceof Map || message instanceof Collection) ?
+            groovy.json.JsonOutput.toJson(message) : String.valueOf(message)
+        log."${level}" "Kasa-TPLink Device Manager: ${renderedMessage}"
+    }
+}
+private void logInfo(Object message) { logMessage('info', message) }
+private void logError(Object message) { logMessage('error', message) }
+private void logWarn(Object message) { logMessage('warn', message) }
+private void logDebug(Object message) { logMessage('debug', message) }
+private void logTrace(Object message) { logMessage('trace', message) }
+private Boolean getSettingBool(String key, Boolean fallback = false) {
+    def value = settings[key]
+    if (value == null) return fallback
+    if (value instanceof Boolean) return value
+    return value.toString().toBoolean()
+}
+
+// KLAP credential hash. No credential-character filtering is applied.
+void createSecureCreds() {
+    String accountName = settings.userName?.toString()
+    String accountPassword = settings.userPassword?.toString()
+    if (!accountName || !accountPassword) return
+    String encUsername = kasaDigestBytes('SHA-1', accountName.getBytes('UTF-8')).encodeHex().encodeAsBase64().toString()
+    app.updateSetting('encUsername', [type: 'string', value: encUsername])
+    String encPassword = accountPassword.trim().getBytes('UTF-8').encodeBase64().toString()
+    app.updateSetting('encPassword', [type: 'string', value: encPassword])
+    app.updateSetting('localHash', [type: 'string', value: genKlapLocalHash(accountName, accountPassword)])
+    app.updateSetting('altLocalHash', [type: 'string', value: genKlapLocalHash('test@tp-link.net', 'test')])
+}
+String genKlapLocalHash(name, password) {
+    byte[] userHashByte = kasaDigestBytes('SHA-1', encodeUtf8(name).getBytes('UTF-8'))
+    byte[] passwordHashByte = kasaDigestBytes('SHA-1', encodeUtf8(password.trim()).getBytes('UTF-8'))
+    return kasaDigestBytes('SHA-256', combineByteArrays([userHashByte, passwordHashByte])).encodeBase64().toString()
+}
+
+// -----------------------------------------------------------------------------
+// Discovery results and child-device management
+// -----------------------------------------------------------------------------
+def discoveryPage() {
+    List rows = buildDiscoveredRows()
+    List xorRows = rows.findAll { (it.protocol ?: '').equalsIgnoreCase('xor') }
+    List klapRows = rows.findAll { (it.protocol ?: '').equalsIgnoreCase('klap') }
+    List availableRows = rows.findAll { it.status == 'AVAILABLE' }
+    List installedRows = rows.findAll { it.status == 'ALREADY INSTALLED' }
+    Integer unsupportedCount = rows.count { it.status == 'NOT YET IMPLEMENTED' }
+    Integer identityFailureCount = rows.count { it.status in ['IDENTITY CHECK FAILED', 'IDENTITY UNVERIFIED'] }
+    Map addOptions = [:]
+    availableRows.each { row ->
+        addOptions[row.dni] = "${row.alias} | ${row.model} | ${row.ip} | ${row.protocol.toUpperCase()}"
+    }
+    List selected = selectedAddDeviceIds().findAll { addOptions.containsKey(it) }
+    List hubRows = (state.hubitatInventory instanceof List) ? state.hubitatInventory : []
+
+    return dynamicPage(name: 'discoveryPage', title: 'Discovery & Inventory', nextPage: 'mainPage', install: false) {
+        section('<b>1. Hubitat Device Inventory</b>') {
+            paragraph "The manager reads Hubitat's local administrative device inventory and reconciles records against devices found in the configured network scan. No manual device selection is required."
+            input name: 'btnScanHubitatDevices', type: 'button', title: 'Reconcile Discovered Devices with Hubitat'
+            paragraph "Last Hubitat reconciliation: ${state.hubitatInventoryScanAt ?: 'Never'} | ${state.hubitatInventoryStatus ?: 'NOT RUN'} | ${hubRows.size()} related device record(s)"
+            if (state.hubitatInventoryError) paragraph "<div style='color:#B03A2E;'>Last reconciliation error: ${state.hubitatInventoryError}</div>"
+            if (!hubRows) {
+                paragraph 'No related Hubitat device records have been reconciled yet. Run network discovery first, then run this reconciliation.'
+            } else {
+                hubRows.each { row ->
+                    String line = "${row.displayName} | ${row.classification ?: 'Kasa/TP-Link candidate'} | Driver: ${row.driverType ?: 'Unknown'} | DNI: ${row.dni ?: 'Unavailable'}"
+                    if (row.parentAppId != null) line += " | Parent App ID: ${row.parentAppId}"
+                    if (row.matchMethod) line += " | Identified by: ${row.matchMethod}"
+                    if (row.mac) line += " | MAC: ${row.mac}"
+                    if (row.ip) line += " | IP: ${row.ip}"
+                    paragraph line
+                }
+            }
+            paragraph 'Inventory source: local Hubitat administrative endpoint on loopback. This is a read-only, undocumented Hubitat interface and may change with platform releases. Only devices matching the current network discovery by MAC/DNI, or Kasa/TP-Link name/driver within the configured IP range, are retained here.'
+        }
+        section('<b>2. Kasa Devices on the Network</b>') {
+            paragraph scanRangeLabel()
+            paragraph 'Active discovery: one ICMP ping per address in the configured range. Only ping-responsive addresses receive one sequential KLAP UDP 20002 unicast probe. Ping failures are marked unreachable and are not probed with KLAP. Discovery records model/MAC identity without authenticating or controlling devices. After discovery, the manager automatically authenticates each discovered KLAP device in sequence. Legacy XOR code is retained but inactive; UDP 20004 is not used.'
+            paragraph "Discovery state: ${atomicState.discoveryStatus ?: 'NOT RUN'}"
+            if (atomicState.discoveryStatus == 'SCANNING') {
+                paragraph "Progress: ${atomicState.discoveryPhase ?: 'Starting'} | ${atomicState.discoveryProgress ?: '0 of 0'}"
+                if (atomicState.discoveryLastProgressAt) paragraph "Last progress: ${atomicState.discoveryLastProgressAt}"
+            }
+            if (atomicState.discoveryCompletedAt) paragraph "Last network scan: ${atomicState.discoveryCompletedAt}"
+            paragraph "${rows.size()} device(s) discovered | ${availableRows.size()} available to add | ${installedRows.size()} already in Hubitat | ${unsupportedCount} not yet implemented | ${identityFailureCount} identity checks incomplete"
+            paragraph "Last discovery diagnostics: ${atomicState.lastDiscoveryDiagnostics ?: 'Not available yet'}"
+            input name: 'btnStartDiscovery', type: 'button', title: (atomicState.discoveryStatus == 'SCANNING' ? 'Discovery Running' : 'Discover Devices on the Network')
+        }
+        section('<b>KLAP Authentication</b>') {
+            paragraph 'After discovery completes, the manager automatically authenticates each discovered KLAP device in sequence using the saved Kasa credentials. Authentication performs the KLAP handshake only; it does not send control commands.'
+            paragraph "Authentication status: ${atomicState.lastKlapAuthenticationMessage ?: 'No automatic authentication run yet.'}"
+        }
+        section('<b>Devices Already Installed in Hubitat</b>') {
+            if (!installedRows) paragraph 'No discovered devices currently match a scanned Hubitat device.'
+            else installedRows.each { row ->
+                String line = "${row.alias} | ${row.model} | ${row.ip} | ${row.protocol.toUpperCase()} | ALREADY INSTALLED"
+                if (row.existingName) line += " | Hubitat: ${row.existingName}"
+                if (row.existingOwner) line += " | ${row.existingOwner}"
+                paragraph "<div style='color:#888888;'>${line}</div>"
+            }
+            paragraph 'Installed devices are shown for reference and excluded from the add selector. They are not changed.'
+        }
+        section('<b>Add Discovered Devices to Hubitat</b>') {
+            if (!availableRows) paragraph 'No currently eligible devices are available to add.'
+            else {
+                paragraph "${availableRows.size()} device(s) are eligible. Select devices below; installed and unsupported devices cannot be selected."
+                input name: 'selectedAddDevices', type: 'enum', title: 'Devices to add', options: addOptions, multiple: true, required: false, submitOnChange: true
+                input name: 'btnSelectAllAvailable', type: 'button', title: 'Select All Available'
+                input name: 'btnUnselectAllAvailable', type: 'button', title: 'Unselect All'
+                paragraph "${selected.size()} of ${availableRows.size()} eligible device(s) selected."
+            }
+        }
+        section('<b>Discovered Device Inventory — XOR</b>') {
+            if (!xorRows) paragraph 'No XOR devices discovered.'
+            else xorRows.each { row -> paragraph inventoryRowText(row) }
+        }
+        section('<b>Discovered Device Inventory — KLAP</b>') {
+            if (!klapRows) paragraph 'No KLAP devices discovered.'
+            else klapRows.each { row -> paragraph inventoryRowText(row) }
+        }
+    }
+}
+
+private List buildDiscoveredRows() {
+    Map allFound = [:]
+    allFound.putAll(atomicState.iotDevices ?: [:])
+    allFound.putAll(atomicState.smartDevices ?: [:])
+    List hubDevices = getHubitatDeviceInventory()
+    return allFound.collect { dni, data ->
+        Map d = new LinkedHashMap(data ?: [:])
+        Boolean supported = isSupportedForManager(d)
+        Map match = hubDevices == null ? null : findExistingDevice(dni.toString(), d, hubDevices)
+        String hasMac = normalizeDeviceId(d.mac ?: d.dni ?: dni)
+        String status = (hubDevices == null) ? 'IDENTITY CHECK FAILED' : (!hasMac ? 'IDENTITY UNVERIFIED' : (match ? 'ALREADY INSTALLED' : (!supported ? 'NOT YET IMPLEMENTED' : 'AVAILABLE')))
+        String protocol = (d.protocol ?: 'unknown').toString()
+        [dni: dni.toString(), data: d, alias: (d.alias ?: 'Unnamed Kasa device').toString(),
+         model: (d.model ?: d.type ?: 'Unknown model').toString(),
+         ip: extractIp(d.baseUrl ?: d.devIp ?: d.deviceIP) ?: 'Unknown IP',
+         protocol: protocol, status: status, existingName: match?.displayName, existingOwner: match?.classification]
+    }.sort { a, b ->
+        Integer protocolCompare = a.protocol.toString().compareToIgnoreCase(b.protocol.toString())
+        protocolCompare != 0 ? protocolCompare : ipSortValue(a.ip) <=> ipSortValue(b.ip)
+    }
+}
+
+private List getHubitatDeviceInventory() {
+    if (!(state.hubitatInventory instanceof List) || !state.hubitatInventoryScanAt) return null
+    return state.hubitatInventory
+}
+
+private Map findExistingDevice(String dni, Map discovered, List hubDevices) {
+    String discoveredMac = normalizeDeviceId(discovered.mac ?: discovered.dni ?: dni)
+    String discoveredDni = normalizeDeviceId(dni)
+    if (!discoveredMac && !discoveredDni) return null
+    for (def dev : (hubDevices ?: [])) {
+        String normalizedDni = normalizeDeviceId(dev?.dni ?: dev?.deviceNetworkId)
+        String normalizedMac = normalizeDeviceId(dev?.mac ?: dev?.deviceId ?: dev?.device_id)
+        Boolean macMatch = (discoveredMac && (normalizedDni == discoveredMac || normalizedMac == discoveredMac)) ||
+                           (discoveredDni && (normalizedDni == discoveredDni || normalizedMac == discoveredDni))
+        if (macMatch) return dev instanceof Map ? dev : null
+    }
+    return null
+}
+
+/**
+ * Normalize Hubitat's undocumented devicesList JSON container. Accept a direct
+ * array, common wrapper properties, or an object keyed by device ID.
+ */
+private String hubitatResponseType(Object value) {
+    if (value == null) return 'null'
+    if (value instanceof String) return 'String'
+    if (value instanceof Map) return 'Map'
+    if (value instanceof Collection) return 'Collection'
+    if (value instanceof Number) return 'Number'
+    if (value instanceof Boolean) return 'Boolean'
+    return 'Other'
+}
+
+private List normalizeHubitatDeviceList(Object raw) {
+    if (raw instanceof Collection) return new ArrayList(raw)
+    if (!(raw instanceof Map)) {
+        throw new IllegalStateException("Unexpected Hubitat devicesList response type: ${hubitatResponseType(raw)}")
+    }
+    Map response = raw as Map
+    for (String key : ['devices', 'deviceList', 'items', 'results', 'rows', 'data']) {
+        Object value = response[key]
+        if (value instanceof Collection) return new ArrayList(value)
+        if (value instanceof Map && !value.isEmpty() && value.values().every { it instanceof Map }) {
+            return (value as Map).collect { mapKey, record ->
+                Map item = new LinkedHashMap(record as Map)
+                if (!item.id && !item.deviceId && !item.key) item._mapKey = mapKey.toString()
+                return item
+            }
+        }
+    }
+    if (!response.isEmpty() && response.values().every { it instanceof Map }) {
+        return response.collect { mapKey, record ->
+            Map item = new LinkedHashMap(record as Map)
+            if (!item.id && !item.deviceId && !item.key) item._mapKey = mapKey.toString()
+            return item
+        }
+    }
+    throw new IllegalStateException("Unsupported Hubitat devicesList JSON object; keys=${response.keySet().collect { it.toString() }.take(20)}")
+}
+
+private Object parseHubitatAdminJson(Object raw) {
+    if (raw instanceof Map || raw instanceof Collection) return raw
+    if (raw == null) return null
+    return new JsonSlurper().parseText(raw.toString())
+}
+
+private Object getHubitatAdminJson(String path) {
+    Map result = [data: null, error: null]
+    String url = "http://127.0.0.1:8080${path}"
+    httpGet([uri: url, contentType: 'application/json', timeout: 20, followRedirects: false]) { resp ->
+        if (resp.status == 200) result.data = parseHubitatAdminJson(resp.data)
+        else result.error = "HTTP ${resp.status} from ${path}"
+    }
+    if (result.error) throw new IllegalStateException(result.error.toString())
+    if (result.data == null) throw new IllegalStateException("Empty response from ${path}")
+    return result.data
+}
+
+private Boolean containsKasaMarker(Object value) {
+    String text = (value ?: '').toString().toUpperCase()
+    return text.contains('KASA') || text.contains('TPLINK') || text.contains('TP-LINK') || text.contains('TAPO')
+}
+
+private Boolean isIpInConfiguredRange(Object value) {
+    String ip = extractIp(value)
+    if (!ip) return false
+    String subnet = (settings.lanSegment ?: getDefaultSubnet()).toString().trim()
+    Integer low = settings.lowIP == null ? 20 : settings.lowIP.toString().toInteger()
+    Integer high = settings.highIP == null ? 69 : settings.highIP.toString().toInteger()
+    List octets = ip.tokenize('.')
+    return octets.size() == 4 && ip.startsWith(subnet + '.') && (octets[3].toInteger() >= low) && (octets[3].toInteger() <= high)
+}
+
+private String classifyHubitatKasaRecord(Map row) {
+    Integer parentAppId = row.parentAppId == null ? null : row.parentAppId.toString().toInteger()
+    if (parentAppId == 536) return 'Existing — Legacy Kasa (App 536)'
+    if (parentAppId == 733) return 'Existing — Legacy Tapo (App 733)'
+    if (parentAppId == 1030) return 'Existing — Kasa Manager (App 1030)'
+    String driver = (row.driverType ?: '').toString().toUpperCase()
+    if (driver.contains('KASA') || driver.contains('TPLINK') || driver.contains('TP-LINK') || driver.contains('TAPO')) return 'Existing — Kasa/TP-Link Driver'
+    String names = "${row.name ?: ''} ${row.label ?: ''} ${row.displayName ?: ''}".toUpperCase()
+    if (names.contains('KASA') || names.contains('TPLINK') || names.contains('TP-LINK')) return 'Existing — Kasa/TP-Link Name'
+    return 'Kasa/TP-Link Candidate — Ownership Unresolved'
+}
+
+void scanHubitatDevices() {
+    Map allFound = [:]
+    allFound.putAll(atomicState.iotDevices ?: [:])
+    allFound.putAll(atomicState.smartDevices ?: [:])
+    List discovered = allFound.collect { dni, data ->
+        Map d = new LinkedHashMap(data ?: [:])
+        [dni: dni.toString(), mac: normalizeDeviceId(d.mac ?: d.dni ?: dni),
+         ip: extractIp(d.baseUrl ?: d.devIp ?: d.deviceIP)]
+    }
+    if (!discovered) {
+        state.hubitatInventory = []
+        state.hubitatInventoryScanAt = new Date().format('yyyy-MM-dd HH:mm:ss z', location.timeZone ?: TimeZone.getDefault())
+        state.hubitatInventoryStatus = 'NETWORK DISCOVERY REQUIRED'
+        state.hubitatInventoryError = 'Run network discovery before Hubitat reconciliation.'
+        logWarn 'Hubitat reconciliation skipped: no network-discovered devices are available.'
+        return
+    }
+
+    try {
+        Object rawResponse = getHubitatAdminJson('/hub2/devicesList')
+        List rawList = normalizeHubitatDeviceList(rawResponse)
+        if (!rawList) throw new IllegalStateException("Hubitat devicesList contained no device records (response type=${hubitatResponseType(rawResponse)}).")
+        List records = []
+        rawList.each { entry ->
+            Map data = (entry?.data instanceof Map) ? new LinkedHashMap(entry.data) : new LinkedHashMap(entry ?: [:])
+            String deviceId = (data.id ?: data.deviceId ?: entry?.id ?: entry?._mapKey ?: entry?.key?.toString()?.replaceFirst(/^DEV-/, ''))?.toString()
+            if (!deviceId) return
+            String dni = (data.dni ?: data.deviceNetworkId ?: '').toString()
+            String name = (data.name ?: '').toString()
+            String label = (data.secondaryName ?: data.label ?: '').toString()
+            String driverType = (data.type ?: data.deviceTypeName ?: '').toString()
+            String normalizedDni = normalizeDeviceId(dni)
+            Boolean macMatch = discovered.any { item -> item.mac && item.mac == normalizedDni }
+            Boolean markerMatch = containsKasaMarker("${name} ${label} ${driverType}")
+            if (macMatch || markerMatch) {
+                records << [deviceId: deviceId, displayName: (label ?: name ?: "Hubitat Device ${deviceId}"),
+                            name: name, label: label, driverType: driverType, dni: dni,
+                            mac: normalizedDni ?: '', ip: extractIp(data.ip ?: data.deviceIP ?: data.deviceIp ?: dni),
+                            source: data.source?.toString(), deviceTypeId: data.deviceTypeId?.toString(),
+                            matchMethod: macMatch ? 'MAC/DNI' : 'Name/driver candidate']
+            }
+        }
+
+        List inventory = []
+        List errors = []
+        records.each { row ->
+            try {
+                Map full = (Map) getHubitatAdminJson("/device/fullJson/${row.deviceId}")
+                Map device = (full.device instanceof Map) ? full.device : full
+                Object parentAppId = device.parentAppId ?: full.parentApp?.id
+                Object parentDeviceId = device.parentDeviceId
+                row.parentAppId = parentAppId == null ? null : parentAppId.toString()
+                row.parentDeviceId = parentDeviceId == null ? null : parentDeviceId.toString()
+                Map deviceData = (device.data instanceof Map) ? device.data : [:]
+                if (!row.mac) row.mac = normalizeDeviceId(deviceData.mac ?: deviceData.deviceId ?: deviceData.device_id)
+                if (!row.ip) row.ip = extractIp(deviceData.ip ?: deviceData.deviceIP ?: deviceData.deviceIp ?: device.deviceNetworkId)
+                if (!row.driverType) row.driverType = (device.typeName ?: device.deviceTypeName ?: deviceData.type ?: 'Unknown Driver').toString()
+                row.classification = classifyHubitatKasaRecord(row)
+                inventory << row
+            } catch (err) {
+                row.classification = 'Kasa/TP-Link Candidate — Details Unavailable'
+                errors << "Device ${row.deviceId}: ${err.class.simpleName}: ${err.message}"
+                inventory << row
+            }
+        }
+        inventory = inventory.findAll { row -> row.matchMethod == 'MAC/DNI' || isIpInConfiguredRange(row.ip) }
+            .sort { a, b -> (a.displayName ?: '').toString().toLowerCase() <=> (b.displayName ?: '').toString().toLowerCase() }
+        state.hubitatInventory = inventory
+        state.hubitatInventoryScanAt = new Date().format('yyyy-MM-dd HH:mm:ss z', location.timeZone ?: TimeZone.getDefault())
+        state.hubitatInventoryStatus = errors ? 'PARTIAL' : 'COMPLETE'
+        state.hubitatInventoryError = errors ? errors.join(' | ') : null
+        logInfo "Hubitat reconciliation completed: ${inventory.size()} related device record(s) from ${rawList.size()} hub devices; ${errors.size()} detail lookup error(s)."
+    } catch (err) {
+        state.hubitatInventoryStatus = 'ERROR'
+        state.hubitatInventoryError = "${err.class.simpleName}: ${err.message}"
+        logError "Hubitat administrative inventory failed: ${err.class.simpleName}: ${err.message}"
+    }
+}
+
+private List selectedAddDeviceIds() {
+    def selected = settings.selectedAddDevices
+    if (selected == null) return []
+    return (selected instanceof List ? selected : [selected]).collect { it.toString() }
+}
+
+private String inventoryRowText(Map row) {
+    String authState = (row.data?.authenticationStatus ?: 'NOT TESTED').toString()
+    String verification = authState == 'AUTHENTICATED' ? 'AUTHENTICATED' : (authState == 'AUTHENTICATION FAILED' ? authState : 'DISCOVERED — NOT AUTHENTICATED')
+    String detail = "${row.alias} | ${row.model} | ${row.ip} | ${row.protocol.toUpperCase()} | ${row.status} | ${verification}"
+    if (row.existingName) detail += " | Hubitat: ${row.existingName}"
+    return row.status == 'ALREADY INSTALLED' ? "<span style='color:#888888;'>${detail}</span>" : detail
+}
+
+private String ipSortValue(Object value) {
+    String ip = extractIp(value)
+    if (!ip) return '999.999.999.999'
+    return ip.split('\\.').collect { String octet -> octet.padLeft(3, '0') }.join('.')
+}
+
+private String normalizeDeviceId(Object value) {
+    if (value == null) return ''
+    // NAS diagnostic receives MAC values with hyphens; normalize separators first.
+    String compact = value.toString().toUpperCase().replaceAll('[^0-9A-F]', '')
+    return compact ==~ /[0-9A-F]{12}/ ? compact : ''
+}
+
+
+private String extractIp(Object value) {
+    if (value == null) return ''
+    def m = (value.toString() =~ /(?<![0-9])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9])/)
+    return m.find() ? m.group() : ''
+}
+
+void startDiscovery() {
+    if (!validateScanRange()) {
+        atomicState.discoveryStatus = 'INVALID RANGE'
+        logError 'Discovery cancelled: invalid subnet or host range.'
+        return
+    }
+    if (atomicState.discoveryStatus == 'SCANNING') {
+        logWarn 'Discovery request ignored because a scan is already running.'
+        return
+    }
+    // Keep previously recorded XOR devices intact. XOR support remains dormant.
+    atomicState.smartDevices = [:]
+    atomicState.discoveryStatus = 'SCANNING'
+    atomicState.discoveryCompletedAt = null
+    atomicState.klapProbeTargets = []
+    atomicState.klapProbeResponses = 0
+    atomicState.klapProbeErrors = 0
+    atomicState.pingTargets = []
+    atomicState.pingResponsiveTargets = []
+    atomicState.pingUnreachableTargets = []
+    atomicState.pingErrors = 0
+    atomicState.pingIndex = 0
+    atomicState.pingAttempts = 0
+    atomicState.discoveryRunStartedAt = new Date().format('yyyy-MM-dd HH:mm:ss z', location.timeZone ?: TimeZone.getDefault())
+    atomicState.discoveryLastProgressMs = now()
+    atomicState.discoveryLastProgressAt = new Date().format('HH:mm:ss z', location.timeZone ?: TimeZone.getDefault())
+    atomicState.discoveryPhase = 'Initializing ping sweep'
+    atomicState.discoveryProgress = "0 of ${(settings.highIP == null ? 69 : settings.highIP.toString().toInteger()) - (settings.lowIP == null ? 20 : settings.lowIP.toString().toInteger()) + 1}"
+    atomicState.discoveryLastError = null
+    atomicState.lastDiscoveryDiagnostics = 'Running ICMP reachability sweep'
+    unschedule('pingNextAddress')
+    unschedule('sendNextKlapProbe')
+    unschedule('klapProbeTimeout')
+    unschedule('discoveryWatchdog')
+    logInfo "Starting single-ping reachability sweep for ${scanRangeLabel()} | ICMP count=1 | KLAP UDP 20002 only for ping responders"
+    try {
+        runIn(30, 'discoveryWatchdog', [overwrite: true])
+        startPingSweep()
+    } catch (err) {
+        failDiscovery("Discovery failed while starting ICMP sweep: ${err.class.simpleName}: ${err.message}")
+    }
+}
+
+def deviceManagementPage() {
+    Map children = [:]
+    getChildDevices().each { child -> children[child.deviceNetworkId] = "${child.displayName} | ${child.deviceNetworkId}" }
+    return dynamicPage(name: 'deviceManagementPage', title: 'Device Management', nextPage: 'mainPage', install: false) {
+        section('<b>Kasa-TPLink Device Manager Child Devices</b>') {
+            paragraph "${children.size()} child device(s) currently owned by this app."
+            if (children) {
+                input name: 'selectedRemoveDevices', type: 'enum', title: 'Select manager-owned child devices to remove',
+                    options: children.sort { it.value }, multiple: true, required: false
+                input name: 'btnRemoveSelected', type: 'button', title: 'Remove Selected Manager Devices'
+            } else { paragraph 'No child devices are currently managed by this app.' }
+        }
+    }
+}
+
+void appButtonHandler(String buttonName) {
+    if (buttonName == 'btnStartDiscovery') startDiscovery()
+    if (buttonName == 'btnAuthenticateKlapDevice') authenticateSelectedKlapDevice()
+    if (buttonName == 'btnScanHubitatDevices') scanHubitatDevices()
+    if (buttonName == 'btnRemoveSelected') removeDevices()
+    if (buttonName == 'btnSelectAllAvailable') {
+        List ids = buildDiscoveredRows().findAll { it.status == 'AVAILABLE' }.collect { it.dni }
+        app.updateSetting('selectedAddDevices', [type: 'enum', value: ids])
+    }
+    if (buttonName == 'btnUnselectAllAvailable') {
+        app.removeSetting('selectedAddDevices')
+    }
+}
+
+
+// -----------------------------------------------------------------------------
+// KLAP authentication test — app-owned flow, independent of driver globals.
+// Only handshake1/handshake2 are exercised; no device command is sent.
+// -----------------------------------------------------------------------------
+private void startAutomaticKlapAuthentication() {
+    if (!settings.userName || !settings.userPassword) {
+        atomicState.lastKlapAuthenticationMessage = 'Automatic KLAP authentication skipped: Kasa account credentials are not configured.'
+        logWarn 'Automatic KLAP authentication skipped because saved Kasa credentials are missing.'
+        return
+    }
+    Map inventory = new LinkedHashMap(atomicState.smartDevices ?: [:])
+    List queue = inventory.findAll { dni, dev ->
+        (dev instanceof Map) && (dev.protocol ?: '').toString().equalsIgnoreCase('klap')
+    }.collect { dni, dev -> dni.toString() }
+
+    atomicState.klapAuthQueue = queue
+    atomicState.klapAuthQueueIndex = 0
+    atomicState.klapAuthQueueSuccess = 0
+    atomicState.klapAuthQueueFailure = 0
+    atomicState.klapAuthQueueTotal = queue.size()
+
+    if (!queue) {
+        atomicState.lastKlapAuthenticationMessage = 'No discovered KLAP devices were available to authenticate.'
+        logInfo atomicState.lastKlapAuthenticationMessage
+        return
+    }
+    logInfo "Starting automatic sequential KLAP authentication for ${queue.size()} discovered device(s). Credentials are not logged."
+    authenticateNextQueuedKlapDevice()
+}
+
+private void authenticateNextQueuedKlapDevice() {
+    if (atomicState.klapAuthInProgress == true) return
+    List queue = (atomicState.klapAuthQueue instanceof List) ? atomicState.klapAuthQueue : []
+    Integer index = (atomicState.klapAuthQueueIndex ?: 0) as Integer
+
+    if (index >= queue.size()) {
+        Integer succeeded = (atomicState.klapAuthQueueSuccess ?: 0) as Integer
+        Integer failed = (atomicState.klapAuthQueueFailure ?: 0) as Integer
+        atomicState.lastKlapAuthenticationMessage = "Automatic KLAP authentication complete: ${succeeded} succeeded, ${failed} failed, ${queue.size()} attempted."
+        logInfo atomicState.lastKlapAuthenticationMessage
+        atomicState.klapAuthQueue = []
+        return
+    }
+
+    String dni = queue[index].toString()
+    Map dev = (atomicState.smartDevices ?: [:])[dni] as Map
+    if (!dev || !(dev.protocol ?: '').toString().equalsIgnoreCase('klap')) {
+        atomicState.klapAuthQueueIndex = index + 1
+        runIn(1, 'authenticateNextQueuedKlapDevice')
+        return
+    }
+
+    String localHash = genKlapLocalHash(settings.userName.toString(), settings.userPassword.toString())
+    Map context = [dni: dni, baseUrl: dev.baseUrl, alias: dev.alias, model: dev.model,
+                   localHash: localHash, attempt: 'primary', localSeed: getSeed(16), automatic: true]
+    atomicState.klapAuthInProgress = true
+    updateKlapAuthenticationRecord(dni, 'AUTHENTICATING', null)
+    atomicState.lastKlapAuthenticationMessage = "Authenticating ${dev.model ?: 'Kasa device'} at ${extractIp(dev.baseUrl)} (${index + 1} of ${queue.size()})"
+    logInfo "Starting KLAP authentication ${index + 1}/${queue.size()} for ${dev.model ?: 'Kasa device'} at ${extractIp(dev.baseUrl)}."
+    sendManagerKlapHandshake1(context)
+}
+
+void authenticateSelectedKlapDevice() {
+    String dni = settings.selectedAuthDevice?.toString()
+    if (!dni) {
+        logWarn 'KLAP authentication not started: select one discovered device first.'
+        atomicState.lastKlapAuthenticationMessage = 'Select one discovered KLAP device.'
+        return
+    }
+    if (!settings.userName || !settings.userPassword) {
+        atomicState.lastKlapAuthenticationMessage = 'Kasa account email and password are required.'
+        logWarn 'KLAP authentication not started: credentials are missing.'
+        return
+    }
+    Map inventory = new LinkedHashMap(atomicState.smartDevices ?: [:])
+    Map dev = inventory[dni]
+    if (!dev || (dev.protocol ?: '').toString().toLowerCase() != 'klap') {
+        atomicState.lastKlapAuthenticationMessage = 'Selected device is not in the discovered KLAP inventory.'
+        return
+    }
+    if (atomicState.klapAuthInProgress == true) {
+        atomicState.lastKlapAuthenticationMessage = 'Another KLAP authentication attempt is already running.'
+        return
+    }
+    String localHash = genKlapLocalHash(settings.userName.toString(), settings.userPassword.toString())
+    Map context = [dni: dni, baseUrl: dev.baseUrl, alias: dev.alias, model: dev.model,
+                   localHash: localHash, attempt: 'primary', localSeed: getSeed(16)]
+    atomicState.klapAuthInProgress = true
+    atomicState.lastKlapAuthenticationMessage = "Authenticating ${dev.model} at ${extractIp(dev.baseUrl)}"
+    updateKlapAuthenticationRecord(dni, 'AUTHENTICATING', null)
+    logInfo "Starting KLAP authentication test for ${dev.model} at ${extractIp(dev.baseUrl)}; credentials are not logged."
+    sendManagerKlapHandshake1(context)
+}
+
+private void sendManagerKlapHandshake1(Map context) {
+    Map params = [uri: "${context.baseUrl}/handshake1", headers: ['Connection': 'close'],
+                  body: context.localSeed, contentType: 'application/octet-stream',
+                  requestContentType: 'application/octet-stream', timeout: 8]
+    try {
+        asynchttpPost('parseManagerKlapHandshake1', params, context)
+    } catch (err) {
+        finishManagerKlapAuthentication(context, false,
+            "Could not send handshake1: ${err.class.simpleName}: ${err.message}")
+    }
+}
+
+void parseManagerKlapHandshake1(resp, context) {
+    try {
+        if (resp?.status != 200 || resp?.data == null) {
+            finishManagerKlapAuthentication(context, false,
+                "Handshake1 HTTP failure: ${resp?.status ?: 'no response'} ${resp?.errorMessage ?: ''}".trim())
+            return
+        }
+        byte[] seedData = resp.data.toString().decodeBase64()
+        if (!seedData || seedData.length < 48) {
+            finishManagerKlapAuthentication(context, false, 'Handshake1 response was shorter than the expected 48 bytes.')
+            return
+        }
+        byte[] remoteSeed = copyByteRange(seedData, 0, 16)
+        byte[] serverHash = copyByteRange(seedData, 16, 48)
+        byte[] localHashBytes = context.localHash.toString().decodeBase64()
+        byte[] expectedHash = kasaDigestBytes('SHA-256', combineByteArrays([context.localSeed, remoteSeed, localHashBytes]))
+        if (!byteArraysEqual(expectedHash, serverHash)) {
+            if (context.attempt == 'primary') {
+                Map retry = new LinkedHashMap(context)
+                retry.attempt = 'alternate'
+                retry.localHash = genKlapLocalHash('test@tp-link.net', 'test')
+                retry.localSeed = getSeed(16)
+                logInfo "Primary KLAP credential hash was rejected by ${extractIp(context.baseUrl)}; trying the legacy alternate hash once."
+                sendManagerKlapHandshake1(retry)
+                return
+            }
+            finishManagerKlapAuthentication(context, false, 'Device rejected both the account credential hash and the legacy alternate hash.')
+            return
+        }
+        def cookieHeader = resp.headers?.get('Set-Cookie')
+        String cookieText = cookieHeader == null ? '' : cookieHeader.toString()
+        int colon = cookieText.indexOf(':')
+        if (colon >= 0) cookieText = cookieText.substring(colon + 1).trim()
+        String cookie = cookieText.tokenize(';') ? cookieText.tokenize(';')[0].trim() : ''
+        if (!cookie) {
+            finishManagerKlapAuthentication(context, false, 'Handshake1 hash verified, but the response did not include a session cookie.')
+            return
+        }
+        byte[] ivSeed = combineByteArrays(['iv'.getBytes('UTF-8'), context.localSeed, remoteSeed, localHashBytes])
+        byte[] fullIv = kasaDigestBytes('SHA-256', ivSeed)
+        byte[] loginHash = combineByteArrays([remoteSeed, context.localSeed, localHashBytes])
+        Map next = new LinkedHashMap(context)
+        next << [cookie: cookie, remoteSeed: remoteSeed, encIv: copyByteRange(fullIv, 0, 12),
+                 encKey: copyByteRange(kasaDigestBytes('SHA-256', combineByteArrays(['lsk'.getBytes('UTF-8'), context.localSeed, remoteSeed, localHashBytes])), 0, 16),
+                 encSig: copyByteRange(kasaDigestBytes('SHA-256', combineByteArrays(['ldk'.getBytes('UTF-8'), context.localSeed, remoteSeed, localHashBytes])), 0, 28),
+                 loginBody: kasaDigestBytes('SHA-256', loginHash)]
+        sendManagerKlapHandshake2(next)
+    } catch (err) {
+        finishManagerKlapAuthentication(context, false, "Handshake1 processing error: ${err.class.simpleName}: ${err.message}")
+    }
+}
+
+private void sendManagerKlapHandshake2(Map context) {
+    Map params = [uri: "${context.baseUrl}/handshake2", body: context.loginBody,
+                  timeout: 8, headers: ['Cookie': context.cookie, 'Connection': 'close'],
+                  contentType: 'application/octet-stream', requestContentType: 'application/octet-stream']
+    try {
+        asynchttpPost('parseManagerKlapHandshake2', params, context)
+    } catch (err) {
+        finishManagerKlapAuthentication(context, false,
+            "Could not send handshake2: ${err.class.simpleName}: ${err.message}")
+    }
+}
+
+void parseManagerKlapHandshake2(resp, context) {
+    if (resp?.status == 200) {
+        finishManagerKlapAuthentication(context, true, 'KLAP handshake1 and handshake2 succeeded. Device authenticated; no control command was sent.')
+        return
+    }
+    if (context.attempt == 'primary') {
+        Map retry = [dni: context.dni, baseUrl: context.baseUrl, alias: context.alias, model: context.model,
+                     localHash: genKlapLocalHash('test@tp-link.net', 'test'), attempt: 'alternate', localSeed: getSeed(16)]
+        logInfo "Primary KLAP handshake2 was rejected by ${extractIp(context.baseUrl)}; retrying once with the legacy alternate hash."
+        sendManagerKlapHandshake1(retry)
+        return
+    }
+    finishManagerKlapAuthentication(context, false,
+        "Handshake2 failed: HTTP ${resp?.status ?: 'no response'} ${resp?.errorMessage ?: ''}".trim())
+}
+
+private void finishManagerKlapAuthentication(Map context, Boolean success, String message) {
+    atomicState.klapAuthInProgress = false
+    String status = success ? 'AUTHENTICATED' : 'AUTHENTICATION FAILED'
+    updateKlapAuthenticationRecord(context.dni.toString(), status, message)
+    atomicState.lastKlapAuthenticationMessage = "${context.model} at ${extractIp(context.baseUrl)}: ${message}"
+    if (success) logInfo "KLAP authentication succeeded for ${context.model} at ${extractIp(context.baseUrl)}."
+    else logWarn "KLAP authentication failed for ${context.model} at ${extractIp(context.baseUrl)}: ${message}"
+    if (context.automatic == true) {
+        if (success) atomicState.klapAuthQueueSuccess = ((atomicState.klapAuthQueueSuccess ?: 0) as Integer) + 1
+        else atomicState.klapAuthQueueFailure = ((atomicState.klapAuthQueueFailure ?: 0) as Integer) + 1
+        atomicState.klapAuthQueueIndex = ((atomicState.klapAuthQueueIndex ?: 0) as Integer) + 1
+        runIn(2, 'authenticateNextQueuedKlapDevice')
+    }
+}
+
+private void updateKlapAuthenticationRecord(String dni, String status, String message) {
+    Map inventory = new LinkedHashMap(atomicState.smartDevices ?: [:])
+    if (inventory[dni] instanceof Map) {
+        Map record = new LinkedHashMap(inventory[dni])
+        record.authenticationStatus = status
+        record.authenticationMessage = message
+        inventory[dni] = record
+        atomicState.smartDevices = inventory
+    }
+    Map statuses = new LinkedHashMap(atomicState.klapAuthenticationStatus ?: [:])
+    statuses[dni] = status
+    atomicState.klapAuthenticationStatus = statuses
+}
+
+private String childDniFor(String sourceDni) { return "TPKASA-${sourceDni}" }
+
+private Boolean isSupportedForManager(Map data) {
+    String protocol = (data.protocol ?: '').toString().toLowerCase()
+    String model = (data.model ?: '').toString().toUpperCase()
+    if (protocol == 'xor') return model.contains('KS200')
+    if (protocol == 'klap') return model.contains('HS220') || model.contains('KS220') || model.contains('KS200') || (model.contains('SMART.KASASWITCH') && data.type == 'Dimming Switch')
+    return false
+}
+
+// Parent data accessors retained for the later independent driver integration.
+Map getDeviceData(String dni) {
+    String sourceDni = dni?.toString()?.replaceFirst(/^TPKASA-/, '')
+    Map found = (atomicState.iotDevices ?: [:])[sourceDni] ?: (atomicState.smartDevices ?: [:])[sourceDni]
+    if (!found) return null
+    Map result = new LinkedHashMap(found)
+    if ((result.protocol ?: '').toString().equalsIgnoreCase('klap')) {
+        result.protocol = 'KLAP'
+        result.devIp = result.baseUrl?.toString()?.replaceFirst(/^https?:\/\//, '')?.split(':')?.first()?.replace('/app', '')
+    } else if ((result.protocol ?: '').toString().equalsIgnoreCase('xor')) {
+        String endpoint = result.baseUrl?.toString() ?: ''
+        result.deviceIP = endpoint.contains(':') ? endpoint.substring(0, endpoint.lastIndexOf(':')) : endpoint
+        result.devicePort = endpoint.contains(':') ? endpoint.substring(endpoint.lastIndexOf(':') + 1) : '9999'
+    }
+    return result
+}
+
+Map updateConfigurations() {
+    // Compatibility endpoint for the inherited legacy driver's Configure command.
+    // This manager has no cloud configuration and uses the discovered LAN endpoint.
+    return [status: 'local-only configuration', managedChildren: getChildDevices().size()]
+}
+
+Map tpLinkCheckForDevices(Integer timeout = 5) {
+    return [status: 'discovery must be initiated from the explicit Discover Devices button']
+}
+
+
+void removeDevices() {
+    List selected = settings.selectedRemoveDevices instanceof List ? settings.selectedRemoveDevices : (settings.selectedRemoveDevices ? [settings.selectedRemoveDevices] : [])
+    selected.each { dni ->
+        if (getChildDevice(dni)) {
+            deleteChildDevice(dni)
+            logWarn "Removed manager-owned child device ${dni}"
+        }
+    }
+    app.removeSetting('selectedRemoveDevices')
+}
+
+Map pollForDevices(type, timeout = 5) {
+    // Retained legacy entry point for compatibility. Active discovery is handled
+    // by sendKlapDiscoveryRequests() and intentionally does not run XOR/20004.
+    return [status: 'legacy discovery path inactive', activeProtocol: 'KLAP', port: 20002]
+}
+
+private void startPingSweep() {
+    String subnet = (settings.lanSegment ?: getDefaultSubnet()).toString().trim()
+    Integer low = settings.lowIP == null ? 20 : settings.lowIP.toString().toInteger()
+    Integer high = settings.highIP == null ? 69 : settings.highIP.toString().toInteger()
+    List targets = []
+    for (int host = low; host <= high; host++) targets << "${subnet}.${host}"
+    atomicState.pingTargets = targets
+    atomicState.pingResponsiveTargets = []
+    atomicState.pingUnreachableTargets = []
+    atomicState.pingIndex = 0
+    atomicState.pingAttempts = 0
+    atomicState.pingErrors = 0
+    logInfo "ICMP sweep: ${targets.size()} addresses; exactly one ping per address; no KLAP fallback for failures"
+    pingNextAddress()
+}
+
+void pingNextAddress() {
+    if (atomicState.discoveryStatus != 'SCANNING') return
+    try {
+        List targets = (atomicState.pingTargets instanceof List) ? atomicState.pingTargets : []
+        Integer index = (atomicState.pingIndex ?: 0) as Integer
+        if (index >= targets.size()) {
+            atomicState.discoveryPhase = 'Starting KLAP discovery'
+            touchDiscoveryProgress("Ping sweep complete: ${targets.size()} of ${targets.size()}")
+            sendKlapDiscoveryRequests((atomicState.pingResponsiveTargets ?: []) as List)
+            return
+        }
+        String ip = targets[index].toString()
+        atomicState.pingCurrentIp = ip
+        atomicState.pingAttempts = index + 1
+        atomicState.discoveryPhase = 'ICMP reachability sweep'
+        touchDiscoveryProgress("Ping ${index + 1} of ${targets.size()} — ${ip}")
+        try {
+            def pingResult = hubitat.helper.NetworkUtils.ping(ip, 1)
+            Integer received = (pingResult?.packetsReceived ?: 0) as Integer
+            if (received > 0) {
+                List responsive = (atomicState.pingResponsiveTargets instanceof List) ? atomicState.pingResponsiveTargets : []
+                responsive << ip
+                atomicState.pingResponsiveTargets = responsive
+                logDebug "ICMP ping ${index + 1}/${targets.size()} -> ${ip}: reachable (received=${received}, loss=${pingResult?.packetLoss}%)"
+            } else {
+                List unreachable = (atomicState.pingUnreachableTargets instanceof List) ? atomicState.pingUnreachableTargets : []
+                unreachable << ip
+                atomicState.pingUnreachableTargets = unreachable
+                logDebug "ICMP ping ${index + 1}/${targets.size()} -> ${ip}: unreachable; KLAP probe skipped"
+            }
+        } catch (err) {
+            atomicState.pingErrors = (atomicState.pingErrors ?: 0) + 1
+            List unreachable = (atomicState.pingUnreachableTargets instanceof List) ? atomicState.pingUnreachableTargets : []
+            unreachable << ip
+            atomicState.pingUnreachableTargets = unreachable
+            logWarn "ICMP ping ${index + 1}/${targets.size()} -> ${ip} failed: ${err.class.simpleName}: ${err.message}; KLAP probe skipped"
+        }
+        atomicState.pingIndex = index + 1
+        touchDiscoveryProgress("Ping ${index + 1} of ${targets.size()} complete")
+        if (index + 1 >= targets.size()) {
+            atomicState.discoveryPhase = 'Starting KLAP discovery'
+            sendKlapDiscoveryRequests((atomicState.pingResponsiveTargets ?: []) as List)
+        } else {
+            runIn(1, 'pingNextAddress', [overwrite: true])
+        }
+    } catch (err) {
+        failDiscovery("Ping sweep callback failed at ${atomicState.pingCurrentIp ?: 'unknown address'}: ${err.class.simpleName}: ${err.message}")
+    }
+}
+
+private void touchDiscoveryProgress(String progress) {
+    atomicState.discoveryProgress = progress
+    atomicState.discoveryLastProgressMs = now()
+    atomicState.discoveryLastProgressAt = new Date().format('HH:mm:ss z', location.timeZone ?: TimeZone.getDefault())
+}
+
+void discoveryWatchdog() {
+    if (atomicState.discoveryStatus != 'SCANNING') return
+    try {
+        Long lastProgress = (atomicState.discoveryLastProgressMs ?: now()) as Long
+        Long stalledFor = now() - lastProgress
+        if (stalledFor > 90000L) {
+            failDiscovery("Discovery stalled for ${Math.round(stalledFor / 1000.0d)} seconds during ${atomicState.discoveryPhase ?: 'unknown phase'}; last progress: ${atomicState.discoveryProgress ?: 'not recorded'}")
+            return
+        }
+        runIn(30, 'discoveryWatchdog', [overwrite: true])
+    } catch (err) {
+        failDiscovery("Discovery watchdog failed: ${err.class.simpleName}: ${err.message}")
+    }
+}
+
+private void failDiscovery(String message) {
+    atomicState.discoveryStatus = 'ERROR'
+    atomicState.discoveryLastError = message
+    atomicState.lastDiscoveryDiagnostics = message
+    unschedule('pingNextAddress')
+    unschedule('sendNextKlapProbe')
+    unschedule('klapProbeTimeout')
+    unschedule('discoveryWatchdog')
+    atomicState.klapProbePending = false
+    logError message
+}
+
+private void sendKlapDiscoveryRequests(List responsiveTargets) {
+    List targets = responsiveTargets ? new ArrayList(responsiveTargets) : []
+    atomicState.klapProbeTargets = targets
+    atomicState.klapProbeIndex = 0
+    atomicState.klapProbeResponses = 0
+    atomicState.klapProbeErrors = 0
+    atomicState.klapAdaptiveIntervalMs = 1800L // 1.5-second NAS timeout plus 20% fallback
+    atomicState.klapFirstProbeElapsedMs = null
+    logInfo "ICMP sweep complete: ${atomicState.pingResponsiveTargets?.size() ?: 0} reachable, ${atomicState.pingUnreachableTargets?.size() ?: 0} unreachable, ping errors=${atomicState.pingErrors ?: 0}; starting sequential KLAP UDP 20002 probes for ${targets.size()} responsive address(es)"
+    if (!targets) {
+        completeKlapDiscovery()
+        return
+    }
+    sendNextKlapProbe()
+}
+
+private void sendNextKlapProbe() {
+    if (atomicState.discoveryStatus != 'SCANNING') return
+    try {
+        List targets = (atomicState.klapProbeTargets instanceof List) ? atomicState.klapProbeTargets : []
+        Integer index = (atomicState.klapProbeIndex ?: 0) as Integer
+        if (index >= targets.size()) {
+            completeKlapDiscovery()
+            return
+        }
+        String ip = targets[index].toString()
+        atomicState.klapCurrentProbeIp = ip
+        atomicState.discoveryPhase = 'Sequential KLAP discovery'
+        touchDiscoveryProgress("KLAP ${index + 1} of ${targets.size()} — ${ip}")
+        atomicState.klapProbeStartedMs = now()
+        atomicState.klapProbePending = true
+        runIn(4, 'klapProbeTimeout', [overwrite: true])
+        logDebug "KLAP probe ${index + 1}/${targets.size()} -> ${ip}:20002"
+        try {
+            Boolean sent = sendUdp(secureDiscCmd(), 'getSecureLanData', "${ip}:20002", 3)
+            if (sent != true) {
+                atomicState.klapProbeErrors = (atomicState.klapProbeErrors ?: 0) + 1
+                finishKlapProbe('send-error')
+            }
+        } catch (err) {
+            atomicState.klapProbeErrors = (atomicState.klapProbeErrors ?: 0) + 1
+            logWarn "KLAP discovery send failed for ${ip}: ${err.class.simpleName}: ${err.message}"
+            finishKlapProbe('send-error')
+        }
+    } catch (err) {
+        failDiscovery("KLAP probe callback failed at ${atomicState.klapCurrentProbeIp ?: 'unknown address'}: ${err.class.simpleName}: ${err.message}")
+    }
+}
+
+void klapProbeTimeout() {
+    if (atomicState.discoveryStatus != 'SCANNING' || atomicState.klapProbePending != true) return
+    logDebug "KLAP probe timeout: ${atomicState.klapCurrentProbeIp}"
+    finishKlapProbe('timeout')
+}
+
+private void finishKlapProbe(String outcome) {
+    if (atomicState.discoveryStatus != 'SCANNING' || atomicState.klapProbePending != true) return
+    unschedule('klapProbeTimeout')
+    Long started = (atomicState.klapProbeStartedMs ?: now()) as Long
+    Long elapsed = Math.max(1L, now() - started)
+    if (atomicState.klapFirstProbeElapsedMs == null && outcome == 'response') {
+        // Calibrate from the first actual response, not an empty-address timeout.
+        atomicState.klapFirstProbeElapsedMs = elapsed
+        atomicState.klapAdaptiveIntervalMs = Math.max(1000L, Math.round(elapsed * 1.2d))
+        logInfo "KLAP first responding probe ${atomicState.klapCurrentProbeIp}; elapsed=${elapsed}ms; subsequent send interval=${atomicState.klapAdaptiveIntervalMs}ms (20% margin)"
+    } else if (atomicState.klapFirstProbeElapsedMs == null) {
+        logDebug "KLAP probe ${atomicState.klapCurrentProbeIp} had no valid response; retaining conservative fallback pacing until first response"
+    }
+    atomicState.klapProbePending = false
+    Integer index = (atomicState.klapProbeIndex ?: 0) as Integer
+    atomicState.klapProbeIndex = index + 1
+    List targets = (atomicState.klapProbeTargets instanceof List) ? atomicState.klapProbeTargets : []
+    if (index + 1 >= targets.size()) {
+        completeKlapDiscovery()
+        return
+    }
+    Long interval = (atomicState.klapAdaptiveIntervalMs ?: 1800L) as Long
+    // Transaction already consumed 'elapsed'; wait the remaining 20% margin.
+    Long remaining = Math.max(1000L, interval - elapsed)
+    Integer delaySeconds = Math.max(1, Math.ceil(remaining / 1000.0d) as Integer)
+    runIn(delaySeconds, 'sendNextKlapProbe', [overwrite: true])
+}
+
+void completeKlapDiscovery() {
+    if (atomicState.discoveryStatus != 'SCANNING') return
+    List targets = (atomicState.klapProbeTargets instanceof List) ? atomicState.klapProbeTargets : []
+    Map devices = atomicState.smartDevices ?: [:]
+    List summary = devices.collect { id, data ->
+        "${extractIp(data.baseUrl) ?: 'IP?'}:${data.model ?: data.type ?: 'model?'}:${data.mac ?: id}"
+    }.sort()
+    Integer responseCount = (atomicState.klapProbeResponses ?: 0)
+    Integer uniqueCount = devices.size()
+    Integer noResponse = Math.max(0, targets.size() - uniqueCount)
+    atomicState.discoveryStatus = 'COMPLETE'
+    unschedule('discoveryWatchdog')
+    atomicState.discoveryPhase = 'Complete'
+    atomicState.discoveryProgress = "${targets.size()} KLAP target(s) processed"
+    atomicState.discoveryCompletedAt = new Date().format('yyyy-MM-dd HH:mm:ss z', location.timeZone ?: TimeZone.getDefault())
+    Integer pingTotal = (atomicState.pingTargets ?: []).size()
+    Integer pingReachable = (atomicState.pingResponsiveTargets ?: []).size()
+    Integer pingUnreachable = (atomicState.pingUnreachableTargets ?: []).size()
+    atomicState.lastDiscoveryDiagnostics = "ICMP: ${pingReachable} reachable / ${pingUnreachable} unreachable from ${pingTotal} addresses; ping errors=${atomicState.pingErrors ?: 0}; KLAP UDP/20002: ${responseCount} response packet(s), ${uniqueCount} unique device(s) from ${targets.size()} ping-responsive targets; ${noResponse} responsive target(s) without a discovered identity; send errors=${atomicState.klapProbeErrors ?: 0}; authenticated=NOT TESTED; devices=[${summary.join('; ')}]"
+    logInfo "Discovery completed: ICMP ${pingReachable} reachable / ${pingUnreachable} unreachable from ${pingTotal}; KLAP UDP/20002 ${responseCount} response packet(s), ${uniqueCount} unique device(s) from ${targets.size()} ping-responsive targets, ${noResponse} without identity, send errors=${atomicState.klapProbeErrors ?: 0}. Authentication was not attempted."
+    // Reconcile discovered MAC identities and automatically authenticate KLAP devices.
+    scanHubitatDevices()
+    startAutomaticKlapAuthentication()
+}
+
+def waitForXorFind(secs) {
+	//	Optimizes timing between the IOT/Smart find as well as reduces state concurrence issues.
+	Map logData = [method: "waitForIotFind"]
+	int i = 0
+	for(i = 0; i < secs; i += 1) {
+		if (atomicState.findingXor == false) {
+			logData << [seconds: i]
+			if(i == secs - 1) {
+				logData << [ERROR: "Find took excessive time."]
+				log.warn logData
+			}
+			i = secs
+		} else {
+			pauseExecution(1000)
+		}
+	}
+	logDebug(logData)
+	return
+}
+
+def waitForSecureFind(secs) {
+	//	Optimizes timing between the IOT/Smart find as well as reduces state concurrence issues.
+	Map logData = [method: "waitForSecureFind"]
+	int i = 0
+	for(i = 0; i < secs; i += 1) {
+		if (atomicState.findingSecure == false) {
+			logData << [seconds: i]
+			if(i == secs - 1) {
+				logData << [ERROR: "Find took excessive time."]
+				log.warn logData
+			}
+			i = secs
+		} else {
+			pauseExecution(1000)
+		}
+	}
+	logDebug(logData)
+	return
+}
+
+void findDevices(action, cmdData, port, timeout) {
+	Map logData = [method: "findDevices", action: action, port: port, timeout: timeout]
+	state.segArray.each {
+		def pollSegment = it.trim()
+		List deviceIPs = []
+        Integer low = settings.lowIP == null ? 20 : settings.lowIP.toString().toInteger()
+        Integer high = settings.highIP == null ? 69 : settings.highIP.toString().toInteger()
+        for (int i = low; i <= high; i++) {
+            deviceIPs.add("${pollSegment}.${i}")
+        }
+		logInfo("findDevices: sending one discovery request to ${deviceIPs.size()} target IPs (${pollSegment}.${settings.lowIP ?: 20}-${settings.highIP ?: 69}) on UDP port ${port}; callback=${action}.")
+		//	Pre-poll to exercise interface, waking deep-sleeping devices.
+		sendUdp(cmdData, "nullParse", "${deviceIPs.join(',')}:${port}", 3)
+		pauseExecution(4000)
+		//	Required since Hubitat does not currently return parseWarning message.
+		runIn(timeout + 6, udpTimeout, [data: action])
+		sendUdp(cmdData, action, "${deviceIPs.join(',')}:${port}", timeout)
+	}
+	logDebug(logData)
+}
+ 
+void addDeviceData(dni, devData) {
+    Map updatedData = new LinkedHashMap(devData ?: [:])
+    updatedData.version = version()
+    updatedData.discoveryStatus = updatedData.discoveryStatus ?: 'discovered'
+    String protocol = (updatedData.protocol ?: '').toString().toLowerCase()
+    if (protocol == 'xor') {
+        Map inventory = new LinkedHashMap(atomicState.iotDevices ?: [:])
+        inventory[dni.toString()] = updatedData
+        atomicState.iotDevices = inventory
+    } else {
+        Map inventory = new LinkedHashMap(atomicState.smartDevices ?: [:])
+        inventory[dni.toString()] = updatedData
+        atomicState.smartDevices = inventory
+    }
+    // Discovery inventory updates do not authenticate or refresh existing child devices.
+    atomicState.deviceWait = false
+    logInfo("Discovery data stored: protocol=${protocol}, ip=${extractIp(updatedData.baseUrl) ?: 'unknown'}, alias=${updatedData.alias ?: 'unknown'}, model=${updatedData.model ?: updatedData.type ?: 'unknown'}, MAC/DNI=${updatedData.mac ?: dni}")
+}
+
+def nullParse(resp) { }
+
+Boolean waitForDevData(Integer secs) {
+    // Serialize asynchronous KLAP handshakes and device-information queries.
+    Integer intervals = 2 * secs
+    for (int i = 0; i < intervals; i++) {
+        if (atomicState.deviceWait == false) return true
+        pauseExecution(500)
+    }
+    logWarn "Device interrogation did not complete within ${secs} seconds."
+    return atomicState.deviceWait == false
+}
+
+private Boolean waitForPendingDeviceWork(Integer seconds = 60) {
+    Integer intervals = seconds * 2
+    for (int i = 0; i < intervals; i++) {
+        if (atomicState.deviceWait == false) return true
+        pauseExecution(500)
+    }
+    if (atomicState.deviceWait == true) logWarn "Timed out waiting for asynchronous KLAP device interrogation after ${seconds} seconds."
+    return atomicState.deviceWait != true
+}
+
+void getXorLanData(response) {
+	unschedule("udpTimeout")
+	Map logData = [method: "getXorLanData"]
+	if (response == "udpTimeout") {
+		logData << [response: "udpTimeout", warning: "No XOR discovery responses received on this port"]
+        logWarn "XOR UDP discovery callback: timeout/no response."
+	} else {
+		logData << [responses: response.size()]
+        logInfo "XOR UDP discovery callback received ${response instanceof Collection ? response.size() : 1} response(s)."
+		if (response instanceof Map) {
+			atomicState.deviceWait = true
+			getXorDiscData(response)
+			waitForDevData(5)
+		} else {
+			response.each {
+				atomicState.deviceWait = true
+				getXorDiscData(it)
+				waitForDevData(5)
+			}
+		}
+	}
+	atomicState.findingXor = false
+	logInfo(logData)
+}
+
+void getXorDiscData(response) {
+	Map discData = parseUdp(response, "xor")
+	if (discData.status == "ok") {
+		String baseUrl = "${discData.ip}:${discData.port}"
+		getIotDeviceData(discData.cmdResp, baseUrl, "xor")
+	} else {
+		atomicState.deviceWait = false
+		Map logData = [ method  : "getXorDiscData", status  : "errorInParseUDP",
+					   discData: discData]
+        logDebug(logData)
+    }
+}
+
+void getIotDeviceData(cmdResp, baseUrl, protocol) {
+	Map sysInfo = cmdResp?.system?.get_sysinfo
+	if (!sysInfo) {
+		atomicState.deviceWait = false
+		logDebug("getIotDeviceData: [status: missingSysInfo]")
+		return
+	}
+	cmdResp = sysInfo
+	def dni
+	Map logData = [method: "getIotDeviceData", protocol: protocol, ip: extractIp(baseUrl), port: baseUrl?.toString()?.tokenize(':')?.last()]
+	if (cmdResp.mic_mac) {
+		dni = cmdResp.mic_mac
+	} else if (cmdResp.mac) {
+		dni = cmdResp.mac.replace(/:/, "")
+	} else {
+		logData << [alias: cmdResp.alias, cmdResp: cmdResp,
+					status: "Failed to add. DNI Not found in response"]
+		logDebug(logData)
+		atomicState.deviceWait = false
+		return
+	}
+	//	Design to preclude unnecessary processing and also device protocol
+	//	ping-pong. For IOT devices, if it has already been found on this
+	//	application session, do not add.
+	if (atomicState.iotDevices?.containsKey(dni) && getChildDevice(childDniFor(dni))) { // manager-owned child
+		logData << [alias: cmdResp.alias, status: "aready in state.iotDevices. Ignored."]
+		logInfo(logData)
+		atomicState.deviceWait = false
+		return
+	}
+	def kasaType = cmdResp.type
+	if (cmdResp.mic_type) { kasaType = cmdResp.mic_type }
+	Map device = [api: "iot", baseUrl: baseUrl, model: cmdResp.model, protocol: protocol, mac: cmdResp.mac, dni: dni, manufacturer: "kasa", localVerified: true]
+	switch(kasaType) {
+		case "IOT.SMARTPLUGSWITCH":
+			def type = "Plug Switch"
+			if (cmdResp.children) {
+				//	if any of the children are installed as legacy, children are added
+				//	to devices as devices (vice not installed except the parent)
+				def isInstalled = false
+				cmdResp.children.each {
+					def id = it.id[-2..-1]
+					def child = getChildDevice(childDniFor(dni + id)) // manager-owned child
+					if (getChildDevice(childDniFor(dni + id))) { isInstalled = true } // manager-owned child
+				}
+				if (!isInstalled) {
+					device << [type: "Parent", alias: cmdResp.alias, deviceId: cmdResp.deviceId]
+					device << [hasLed: true]
+					addDeviceData(dni, device)
+				} else {
+					//	In case not all children for the installed device are installed.
+					//	plus updated child data for those installed.
+					if(cmdResp.led_off) { device << [hasLed: true] }
+					if (cmdResp.feature == "TIM:ENE") { device << [isEm : true] }
+					cmdResp.children.each {
+						Map childDevice = [:]
+						childDevice.putAll(device ?: [:])
+						def id = it.id[-2..-1]
+						def deviceId = cmdResp.deviceId + id
+						def alias = it.alias
+						def childDni = dni + id
+						childDevice << [plugNo: id, deviceId: deviceId, alias: alias, type: type]
+						addDeviceData(childDni, childDevice)
+					}
+				}
+			} else {
+				if(cmdResp.led_off) { device << [hasLed: true] }
+				if (cmdResp.feature == "TIM:ENE") { device << [isEm : true] }
+				if (cmdResp.brightness) {
+					type = "Dimming Switch"
+				}
+				device << [type: type, alias: cmdResp.alias, deviceId: cmdResp.deviceId]
+				addDeviceData(dni, device)
+			}
+			break
+		case "IOT.SMARTBULB":
+			def descr = cmdResp.description
+			def isCt = cmdResp.is_variable_color_temp
+			def isColor = cmdResp.is_color
+			if (descr.contains("Light Strip")) {
+				type = "Light Strip"
+				device << [ctLow: 2700, ctHigh: 6500]
+			} else {
+				if (isCt == 0 && isColor == 0) {
+					type = "Mono Bulb"
+				} else if (isCt == 1 && isColor == 0) {
+						device << [ctLow: 2700, ctHigh: 6500]
+					type = "CT Bulb"
+				} else if (isCt ==1 && isColor == 1) {
+					device << [ctLow: 2700, ctHigh: 6500]
+					type = "Color Bulb"
+				}
+			}
+			device << [isEm: true, type: type, alias: cmdResp.alias,
+					   deviceId: cmdResp.deviceId]
+				addDeviceData(dni, device)
+			break
+		default:
+			atomicState.deviceWait = false
+			logData << [ "${cmdResp.alias}": "kasaType ${kasaType} is not supported" ]
+			logDebug(logData)
+			break
+	}
+	logDebug(logData)
+}
+
+void quickFindXorData(response) {
+	unschedule("udpTimeout")
+	atomicState.findingXor = false
+	Map logData = [method: "quickFindXorData"]
+	if (response == "udpTimeout") {
+		logData << [response: "udpTimeout", status: "No devices found"]
+	} else {
+		def foundDevs = 0
+		if (response instanceof Map) {
+			foundDevs += 1
+			def respData = parseUdp(response, "xor")
+			updateXorChild(respData)
+		} else {
+   			 response.each {
+        		foundDevs += 1
+        		Map respData = parseUdp(it, "xor")
+        		updateXorChild(respData)
+    		}
+		}
+		logData << [devicesFound: foundDevs, status: "allSentToParse"]
+	}
+	logInfo(logData)
+}
+
+void updateXorChild(respData) {
+	if (respData.status == "ok") {
+		Map sysInfo = respData?.cmdResp?.system?.get_sysinfo
+		if (!sysInfo) {
+			logDebug("updateXorChild: [status: missingSysInfo]")
+			return
+		}
+		String dni = sysInfo.mic_mac
+		if (sysInfo.mac) { dni = sysInfo.mac.replace(/:/, "") }
+		String baseUrl = "${respData.ip}:${respData.port}"
+		Map devData = [protocol: "xor", baseUrl: baseUrl, version: version()]
+		def child = getChildDevice(childDniFor(dni)) // manager-owned child
+		if (child) { child.updateDeviceData(devData) }
+	} else {
+		logDebug("updateXorChild: [error: not LAN_TYPE_UDPCLIENT]")
+	}
+}
+
+void getSecureLanData(response) {
+    if (atomicState.discoveryStatus != 'SCANNING' || atomicState.klapProbePending != true) return
+    if (response == null || response == 'udpTimeout') {
+        finishKlapProbe('timeout')
+        return
+    }
+    List packets = response instanceof Collection ? response as List : [response]
+    Boolean matchedResponse = false
+    packets.each { packet ->
+        try {
+            Map parsed = parseUdp(packet, 'secure')
+            String sourceIp = parsed?.ip?.toString()
+            String expectedIp = atomicState.klapCurrentProbeIp?.toString()
+            if (parsed?.status == 'ok' && sourceIp == expectedIp) {
+                getSecureDiscData(packet)
+                matchedResponse = true
+            } else if (sourceIp && sourceIp != expectedIp) {
+                logDebug "Ignoring late KLAP response from ${sourceIp}; current target is ${expectedIp}"
+            } else {
+                logDebug "KLAP response from current target could not be parsed: ${parsed?.status ?: 'unknown'}"
+            }
+        } catch (err) {
+            logWarn "KLAP discovery response processing failed: ${err.class.simpleName}: ${err.message}"
+        }
+    }
+    finishKlapProbe(matchedResponse ? 'response' : 'invalid-response')
+}
+
+void getSecureDiscData(response) {
+    Map discData = parseUdp(response, 'secure')
+    if (discData.status != 'ok') {
+        logDebug "KLAP discovery response parse failed: ${discData.status}"
+        return
+    }
+    Map payload = discData?.cmdResp?.result
+    Map encryptScheme = payload?.mgt_encrypt_schm
+    if (!payload?.mac || !payload?.device_type || !encryptScheme?.encrypt_type) {
+        logDebug "KLAP discovery response missing identity/protocol fields from ${discData.ip}: ${payload}"
+        return
+    }
+
+    String model = (payload.device_model ?: 'Unknown model').toString()
+    String secureProtocol = encryptScheme.encrypt_type.toString().toLowerCase()
+    String protocol = secureProtocol == 'klap' ? 'klap' : secureProtocol
+    String deviceType = payload.device_type.toString()
+    String mac = payload.mac.toString()
+    String dni = normalizeDeviceId(mac)
+    if (!dni) {
+        logWarn "KLAP discovery response from ${discData.ip} did not contain a usable MAC address."
+        return
+    }
+    String httpPort = (encryptScheme.http_port ?: 80).toString()
+    String scheme = payload.mgt_encrypt_schm.is_support_https ? 'https://' : 'http://'
+    String baseUrl = "${scheme}${discData.ip}:${httpPort}/app"
+    String alias = ''
+    try {
+        if (payload.nickname) alias = new String(payload.nickname.toString().decodeBase64(), 'UTF-8')
+    } catch (ignored) { }
+    if (!alias) alias = (payload.alias ?: model).toString()
+
+    Map devData = [api: 'smart', baseUrl: baseUrl, model: model, protocol: protocol,
+                   type: deviceType, alias: alias, mac: mac, dni: dni,
+                   manufacturer: 'TP-Link', deviceType: deviceType,
+                   httpPort: httpPort, localVerified: false,
+                   discoveryStatus: 'discovered', authenticationStatus: 'NOT TESTED']
+    addDeviceData(dni, devData)
+    Integer count = (atomicState.klapProbeResponses ?: 0) + 1
+    atomicState.klapProbeResponses = count
+    logInfo "KLAP discovery response: ip=${discData.ip}, model=${model}, alias=${alias}, MAC=${dni}, deviceType=${deviceType}, encryptType=${secureProtocol}"
+}
+
+void getSmartDeviceData(devData, cmdData) {
+    Map logData = [method: 'getSmartDeviceData']
+    Map device = [api: 'smart', protocol: devData.protocol, baseUrl: "${devData.baseUrl}", model: devData.model]
+    Map componentResponse = cmdData?.find { it.method == 'component_nego' }
+    Map deviceInfoResponse = cmdData?.find { it.method == 'get_device_info' }
+    List comps = componentResponse?.result?.component_list ?: []
+    Map cmdResp = deviceInfoResponse?.result
+    if (!cmdResp) {
+        atomicState.deviceWait = false
+        logDebug('getSmartDeviceData: missing device info response')
+        return
+    }
+    String typeName = (devData.type ?: '').toString().toUpperCase()
+    if (!typeName.contains('KASA')) {
+        atomicState.deviceWait = false
+        logInfo("Ignoring non-Kasa secure device type ${typeName}")
+        return
+    }
+    String alias = ''
+    try { alias = new String((cmdResp.nickname ?: '').decodeBase64()) } catch (ignored) { alias = '' }
+    if (!alias) alias = devData.model ?: 'Kasa Device'
+    device << [alias: alias, manufacturer: 'kasa', deviceId: cmdResp.device_id]
+    String type = 'Unsupported'
+    if (typeName.contains('PLUG') || typeName.contains('SWITCH')) {
+        type = (comps.find { it.id == 'dimmer' } || comps.find { it.id == 'brightness' }) ? 'Dimming Switch' : 'Plug Switch'
+        if (comps.find { it.id == 'control_child' }) type = 'Parent'
+    }
+    if (type == 'Dimming Switch') {
+        device << [type: type, alias: alias, hasLed: comps.any { it.id == 'led' }, gradOnOff: comps.any { it.id == 'on_off_gradually' }, localVerified: true]
+        addDeviceData(devData.dni, device)
+    } else {
+        device << [type: type, alias: alias, localVerified: true, discoveryStatus: 'unsupported']
+        addDeviceData(devData.dni, device)
+        logInfo("Recorded unsupported Kasa capability set: ${devData.model}, type=${type}")
+    }
+    logDebug(logData + [model: devData.model, alias: alias, protocol: devData.protocol, type: type])
+}
+
+void quickFindSecureData(response) {
+	unschedule("udpTimeout")
+	atomicState.findingSecure = false
+	Map logData = [method: "quickFindSecureData"]
+	if (response == "udpTimeout") {
+		logData << [response: "udpTimeout", status: "No devices found"]
+	} else {
+		def foundDevs = 0
+		if (response instanceof Map) {
+			foundDevs += 1
+			def respData = parseUdp(response, "smart")
+			updateSecureChild(respData)
+		} else {
+			response.each {
+				foundDevs +=1
+				def respData = parseUdp(it, "smart")
+				updateSecureChild(respData)
+			}
+		}
+		logData << [devicesFound: foundDevs, status: "allSentToParse"]
+	}
+	logInfo(logData)
+}
+
+void updateSecureChild(respData) {
+	if (respData.status == "ok") {
+		if (respData.status != "ok") {
+			logDebug("updateSecureChild: [error: not LAN_TYPE_UDPCLIENT]")
+			return
+		}
+		Map payload = respData?.cmdResp?.result
+		Map encryptScheme = payload?.mgt_encrypt_schm
+		if (!payload?.mac || !encryptScheme?.encrypt_type
+			|| !encryptScheme?.http_port) {
+			logDebug("updateSecureChild: [status: invalidDiscoveryPayload]")
+			return
+		}
+		String protocol = encryptScheme.encrypt_type.toLowerCase()
+		String httpPort = payload.mgt_encrypt_schm.http_port
+		String httpStr = "http://"
+		String httpPath = "/app"
+		if (payload.mgt_encrypt_schm.is_support_https) { httpStr = "https://" }
+		String baseUrl = httpStr + respData.ip + ":" + httpPort + httpPath
+		Map deviceData = [protocol: protocol, baseUrl: baseUrl]
+		String dni = payload.mac.replaceAll("-", "")
+		def child = getChildDevice(childDniFor(dni)) // manager-owned child DNI
+		if (child) { child.updateDeviceData() } // manager parent inventory remains authoritative
+	} else {
+		logDebug("updateSecureChild: [error: not LAN_TYPE_UDPCLIENT]")
+	}
+}
+
+Map getDataCmd(api) {
+	Map cmdBody = [:]
+	if (api == "iot") {
+		cmdBody = [system: [get_sysinfo:[]]]
+	} else {
+		List requests = [[method: "get_device_info"], [method: "component_nego"]]
+		cmdBody = [method: "multipleRequest", params: [requests: requests]]
+	}
+	return cmdBody
+}
+
+//	===== get KLAP Protocol Data =====
+void sendKlapDataCmd(devData) {
+	Map reqParams = [timeout: 10, headers: ["Cookie": devData.cookie]]
+	def seqNo = devData.seqNo + 1
+	String cmdBodyJson = new groovy.json.JsonBuilder(getDataCmd(devData.api)).toString()
+	Map encryptedData = klapEncrypt(cmdBodyJson.getBytes(), devData.encKey,
+									devData.encIv, devData.encSig, seqNo)
+	reqParams << [
+		uri: "${devData.baseUrl}/request?seq=${encryptedData.seqNumber}",
+		body: encryptedData.cipherData,
+		timeout:10,
+		contentType: "application/octet-stream",
+		requestContentType: "application/octet-stream"]
+	asynchttpPost("parseKlapResp", reqParams, devData)
+}
+
+void parseKlapResp(resp, devData) {
+	Map logData = [method: "parseKlapResp", ip: devData.baseUrl, model: devData.model]
+	if (resp.status == 200) {
+		Map cmdResp = [:]
+		try {
+			byte[] cipherResponse = resp.data.decodeBase64()[32..-1]
+			def clearResp = klapDecrypt(cipherResponse,devData.encKey,
+									devData.encIv, devData.seqNo + 1)
+			cmdResp =  new JsonSlurper().parseText(clearResp)
+			logData << [status: "OK"]
+		} catch (err) {
+			atomicState.deviceWait = false
+			logData << [error: err, errTxt: "error decyphering response"]
+			logDebug(logData)
+			return
+		}
+		if (cmdResp?.error_code == 0 && cmdResp?.result?.responses) {
+			getSmartDeviceData(devData, cmdResp.result.responses)
+		} else if (cmdResp?.system?.get_sysinfo?.err_code == 0) {
+			getIotDeviceData(cmdResp, devData.baseUrl, devData.protocol)
+		} else {
+			atomicState.deviceWait = false
+			logData << [status: "errorInCmdResp", cmdResp: cmdResp]
+			logDebug(logData)
+		}
+	} else {
+		atomicState.deviceWait = false
+		logData << [status: "httpFailure", httpStatus: resp?.status, error: resp?.errorMessage]
+        logWarn "KLAP device-information request failed for ${devData.baseUrl}: HTTP ${resp?.status ?: 'no response'}; ${resp?.errorMessage ?: 'no additional error'}"
+		logDebug(logData)
+	}
+}
+
+void sendKlapSyncCmd(cmdBody, retry = false, parseMeth = "parseSmartResp", dni = null) {
+	if (retry == true) {
+		Map cmdData = [cmdBody: cmdBody, action: parseMeth, retryMeth: "sendKlapSyncCmd"]
+		state.cmdData = cmdData
+	}
+	String cmd = new groovy.json.JsonBuilder(cmdBody).toString()
+	byte[] keyByte = new JsonSlurper().parseText(encKey)
+	byte[] ivByte = new JsonSlurper().parseText(encIv)
+	byte[] sigByte = new JsonSlurper().parseText(encSig)
+	String uri = "${getDataValue("baseUrl")}/request?seq=${state.seqNo + 1}"
+	Map reqParams = getKlapParams(cmd, keyByte, ivByte, sigByte, state.seqNo, uri, cookie)
+	httpPost(reqParams) { resp ->
+		if (resp.status == 200 && resp.data != null) {
+			byte[] keyBytes = new JsonSlurper().parseText(encKey)
+			byte[] ivBytes = new JsonSlurper().parseText(encIv)
+			int seqNo = state.seqNo
+			byte[] encoded = resp.data.readAllBytes()[32..-1]
+			String decoded
+			try {
+				decoded = klapDecrypt(encoded, keyBytes, ivBytes, seqNo)
+			} catch (err) {
+				logDebug("sendKlapSyncCmd: [cryptoError: ${err}]")
+				runInMillis(200, handleCommsError, [data:"cryptoDecodeError"])
+			}
+			Map cmdResp = new JsonSlurper().parseText(decoded)
+			if (parseMeth == "parseSmartInstData") {
+				parseSmartInstData(cmdResp, "httpSync")
+			}
+		} else {
+			logDebug("sendKlapSyncCmd: [httpReturnData: resp.properties]")
+			runInMillis(200, handleCommsError, [data: "httpRespError"])
+		}
+	}
+}
+
+//	===== KLAP Smart Support =====
+def klapHandshake(baseUrl, localHash, devData = [:]) {
+	byte[] localSeed = getSeed(16)
+	devData << [localSeed: localSeed, localHash: localHash]
+	Map reqParams = [uri: "${baseUrl}/handshake1",
+					 headers: ["Connection": "close"],
+					 body: localSeed,
+					 contentType: "application/octet-stream",
+					 requestContentType: "application/octet-stream",
+					 timeout: 5
+					]
+    try {
+        asynchttpPost("parseKlapHandshake", reqParams, devData)
+    } catch (err) {
+        atomicState.deviceWait = false
+        logWarn "KLAP handshake1 request could not be scheduled for ${baseUrl}: ${err.class.simpleName}: ${err.message}"
+    }
+}
+
+def parseKlapHandshake(resp, devData) {
+    String hs1Status = (devData.hs1Status ?: "").toString()
+    String tryStatus = "failure"
+
+    try {
+        if (resp?.status != 200 || resp?.data == null) {
+            devData << [respStatus: resp?.status, message: resp?.errorMessage,
+                        failNote: "KLAP handshake1 returned no successful response"]
+        } else {
+            byte[] localSeed = devData.localSeed instanceof byte[] ? devData.localSeed : null
+            byte[] seedData = resp.data.toString().decodeBase64()
+
+            if (localSeed == null || localSeed.length != 16) {
+                devData << [failNote: "KLAP local seed missing or invalid"]
+            } else if (seedData == null || seedData.length < 48) {
+                devData << [respStatus: "ERROR",
+                            failNote: "KLAP handshake response too short (expected at least 48 bytes)"]
+            } else {
+                byte[] remoteSeed = copyByteRange(seedData, 0, 16)
+                byte[] serverHash = copyByteRange(seedData, 16, 48)
+                byte[] localHash = devData.localHash ? devData.localHash.toString().decodeBase64() : null
+
+                if (localHash == null || localHash.length != 32) {
+                    devData << [failNote: "KLAP local authentication hash missing or invalid"]
+                } else {
+                    byte[] authHash = combineByteArrays([localSeed, remoteSeed, localHash])
+                    byte[] localAuthHash = kasaDigestBytes("SHA-256", authHash)
+
+                    if (byteArraysEqual(localAuthHash, serverHash)) {
+                        def cookieHeader = resp.headers?.get("Set-Cookie")
+                        String cookieText = cookieHeader == null ? "" : cookieHeader.toString()
+                        int cookieStart = cookieText.indexOf(":")
+                        if (cookieStart >= 0) cookieText = cookieText.substring(cookieStart + 1).trim()
+                        String cookie = cookieText.tokenize(";") ? cookieText.tokenize(";")[0].trim() : ""
+                        if (!cookie) {
+                            devData << [failNote: "KLAP handshake authenticated but Set-Cookie was missing"]
+                        } else {
+                            byte[] payload = combineByteArrays(["iv".getBytes("UTF-8"), localSeed, remoteSeed, localHash])
+                            byte[] fullIv = kasaDigestBytes("SHA-256", payload)
+                            int seqNo = byteArrayToInteger(copyByteRange(fullIv, 28, 32))
+
+                            payload = combineByteArrays(["lsk".getBytes("UTF-8"), localSeed, remoteSeed, localHash])
+                            byte[] encKey = copyByteRange(kasaDigestBytes("SHA-256", payload), 0, 16)
+                            payload = combineByteArrays(["ldk".getBytes("UTF-8"), localSeed, remoteSeed, localHash])
+                            byte[] encSig = copyByteRange(kasaDigestBytes("SHA-256", payload), 0, 28)
+
+                            if (device) {
+                                state.seqNo = seqNo
+                                device.updateSetting("cookie", [type: "password", value: cookie])
+                                device.updateSetting("encKey", [type: "password", value: JsonOutput.toJson(encKey)])
+                                device.updateSetting("encIv", [type: "password", value: JsonOutput.toJson(copyByteRange(fullIv, 0, 12))])
+                                device.updateSetting("encSig", [type: "password", value: JsonOutput.toJson(encSig)])
+                            } else {
+                                devData << [cookie: cookie, seqNo: seqNo,
+                                            encIv: copyByteRange(fullIv, 0, 12),
+                                            encSig: encSig, encKey: encKey]
+                            }
+
+                            byte[] loginHash = combineByteArrays([remoteSeed, localSeed, localHash])
+                            def hs2CmdStatus = klapHandshake2(loginHash, cookie, devData)
+                            if (hs2CmdStatus == "OK") {
+                                tryStatus = "OK"
+                            } else {
+                                devData << [failNote: "failed in klapHandshake2"]
+                            }
+                        }
+                    } else {
+                        devData << [failNote: "KLAP server authentication hash did not match"]
+                    }
+                }
+            }
+        }
+    } catch (Exception e) {
+        devData << [failNote: "KLAP handshake parsing error: ${e.class.simpleName}: ${e.message}"]
+        logWarn("parseKlapHandshake: ${e.class.simpleName}: ${e.message}")
+    }
+
+    if (tryStatus != "OK") {
+        if (hs1Status == "tryAltHash" || devData.localHash?.toString() == altLocalHash?.toString()) {
+            hs1Status = "failed altHash attempt"
+        } else {
+            hs1Status = "tryAltHash"
+        }
+    } else {
+        hs1Status = "complete"
+    }
+
+    devData << [hs1Status: hs1Status]
+    if (tryStatus != "OK") {
+        logWarn "KLAP handshake1/authentication failed for ${devData.baseUrl}: ${devData.failNote ?: hs1Status}"
+    }
+    if (hs1Status == "tryAltHash") {
+        String altHash = altLocalHash
+        String baseUrl = devData.baseUrl
+        if (device) {
+            altHash = parent.altLocalHash
+            baseUrl = getDataValue("baseUrl")
+        }
+        if (altHash) {
+            klapHandshake(baseUrl, altHash, devData)
+        } else {
+            devData << [hs1Status: "failed altHash attempt", failNote: "KLAP alternate authentication hash unavailable"]
+            logWarn("parseKlapHandshake: alternate authentication hash unavailable")
+        }
+    } else if (hs1Status.contains("fail")) {
+        logWarn("parseKlapHandshake: ${devData.failNote ?: hs1Status}")
+        atomicState.deviceWait = false
+    }
+}
+
+def klapHandshake2(loginHash, cookie, devData) {
+	def uri = "${devData.baseUrl}/handshake2"
+	String status = "OK"
+	if (device) { uri = "${getDataValue("baseUrl")}/handshake2" }
+	byte[] body = kasaDigestBytes("SHA-256", loginHash)
+	try {
+		Map reqParams = [uri: uri,
+						 body: body,
+						 timeout: 10,
+						 headers: ["Cookie": cookie, "Connection": "close"],
+						 contentType: "application/octet-stream",
+						 requestContentType: "application/octet-stream"]
+		asynchttpPost("parseKlapHandshake2", reqParams, devData)
+	} catch (err) {
+		status = "klapHandshake2Error"
+		Map logData = [method: "klapHandshake2", status: status, error: err]
+		log.warn logData
+	}
+	return status
+}
+
+def parseKlapHandshake2(resp, devData) {
+//	CHANGE: remove most of devData from base logging.
+//	Map logData = [method: "parseKlapHandshake2", devData: devData]
+	Map logData = [method: "parseKlapHandshake2", alias: devData.alias]
+	if (resp?.status == 200) {
+		logData << [respStatus: "Login OK"]
+        logInfo "KLAP handshake2 authenticated: ${devData.baseUrl}"
+		if (device) {
+			setCommsError("OK")
+			runIn(1, refresh)
+		} else {
+			sendKlapDataCmd(devData)
+		}
+		logDebug(logData)
+	} else {
+        logData << [respStatus: "LOGIN FAILED", reason: "KLAP handshake2 HTTP failure", httpStatus: resp?.status, error: resp?.errorMessage]
+        logWarn "KLAP handshake2 failed for ${devData.baseUrl}: HTTP ${resp?.status ?: 'no response'}; ${resp?.errorMessage ?: 'no additional error'}"
+        String alternateHash = altLocalHash?.toString()
+        if (alternateHash && devData.localHash?.toString() != alternateHash) {
+            logInfo "Retrying KLAP authentication with the configured alternate local hash for ${devData.baseUrl}."
+            klapHandshake(devData.baseUrl, alternateHash, devData)
+        } else {
+            atomicState.deviceWait = false
+        }
+		logDebug logData
+	}
+}
+
+def getKlapParams(cmd, encKey, encIv, encSig, seqNo, uri, cookie) {
+	seqNo = seqNo + 1
+	if (device) { state.seqNo = seqNo }
+	Map encryptedData = klapEncrypt(cmd.getBytes(), encKey,
+									encIv, encSig, seqNo)
+	Map reqParams = [
+		uri: uri,
+		body: encryptedData.cipherData,
+		headers: ["Cookie": cookie, "Connection": "close"],
+		contentType: "application/octet-stream",
+		requestContentType: "application/octet-stream",
+		timeout: 5,
+		ignoreSSLIssues: true]
+	return reqParams
+}
+
+def parseKlapData(resp) {
+	Map parseData = [parseMethod: "parseKlapData"]
+	try {
+		byte[] keyBytes = new JsonSlurper().parseText(encKey)
+		byte[] ivBytes = new JsonSlurper().parseText(encIv)
+		int seqNo = state.seqNo
+		byte[] cipherResponse = resp.data.decodeBase64()[32..-1]
+		Map cmdResp =  new JsonSlurper().parseText(
+			klapDecrypt(cipherResponse, keyBytes, ivBytes, seqNo))
+		parseData << [cryptoStatus: "OK", cmdResp: cmdResp]
+	} catch (err) {
+		parseData << [cryptoStatus: "decryptDataError", error: err]
+	}
+	return parseData
+}
+
+//	===== Encryption =====
+def klapEncrypt(byte[] request, encKey, encIv, encSig, seqNo) {
+	byte[] encSeqNo = integerToByteArray(seqNo)
+	byte[] ivEnc = combineByteArrays([encIv, encSeqNo])
+	def cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+	SecretKeySpec key = new SecretKeySpec(encKey, "AES")
+	IvParameterSpec iv = new IvParameterSpec(ivEnc)
+	cipher.init(Cipher.ENCRYPT_MODE, key, iv)
+	byte[] cipherRequest = cipher.doFinal(request)
+
+	byte[] payload = combineByteArrays([encSig, encSeqNo, cipherRequest])
+	byte[] signature = kasaDigestBytes("SHA-256", payload)
+	cipherRequest = combineByteArrays([signature, cipherRequest])
+	return [cipherData: cipherRequest, seqNumber: seqNo]
+}
+
+def klapDecrypt(cipherResponse, encKey, encIv, seqNo) {
+	byte[] encSeqNo = integerToByteArray(seqNo)
+	byte[] ivEnc = combineByteArrays([encIv, encSeqNo])
+	def cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+    SecretKeySpec key = new SecretKeySpec(encKey, "AES")
+	IvParameterSpec iv = new IvParameterSpec(ivEnc)
+    cipher.init(Cipher.DECRYPT_MODE, key, iv)
+	byte[] byteResponse = cipher.doFinal(cipherResponse)
+	return new String(byteResponse, "UTF-8")
+}
+
+// Legacy XOR/UDP transport follows.
+def sendUdp(command, action, baseUrl, timeout = 5) {
+	def myHubAction = new hubitat.device.HubAction(
+		command,
+		hubitat.device.Protocol.LAN, [
+			type: hubitat.device.HubAction.Type.LAN_TYPE_UDPCLIENT,
+			destinationAddress: baseUrl,
+			encoding: hubitat.device.HubAction.Encoding.HEX_STRING,
+			ignoreResponse: false,
+			parseWarning: true,
+			timeout: timeout,
+			callback: action])
+	try {
+		sendHubCommand(myHubAction)
+        return true
+	} catch (error) {
+		log.warn "sendLanCmd: command to ${baseUrl} failed. Error = ${error}"
+		unschedule("udpTimeout")
+        return false
+	}
+}
+
+/*	UDP Timeout is required since the parameter parseWarning does not
+	currently work for single polls. */
+def udpTimeout(String action = "parseXorResp") {
+    switch (action) {
+        case "getXorLanData":
+            getXorLanData("udpTimeout")
+            break
+
+        case "quickFindXorData":
+            quickFindXorData("udpTimeout")
+            break
+
+        case "getSecureLanData":
+            getSecureLanData("udpTimeout")
+            break
+
+        case "quickFindSecureData":
+            quickFindSecureData("udpTimeout")
+            break
+
+        case "parseXorResp":
+            parseIotXorResp("udpTimeout")
+            break
+
+        case "parseIotXorChildResp":
+            parseIotXorChildResp("udpTimeout")
+            break
+
+        default:
+            logDebug("udpTimeout: [unsupportedAction: ${action}]")
+            atomicState.findingXor = false
+            atomicState.findingSecure = false
+            atomicState.deviceWait = false
+    }
+}
+
+def parseUdp(message, type) {
+	if (message.toString().contains("description")) { message = message.description }
+	def resp = parseLanMessage(message)
+	if (resp.type == "LAN_TYPE_UDPCLIENT") {
+		unschedule("udpTimeout")
+		if (device) {
+			setCommsError("OK")
+		}
+		String ip = convertHexToIP(resp.ip)
+		String port = convertHexToInt(resp.port)
+		String payload = ""
+		if (type == "xor") {
+			payload = inputXOR(resp.payload)
+			if (payload.length() >= 1023) {
+				payload = udpStringCorrect(payload)
+			}
+		} else {
+			byte[] payloadByte = hubitat.helper.HexUtils.hexStringToByteArray(resp.payload.drop(32))
+			payload = new String(payloadByte)
+			if (payload.length() >= 1007) {
+				payload = udpStringCorrect(payload)
+			}
+		}
+		try {
+			Map cmdResp = new JsonSlurper().parseText(payload)
+			return [cmdResp: cmdResp, ip: ip, port:port, status: "ok"]
+		} catch (err) {
+			logWarn("parseUdp: ${err}")
+			return [status: "JsonSlurper parse error"]
+		}
+	} else {
+		logDebug("parseUdp: [error: not LAN_TYPE_UDPCLIENT, respType: ${resp.type}]")
+		return [status: "Not LAN_TYPE_UDPCLIENT"]
+	}
+}
+
+/*	Hubitat truncates the UDP return messages at the first response, ignoring
+	any additional responses. This attempts to recover the packet so that it
+	can be read/parsed by the system. Critical for some IOT devices. */
+def udpStringCorrect(payloadString) {
+	if (payloadString.count("[") == payloadString.count("]")) {
+		payloadString = payloadString.substring(0, payloadString.lastIndexOf("]") + 1)
+	} else {
+		payloadString = payloadString.substring(0, payloadString.lastIndexOf("["))
+		payloadString = payloadString.substring(0, payloadString.lastIndexOf(","))
+	}
+	def addString = "}" * (1 + payloadString.count("{") - payloadString.count("}"))
+	payloadString += addString
+	return payloadString
+}
+
+private String outputXOR(String command) {
+    int key = 0xAB
+    StringBuilder encrypted = new StringBuilder()
+    command.bytes.each { byte b ->
+        int value = (b & 0xFF) ^ key
+        key = value
+        encrypted.append(String.format('%02x', value))
+    }
+	return encrypted.toString()
+}
+
+private String inputXOR(String encryptedResponse) {
+    int key = 0xAB
+    StringBuilder decrypted = new StringBuilder()
+
+    encryptedResponse.findAll(/../).each { hexByte ->
+        int nextKey = Integer.parseInt(hexByte, 16)
+        int value = nextKey ^ key
+        key = nextKey
+        decrypted.append((char) value)
+    }
+
+    return decrypted.toString()
+}
+
+// -----------------------------------------------------------------------------
+// Protocol discovery command builders (legacy XOR and KLAP only)
+// Restored from the supplied Kasa integration communication implementation.
+// -----------------------------------------------------------------------------
+String xorDiscCmd() {
+    return outputXOR('{"system":{"get_sysinfo":{}}}')
+}
+
+String secureDiscCmd() {
+    return '0200000101e51100095c11706d6f58577b22706172616d73223a7b227273615f6b6579223a222d2d2d2d2d424547494e205055424c4943204b45592d2d2d2d2d5c6e4d494942496a414e42676b71686b6947397730424151454641414f43415138414d49494243674b43415145416d684655445279687367797073467936576c4d385c6e54646154397a61586133586a3042712f4d6f484971696d586e2b736b4e48584d525a6550564134627532416257386d79744a5033445073665173795679536e355c6e6f425841674d303149674d4f46736350316258367679784d523871614b33746e466361665a4653684d79536e31752f564f2f47474f795436507459716f384e315c6e44714d77373563334b5a4952387a4c71516f744657747239543337536e50754a7051555a7055376679574b676377716e7338785a657a78734e6a6465534171765c6e3167574e75436a5356686d437931564d49514942576d616a37414c47544971596a5442376d645348562f2b614a32564467424c6d7770344c7131664c4f6a466f5c6e33737241683144744a6b537376376a624f584d51695666453873764b6877586177717661546b5658382f7a4f44592b2f64684f5374694a4e6c466556636c35585c6e4a514944415141425c6e2d2d2d2d2d454e44205055424c4943204b45592d2d2d2d2d5c6e227d7d'
+}
+//String version() { return "2.5.3" }
+
+/*	For XOR, the discovery is simply a device status command. */
+byte[] getSeed(Integer size) {
+    byte[] seed = new byte[size]
+    new Random().nextBytes(seed)
+    return seed
+}
+
+byte[] kasaDigestBytes(String hashMethod, byte[] data) {
+    MessageDigest digest = MessageDigest.getInstance(hashMethod)
+    digest.update(data)
+    return digest.digest()
+}
+
+/** Copy a byte-array range using core language features supported by Hubitat.
+ * The end index is exclusive.
+ */
+byte[] copyByteRange(byte[] source, Integer start, Integer end) {
+    if (source == null) throw new IllegalArgumentException("Source byte array is null")
+    if (start == null || end == null || start < 0 || end < start || end > source.length) {
+        throw new IllegalArgumentException("Invalid byte-array range: ${start}..${end} for length ${source.length}")
+    }
+    byte[] result = new byte[end - start]
+    for (int i = start; i < end; i++) result[i - start] = source[i]
+    return result
+}
+
+/** Compare byte-array contents without relying on java.util.Arrays. */
+Boolean byteArraysEqual(byte[] left, byte[] right) {
+    if (left == null || right == null || left.length != right.length) return false
+    int difference = 0
+    for (int i = 0; i < left.length; i++) difference |= (left[i] ^ right[i])
+    return difference == 0
+}
+
+/** Concatenate byte arrays without relying on Groovy List.flatten() coercion. */
+byte[] combineByteArrays(List arrays) {
+    java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()
+    arrays.each { part ->
+        if (part == null) throw new IllegalArgumentException("Cannot concatenate a null byte array")
+        output.write(part)
+    }
+    return output.toByteArray()
+}
+
+String encodeUtf8(String message) {
+    return new String(message.getBytes("UTF-8"), "UTF-8")
+}
+
+Integer byteArrayToInteger(byte[] bytes) {
+    try {
+        return ((bytes[0] & 0xFF) << 24) |
+               ((bytes[1] & 0xFF) << 16) |
+               ((bytes[2] & 0xFF) << 8)  |
+               (bytes[3] & 0xFF)
+    }
+    catch (Exception e) {
+        log.warn "byteArrayToInteger: [byteArr: ${bytes}, ERROR: ${e}]"
+        return null
+    }
+}
+
+byte[] integerToByteArray(Integer value) {
+    String hexValue = hubitat.helper.HexUtils.integerToHexString(value, 4)
+    return hubitat.helper.HexUtils.hexStringToByteArray(hexValue)
+}
+
+private String convertHexToIP(String hex) {
+    return [
+        convertHexToInt(hex[0..1]),
+        convertHexToInt(hex[2..3]),
+        convertHexToInt(hex[4..5]),
+        convertHexToInt(hex[6..7])
+    ].join(".")
+}
+
+private Integer convertHexToInt(String hex) {
+    return Integer.parseInt(hex, 16)
+}

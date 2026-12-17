@@ -1,0 +1,20 @@
+AMA Console v0.8.11 — Collapsible Intelligence cards and groupings
+
+- Adds expand/collapse behavior to Intelligence card groupings, including Discovery & Classification → Exclusions and Classifications.
+- Makes the informational cards in Intelligence sub-sections individually expandable.
+- Applies the same collapsed-first layout throughout Overview, Discovery & Classification, Preparation, Identity, Approval & Exposure, Ongoing Management, and Exceptions.
+- All Intelligence disclosures start collapsed on each Console load; users expand only the material they want to review.
+- Device Management steps and all non-Intelligence workflow behavior remain unchanged.
+- Retains the v0.8.10 optional filter for hiding capabilities without an Alexa interface.
+
+Version handling:
+- Console version is embedded once in index.html as AMA_CONSOLE_VERSION.
+- No external console-version.js dependency is introduced.
+
+Validation:
+- Inline JavaScript syntax check passed with Node.js.
+- Confirmed all existing Intelligence details have no default-open attribute.
+- Confirmed the two Discovery groupings are converted into collapsed disclosure groups at startup.
+- Confirmed informational detail-grid cards are converted into individual disclosures.
+- Confirmed Ongoing Management and Exceptions informational cards are collapsible.
+- ZIP structure remains flat at the package root.

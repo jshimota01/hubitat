@@ -1,0 +1,6 @@
+AMA Console v0.7.87
+
+- Visible development credential inventory in Settings > Connections & Security.
+- API base and API key are in index.html; separate console-config.js is removed.
+- Alexa Device Name remains read-only in Step 4A Approval; change it in Identity.
+- Requires NAS Service v0.9.12 for live environment and persisted-token values.

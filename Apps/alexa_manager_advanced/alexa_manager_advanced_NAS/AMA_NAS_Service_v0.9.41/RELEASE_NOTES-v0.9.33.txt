@@ -1,0 +1,24 @@
+AMA NAS Service v0.9.33 — Alexa ThermostatController foundation
+
+Implemented
+- Adds Alexa.ThermostatController v3.2 discovery with dual lower/upper setpoints and supported thermostat modes derived from the Hubitat device's supportedThermostatModes attribute.
+- Adds SetTargetTemperature, AdjustTargetTemperature, and SetThermostatMode directives.
+- Adds thermostat ReportState for lowerSetpoint, upperSetpoint, and thermostatMode.
+- Automatically includes Alexa.TemperatureSensor for thermostat endpoints so ambient temperature remains available even when the user selects only the Thermostat function.
+- Routes all thermostat commands through the Hubitat Parent. Parent returns the actual Hubitat setpoints and physical mode after command execution, allowing driver-enforced clamps/separation to remain authoritative.
+- Preserves physicalThermostatMode precedence when thermostatMode is dashboard-locked to Auto.
+- Rejects unsupported hold/schedule requests. Fan control, hold, scheduling, and thermostat routines are not included.
+- Converts incoming temperature values/deltas when Alexa's scale differs from the Hubitat thermostat scale.
+- Returns an Alexa error when the Parent reports the Advanced vThermostat Safety Hold.
+
+Validation
+- npm run check: passed.
+- npm test: 94 passed, 0 failed.
+- Groovy Parent source reviewed and static structure checked; Hubitat compilation and live Alexa/Hubitat validation remain pending.
+
+Coordinated versions
+- NAS Service: v0.9.33
+- Hubitat Parent: v0.7.43
+- AMA Console: v0.8.31
+
+CentraLite Pearl driver v0.8.9 and Advanced vThermostat driver/child app sources were used as read-only references and were not modified.

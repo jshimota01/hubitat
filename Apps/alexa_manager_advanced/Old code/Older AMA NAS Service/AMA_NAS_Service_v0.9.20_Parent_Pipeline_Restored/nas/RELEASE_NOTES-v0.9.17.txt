@@ -1,0 +1,16 @@
+AMA NAS Service v0.9.17
+
+Purpose
+Provide a protected Console-to-Parent proxy for the Parent-owned Alexa voice discovery sequence.
+
+Changes
+- Stores and validates the optional Parent discovery callback URL alongside existing Parent callbacks.
+- Adds POST /v1/console/alexa-discovery, protected by the existing AMA API key.
+- NAS invokes the registered Parent /console/discovery callback; the browser never calls Hubitat directly and never receives the Hubitat access token.
+- Returns Parent acceptance/conflict/error responses and records the request in Console activity and telemetry.
+- Existing Parent registrations without discoveryUrl remain valid; the new route reports a clear 503 until Parent v0.7.33 registers it.
+
+Compatibility
+- Requires Hubitat Parent v0.7.33 for the new Console-triggered action.
+- Preserves .env, mounted data/, Amazon authentication state, and all persisted inventory.
+- No Alexa capability, endpoint-registration, or device-command semantics changed.

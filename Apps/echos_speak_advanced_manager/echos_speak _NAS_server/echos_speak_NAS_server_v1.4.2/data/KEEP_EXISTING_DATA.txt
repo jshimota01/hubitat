@@ -1,0 +1,2 @@
+Persistent NAS data directory.
+Keep the existing contents of this directory when deploying the application update.

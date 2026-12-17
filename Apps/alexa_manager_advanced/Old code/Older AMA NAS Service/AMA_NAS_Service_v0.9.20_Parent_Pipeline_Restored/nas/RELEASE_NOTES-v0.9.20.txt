@@ -1,0 +1,11 @@
+AMA NAS Service v0.9.20
+
+Restores the consolidated Hubitat Parent as the required device-I/O adapter for Stage 4B exposure.
+
+- Changes the Stage 4B exposure batch route from direct NAS-to-Hubitat registration back to the registered Parent command and state-subscription boundary.
+- Requires Parent snapshot, command, and registry-refresh callbacks before batch exposure.
+- Validates every submitted Hubitat device against the Parent snapshot's authorizedHubitatDeviceIds before registering the batch.
+- Registers each approved endpoint with the Parent command callback and notifies the Parent to refresh its NAS endpoint registry after successful registration.
+- Returns parentRefresh and integration=parent_adapter so the Console can report whether Parent subscription refresh was confirmed.
+- Bundles Hubitat Parent v0.7.34, which restores the hidden Hubitat Access Grant selector and adds subscription/event/state-delivery tracing.
+- Preserves the existing data volume, .env, Amazon authentication state, and persisted inventory; none are included in this code package.

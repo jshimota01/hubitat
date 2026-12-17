@@ -1,0 +1,18 @@
+AMA Console v0.7.90 — Security Settings and Approval/Exposure UI
+
+Connections & Security
+- Replaced the oversized runtime credentials/tokens inventory with a concise read-only list of the three Console source constants: AMA_API_BASE, AMA_API_KEY, and AMA_INFLUX_TOKEN.
+- Values are rendered directly from index.html, so the Console does not report its own source constants as “not present.”
+- Retained the NAS-provided .env inventory as requested.
+- Removed the Environment Configuration Status column. The page is read-only and no SET/EMPTY status indicator is shown.
+- Removed redundant runtime endpoint and persistent-storage detail sections from this lightweight reference page.
+
+Device Management — Step 4A / 4B
+- Swapped Alexa Device Name and Final Review Decision columns; Alexa Device Name now precedes Final Review Decision.
+- Removed the repeated bright-white “Final Review Decision” heading inside each row.
+- Removed the explanatory paragraph beneath the decision status.
+- Step 4B Exposure Inventory is initially empty. Opening Step 4A triggers the review and then loads the Step 4B inventory. Later Identity refreshes update the Step 4B list only after Step 4A has been opened.
+
+Validation
+- Inline JavaScript syntax check passed with Node.js.
+- Console-only package; no NAS or Hubitat code changed.

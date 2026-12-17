@@ -1,0 +1,13 @@
+{
+  "name": "kasa-tplink-nas-api",
+  "version": "0.1.9-dev",
+  "private": true,
+  "description": "Local Kasa-TPLink management API for Hubitat integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

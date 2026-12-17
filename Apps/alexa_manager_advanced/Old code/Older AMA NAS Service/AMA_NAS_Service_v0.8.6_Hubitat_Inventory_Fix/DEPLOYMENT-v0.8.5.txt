@@ -1,0 +1,37 @@
+AMA NAS SERVICE v0.8.5 — INVENTORY MODULE SEPARATION
+
+WHAT CHANGES
+- Separates Hubitat, Amazon household, and AMA-managed inventory logic from their persistence modules.
+- Adds explicit cross-domain relationship persistence without assuming an Amazon-native identifier.
+- Renames AMA managed endpoint persistence from generic devices.json to ama-inventory.json. Existing devices.json is read as a migration source when the new file is absent; it is not deleted.
+- Adds schemaVersion, inventory name, timestamps and record counts to new inventory JSON documents.
+- Splits Amazon authentication/session management from Amazon household inventory retrieval.
+- Renames Console persistence implementation to console-data-store.js; the old module path remains as a compatibility export.
+- Removes the duplicate GET /api/v1/devices route.
+- Keeps the existing API routes and Parent contract operational in this structural release.
+
+PERSISTENT DATA
+- data/hubitat-inventory.json — Hubitat source inventory
+- data/amazon-inventory.json — Amazon household inventory
+- data/ama-inventory.json — AMA-managed endpoints
+- data/inventory-relationships.json — explicit cross-domain relationships (initially empty)
+- data/amazon-session.json — Amazon authentication session
+- data/console-parent.json, console-snapshot.json, console-activity.json — Console operational records
+- data/oauth-store.json — OAuth records
+
+DEPLOYMENT
+1. Back up the existing AMA NAS source tree and the entire live data/ directory.
+2. Extract this source-only ZIP to a staging directory and review it.
+3. Copy the updated source, package files, Dockerfile, scripts and documentation into /volume1/docker/alexa-manager-advanced.
+4. Preserve the live .env and data/ directory. Do not restore or overwrite them from a source ZIP.
+5. Rebuild/restart only the existing AMA Docker Compose project. Do not modify Echos Speak.
+6. Run npm run check and npm test in the project directory.
+7. Confirm GET http://192.168.1.23:4100/api/health reports version 0.8.5.
+8. Confirm Hubitat inventory still returns its live count and stale:false when Hubitat is reachable.
+9. Confirm Amazon login/session and household inventory remain available.
+
+IMPORTANT MIGRATION NOTE
+The first AMA endpoint inventory write creates data/ama-inventory.json by migrating records from data/devices.json when the new file does not yet exist. Keep devices.json until the new file is verified. The old file is intentionally retained as a rollback reference.
+
+ROLLBACK
+Restore the prior application source and package files. Keep .env and data/ untouched. The new files are additive; the previous devices.json remains available.

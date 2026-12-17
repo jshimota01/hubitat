@@ -1,0 +1,10 @@
+{
+  "snapshotUrl": "http://hubitat.e-wiz.world/apps/api/1026/console/snapshot?access_token=3a8414aa-cfa6-4d23-9bc0-83b04d016a74",
+  "scanUrl": "http://hubitat.e-wiz.world/apps/api/1026/console/scan?access_token=3a8414aa-cfa6-4d23-9bc0-83b04d016a74",
+  "commandUrl": "http://hubitat.e-wiz.world/apps/api/1026/command?access_token=3a8414aa-cfa6-4d23-9bc0-83b04d016a74",
+  "registryRefreshUrl": "http://hubitat.e-wiz.world/apps/api/1026/console/registry/refresh?access_token=3a8414aa-cfa6-4d23-9bc0-83b04d016a74",
+  "discoveryUrl": "http://hubitat.e-wiz.world/apps/api/1026/console/discovery?access_token=3a8414aa-cfa6-4d23-9bc0-83b04d016a74",
+  "logUrl": "http://hubitat.e-wiz.world/apps/api/1026/console/log?access_token=3a8414aa-cfa6-4d23-9bc0-83b04d016a74",
+  "registeredAt": "2026-12-11T10:56:19.811-08:00",
+  "parentVersion": "0.7.49"
+}

@@ -1,0 +1,14 @@
+AMA NAS SERVICE v0.9.8 DEPLOYMENT
+
+1. Back up the existing AMA service directory and runtime data directory.
+2. Extract this release into the service project directory, replacing source files.
+3. Preserve the existing `.env` and `data/` directory.
+4. Run: docker compose build --no-cache
+5. Run: docker compose up -d
+6. Check: curl http://127.0.0.1:4000/api/health
+7. Confirm the returned service version is 0.9.8.
+8. Then deploy Console v0.7.52 as a separate package.
+
+
+## v0.9.8 update
+This release adds the read-only Alexa Groups endpoint. Deploy the complete NAS service package using the existing release procedure. Preserve the live `.env`, `data/`, Amazon authentication state, and persisted inventory/settings.

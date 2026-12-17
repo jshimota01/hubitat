@@ -1,0 +1,25 @@
+AMA NAS Service v0.9.26 — NAS-owned persistence and lightweight Parent adapter
+Date: 2026-12-02
+
+Purpose
+Correct the ownership boundary so the Hubitat Parent is a local communication/subscription/device-execution adapter, while NAS owns durable inventory, workflow records, operational history, and orchestration.
+
+Implemented
+- Adds a NAS-owned Parent operations store for management records, voice-test history, exposure history, and migrated legacy monitoring history.
+- Adds authenticated APIs to read/status/import Parent operations and persist management, voice-test, and exposure records.
+- Legacy import merges records idempotently, preserves candidate-specific Alexa naming/approval metadata, and does not overwrite newer NAS management records.
+- Parent monitoring events now persist in the NAS operations store and are also sent to InfluxDB telemetry when enabled.
+- Console live snapshot preserves its existing field shape while NAS composes Hubitat inventory, Amazon inventory, management records, voice tests, and exposure status from NAS-owned stores.
+- Console inventory scan now refreshes Hubitat directly from the NAS integration, rather than asking Parent to crawl and retain all devices.
+- Parent v0.7.38 stops retaining duplicate full Hubitat/Amazon inventory snapshots, driver catalogue, endpoint registry snapshot, and duplicate subscription details.
+- Parent retains only the active endpoint-to-device subscription map, small runtime status, and a bounded last-forwarded normalized state cache.
+- Adds send-if-changed event forwarding while forcing initial state synchronization and preserving retry behavior after failed NAS writes.
+- NAS continues to own Alexa capability adapters, endpoint state, property timestamps, ReportState, ChangeReport, and command orchestration.
+
+Validation
+- npm run check passed.
+- npm test passed: 71 tests, 0 failures.
+- Hubitat Groovy runtime compilation is not available in this build environment. Install Parent v0.7.38 only after NAS v0.9.26 is deployed and healthy; verify migration and live subscriptions on the C-7.
+
+Deployment
+See DEPLOYMENT-v0.9.26.txt. Preserve the live .env and data/ volume. This source archive intentionally excludes both.

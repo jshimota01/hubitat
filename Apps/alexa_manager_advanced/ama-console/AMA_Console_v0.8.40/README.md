@@ -1,0 +1,24 @@
+# AMA Console v0.8.40 — presentation consistency pass
+
+## Package contents
+- `index.html` — complete AMA Console website.
+- `README.md` — deployment instructions.
+- `CHANGELOG.md` — release history.
+
+## Deploy
+1. Back up the current AMA Console `index.html` in the Synology Web Station `myama` document root.
+2. Extract this ZIP. The three files are located directly at the ZIP root; there is no enclosing folder.
+3. Replace the live `index.html` with the included file. Preserve the existing live configuration file unchanged.
+4. Hard-refresh the Console (Ctrl+F5).
+5. Review the Section/Subsection framing, Intelligence Overview shortcuts, Discovery Cards, and Identity → Naming Card.
+
+## Scope of v0.8.40
+- Establishes reusable CSS standards for Sections, Subsections, Cards, and functional Panels.
+- Adds compact navigation shortcuts to Intelligence Subsections.
+- Documents the approved naming principles inside Identity → Naming.
+- Removes one unnecessary nested Card around the Platform Capability & Implementation Matrix.
+- Does not modify tables, existing operational Panel outputs, APIs, data structures, or naming execution logic.
+- Console-only release. NAS Service and Hubitat Parent are unchanged.
+
+## Rollback
+Restore the backed-up `index.html`.

@@ -1,0 +1,5 @@
+AMA NAS Service v0.9.41
+
+Fixes the missing NAS schema support for user-managed Discovery prefix exclusions. The Console setting `ama.discoveryPrefixExclusionRules.v1` is now accepted, validated, stored in `data/console-settings.json`, and returned by the existing GET endpoint. Prefix values preserve intentional trailing spaces (for example, `WOL - `).
+
+No data migration is required. Existing `data/console-settings.json` is preserved.

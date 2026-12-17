@@ -1,0 +1,9 @@
+AMA NAS Service v0.9.9 — 2026-11-27
+
+- Amazon Groups are now persistently cached on the NAS. GET /v1/amazon/groups reads the cache only.
+- Added explicit POST /v1/amazon/groups/refresh for live Amazon group retrieval.
+- GET /v1/hubitat/inventory now reads the persistent Hubitat cache; POST /v1/hubitat/inventory/refresh remains the explicit live refresh.
+- Added configurable background refresh of Hubitat inventory, Amazon household inventory, and Alexa Groups.
+- Set INVENTORY_REFRESH_INTERVAL_MINUTES in the existing .env; default is 360 minutes (6 hours); set 0 to disable.
+- Browser reload and Console section navigation no longer contact Amazon for household inventory or Groups.
+- Existing data/ and .env remain persistent and are not part of this application package.

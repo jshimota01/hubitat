@@ -1,0 +1,11 @@
+AMA NAS Service v0.9.12 deployment notes
+
+1. Back up the existing application source.
+2. Update source files from this package.
+3. Preserve the live .env file without replacement.
+4. Preserve the existing /data directory without replacement.
+5. Rebuild/restart using the established Docker Compose procedure.
+6. Verify /api/health reports v0.9.12.
+7. Open Console Settings > Connections & Security and refresh the inventory. Actual configured values should be visible.
+
+No credential rotation, authentication redesign, or production lockdown is performed by this release.

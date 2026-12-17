@@ -1,0 +1,11 @@
+AMA NAS Service v0.9.39
+
+Parent Device Access Maintenance
+
+- Adds an authenticated Console maintenance endpoint to request a Parent registry/subscription rebuild.
+- Waits for the Parent subscription refresh timestamp to advance before reporting verification.
+- Compares enabled Hubitat-backed NAS endpoint records with Parent authorization and subscription state.
+- Records the operation outcome in Console activity and forwards an operational log message to the Parent.
+- Does not change endpoint enablement, approval, capability selections, or Alexa exposure.
+
+This release preserves the complete v0.9.38 project and dependency lockfile. Runtime validation against the live Hubitat Parent is still required.

@@ -1,0 +1,12 @@
+AMA NAS Service v0.9.40
+2026-12-11
+
+Exposure failure retention and explicit retry
+
+- First-exposure failures are retained as disabled NAS endpoint records with structured failure stage, error code, HTTP status, message, timestamp, and up to ten attempts.
+- Failed first exposures are not silently removed or returned to the Available pool.
+- Previously Alexa-discovered endpoints retain their prior enabled state if a reconfiguration attempt fails; failure details are recorded separately.
+- Batch responses identify per-device failure stage and error code, report retained failure counts, and report zero automatic requeues.
+- Adds POST /api/v1/console/exposure/retry/:hubitatDeviceId for an explicit user-authorized retry reset of retained, never-discovered failures. Activity history is preserved.
+- Parent grant diagnostics are preserved by Parent v0.7.50.
+

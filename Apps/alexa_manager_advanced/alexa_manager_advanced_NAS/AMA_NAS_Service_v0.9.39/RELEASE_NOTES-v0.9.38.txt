@@ -1,0 +1,9 @@
+AMA NAS v0.9.38
+
+- Records every failed Exposure Batch attempt in durable Console activity and telemetry with device, stage, status, and reason.
+- Sends a Hubitat Parent WARN log through the v0.7.49 NAS log bridge for failed device exposure attempts.
+- Removes failed provisional first-exposure registrations after Parent authorization or Alexa AddOrUpdateReport failure, returning the device to the unregistered Discovery/Exposure pool.
+- Preserves endpoints previously observed by Alexa; failed reconfiguration does not delete a previously discovered endpoint.
+- Adds an authenticated, dry-run-first recovery operation for legacy disabled Hubitat endpoints that have never been observed by Alexa.
+- Adds scripts/requeue-disabled-endpoints.js for one-command dry-run or --apply recovery inside the NAS container.
+- Corrects the reported service version to 0.9.38.

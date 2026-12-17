@@ -1,0 +1,11 @@
+AMA NAS Service v0.9.21 — Parent-owned Fan command pipeline
+
+- Implements Alexa Fan identity as a FAN endpoint with Alexa.PowerController on/off behavior.
+- Adds optional Alexa.RangeController Fan.Speed support for Hubitat FanControl devices using standard low, medium-low, medium, medium-high, and high values.
+- Sends Alexa commands to the Hubitat Parent command callback; the NAS no longer invokes Hubitat /device/runmethod directly.
+- Updates the Parent callback contract for Fan power and speed commands.
+- Applies the same dynamic Parent-grant registration, refresh, and verification flow to both single-device and Exposure Batch registration.
+- Changes Exposure Batch authorization to rely on the proven dynamic Parent grant: register endpoints, refresh the Parent registry, verify the dynamic authorization snapshot, and disable any endpoint whose grant is not verified.
+- Keeps existing Switch, Contact Sensor, Motion Sensor, Temperature, and Humidity behavior intact.
+
+Tests: 62 automated tests (see release validation report).

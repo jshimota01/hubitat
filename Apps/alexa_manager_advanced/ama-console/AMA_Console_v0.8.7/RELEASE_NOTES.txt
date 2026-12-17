@@ -1,0 +1,26 @@
+AMA Console v0.8.7 — Embedded version source and NAS exposure status
+
+Version handling:
+- Removed the external console-version.js dependency.
+- Declared AMA_CONSOLE_VERSION once in index.html.
+- Browser document title and visible Console footer now read the embedded version variable.
+- Historical release-note entries remain hardcoded so their original release versions are preserved.
+- The Console is a single-page application with embedded JavaScript and CSS; there are no separate application assets requiring independent cache-busting URLs. The hosting web server should revalidate index.html (Cache-Control: no-cache) when navigating to the Console.
+
+Hubitat Inventory Primary Status:
+- The Hubitat inventory table now joins each Hubitat device to its corresponding Hubitat-backed endpoint in the NAS AMA endpoint inventory (/v1/devices), using the Hubitat device ID.
+- A registered endpoint is displayed as Managed only when the NAS activity record confirms successful Exposure handling, or a subsequent Alexa discovery response confirms the endpoint.
+- A registered but disabled endpoint, or an endpoint whose latest Exposure result is pending Alexa acceptance, is displayed as Attention Required.
+- A registered endpoint without a recorded successful Exposure result is displayed as Not Yet Evaluated.
+- Devices without an AMA endpoint continue through the existing preparation, discovery eligibility, and exclusion status rules.
+- If the NAS AMA endpoint inventory cannot be read, otherwise eligible devices display Not Yet Evaluated rather than being incorrectly labeled Available.
+- The table joins the existing NAS endpoint registry with the existing NAS Console activity snapshot during normal inventory loading, explicit Hubitat inventory refresh, and after the Exposure batch completes. No periodic polling was added.
+- The status table does not create or modify exposure state; the Exposure workflow remains the only place that changes exposure.
+
+Scope:
+- Console-only change. NAS service and Hubitat Parent are unchanged.
+- No unrelated workflow, policy, capability, or layout changes intended.
+
+Validation:
+- JavaScript syntax check and focused status-mapping checks performed before packaging.
+- Live NAS data, browser rendering, and post-exposure behavior require validation in the deployed environment.

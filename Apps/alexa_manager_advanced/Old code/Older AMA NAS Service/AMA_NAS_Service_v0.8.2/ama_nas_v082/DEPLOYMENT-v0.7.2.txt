@@ -1,0 +1,58 @@
+Alexa Manager Advanced NAS v0.7.2 — corrected build package
+
+This is a corrected overlay update for the existing AMA directory:
+/volume1/docker/alexa-manager-advanced
+
+Extract the ZIP into that directory, allowing it to overwrite:
+- Dockerfile
+- package.json
+- package-lock.json
+- CHANGELOG.md
+- DEPLOYMENT-v0.7.2.txt
+
+It also adds:
+- scripts/patch-alexa-cookie-proxy.js
+
+IMPORTANT BUILD FIX:
+The Dockerfile now copies scripts/ into /app/scripts BEFORE running npm install.
+That is required because npm install invokes the package.json postinstall script.
+The previous v0.7.2 package omitted this Dockerfile change, causing the build failure.
+
+Do not delete or replace:
+- .env
+- data/
+- docker-compose.yml
+- src/
+- test/
+- any other existing runtime configuration
+
+Deploy using the established commands:
+
+cd /volume1/docker/alexa-manager-advanced
+
+sudo docker compose down
+sudo docker compose build --no-cache
+sudo docker compose up -d
+
+echo
+sudo docker compose ps
+
+echo
+curl -s http://192.168.1.23:4100/api/health
+
+echo
+sudo docker compose logs --tail=30
+
+The build must complete successfully before running docker compose up -d.
+If the build fails, do not run up -d; the old image would otherwise be started.
+
+After a successful build and startup, verify the patch:
+
+sudo docker compose exec -T alexa-manager-advanced sh -c "grep -n -A14 'AMA: remove Amazon CSP upgrade-insecure-requests' node_modules/alexa-cookie2/lib/proxy.js"
+
+Then retry Amazon login using the existing AMA login workflow.
+The proxy URL remains:
+http://192.168.1.23:3456
+
+This update does not include or replace persistent data, .env, Docker Compose,
+Hubitat files, Echos Speak, Amazon session data, or inventory data.

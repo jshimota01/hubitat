@@ -1,0 +1,15 @@
+AMA NAS Service v0.9.24 — Complete Hubitat capability inventory
+
+Hubitat inventory refresh now retrieves two complementary local Hubitat datasets:
+1. `/hub2/devicesList` for the complete device tree, identity, and parent/child relationships.
+2. `/device/listWithCapabilities/json` for the Hubitat capability declarations and device IDs.
+
+The NAS joins the two datasets by stable Hubitat device ID before saving the inventory snapshot. This supplies current capability declarations to the Console Intelligence matrix and Device Management without depending on an older Parent capability snapshot.
+
+Both source requests must succeed for a new inventory snapshot to be saved. If either request fails, the existing complete snapshot is retained and the existing inventory refresh API returns it with `stale: true` when a cached snapshot exists. Partial data is never presented as a fresh complete inventory.
+
+The capability-list URL is derived from the configured `HUBITAT_DEVICES_URL` host. An optional `HUBITAT_CAPABILITIES_URL` environment override is supported, but is not required for the normal Hubitat configuration.
+
+No changes to AMA endpoint registration, Alexa discovery reports, Exposure, Parent authorization, or the Hubitat Parent app.
+
+Runtime safety: the deployment package excludes `.env` and `data/`. Preserve the live `.env` file and entire `data/` directory, including Amazon authentication, Event Gateway grant state, AMA inventory, Console settings, Parent registration, and activity history.

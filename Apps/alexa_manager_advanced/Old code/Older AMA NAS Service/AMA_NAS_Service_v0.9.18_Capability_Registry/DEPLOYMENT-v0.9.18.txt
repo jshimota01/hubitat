@@ -1,0 +1,5 @@
+AMA NAS Service v0.9.18 deployment
+
+Deploy the service code using the existing safe package update procedure. Preserve the live .env file and the entire data/ directory. Do not replace Amazon authentication state or persisted inventory. Rebuild/recreate the container using the existing deployment workflow.
+
+New endpoint: GET /api/v1/capabilities/registry (API key required). Capability Done milestones are stored in the existing console-settings.json under data/.

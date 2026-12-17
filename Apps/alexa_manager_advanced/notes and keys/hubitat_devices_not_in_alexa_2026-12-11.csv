@@ -1,0 +1,105 @@
+Wanted,Hubitat ID,Hubitat Name,Hubitat Label,Room,Driver,Capabilities,NAS Registry Status,NAS Friendly Name
+x,1008,Virtual Alexa Mode - Awake Switch,Alexa Mode - Awake,Virtual,Virtual Presence Contact and Switch,"Actuator, Initialize, Switch, ContactSensor, Sensor, PresenceSensor",No NAS endpoint record,
+x,649,Virtual Alexa Mode - Home Switch,Alexa Mode - Home,Virtual,Virtual Presence Contact and Switch,"Actuator, Initialize, Switch, ContactSensor, Sensor, PresenceSensor",No NAS endpoint record,
+x,1025,Virtual Alexa Mode Voice Source Switch,Alexa Mode - Voice Source,Virtual,Virtual Switch,"Switch, Refresh",Present - disabled,Alexa Mode - Voice Source
+x,964,Downstairs THIPL Room State Device,Downstairs THIPL Aggregator,Downstairs,Virtual THIPL Room State Aggregator Driver,"RelativeHumidityMeasurement, PowerMeter, IlluminanceMeasurement, Light, TemperatureMeasurement",Present - disabled,Downstairs THIPL Aggregator
+x,394,Entryway Jasco Light Switch,Entryway Light,Entryway,Jasco/GE 43078 Switch w/Power Meter Driver (Custom),"Configuration, Actuator, Refresh, PowerMeter, EnergyMeter, Switch, Sensor",Present - disabled,Entryway Light
+x,1102,Front Porch Kasa Switch,Front Porch Switch,Front Porch,Kasa-TPLink KS200,"Configuration, Actuator, Refresh, Switch",Present - disabled,Front Porch Switch
+x,974,Front Porch THIPL Room State Device,Front Porch THIPL Aggregator,Front Porch,Virtual THIPL Room State Aggregator Driver,"RelativeHumidityMeasurement, PowerMeter, IlluminanceMeasurement, Light, TemperatureMeasurement",Present - disabled,Front Porch THIPL Aggregator
+x,1041,Garage Third Reality Motion Sensor,Garage Motion,Garage,Third Reality Motion Sensor (Custom),"MotionSensor, Configuration, Refresh, Battery, Sensor",Present - disabled,Garage Motion
+x,1106,Garage Kasa Overhead Light Switch,Garage Overhead Light Switch,Garage,Kasa-TPLink KS200,"Configuration, Actuator, Refresh, Switch",Present - disabled,Garage Overhead Light Switch
+x,1108,Guest Bathroom Kasa Overhead Switch,Guest Bathroom Overhead Switch,Guest Bathroom,Kasa-TPLink KS200,"Configuration, Actuator, Refresh, Switch",Present - disabled,Guest Bathroom Overhead Switch
+x,383,Hallway Jasco 3-Way Light Switch,Hallway 3-Way Light,Hallway,Jasco/GE 43078 Switch w/Power Meter Driver (Custom),"Configuration, Actuator, Refresh, PowerMeter, EnergyMeter, Switch, Sensor",Present - disabled,Hallway 3-Way Light
+x,967,House THIPL Room State Device,House THIPL Aggregator,House,Virtual THIPL Room State Aggregator Driver,"RelativeHumidityMeasurement, PowerMeter, IlluminanceMeasurement, Light, TemperatureMeasurement",Present - disabled,House THIPL Aggregator
+x,216,Virtual iLife v5sPlus Vacuum Switch,ILife Vacuum,Virtual,Virtual Inverse-able Switch w-autoOff and Toggle,"Actuator, Switch, Initialize",Present - disabled,ILife Vacuum
+x,1104,Laundry Room Kasa Ceiling Switch,Laundry Room Ceiling Switch,Laundry Room,Kasa-TPLink KS200,"Configuration, Actuator, Refresh, Switch",Present - disabled,Laundry Room Ceiling Switch
+x,1105,Living Room BkCase Kasa Outlet Switch,Living Room BkCase Outlet Switch,Living Room,Kasa-TPLink KS200,"Configuration, Actuator, Refresh, Switch",Present - disabled,Living Room BkCase Outlet Switch
+x,14,Office Third Reality Torche Light Outlet,Office Torche Light,Office,Third Reality Plug w/Power Meter Support (Custom),"Configuration, Actuator, VoltageMeasurement, CurrentMeter, Refresh, PowerMeter, EnergyMeter, Outlet, Switch, Sensor",Present - disabled,Office Torche Light
+x,976,Outside THIPL Room State Device,Outside THIPL Aggregator,Outside,Virtual THIPL Room State Aggregator Driver,"RelativeHumidityMeasurement, PowerMeter, IlluminanceMeasurement, Light, TemperatureMeasurement",Present - disabled,Outside THIPL Aggregator
+x,1107,Patio Kasa Light Switch,Patio Light Switch,Patio,Kasa-TPLink KS200,"Configuration, Actuator, Refresh, Switch",Present - disabled,Patio Light Switch
+x,975,Patio THIPL Room State Device,Patio THIPL Aggregator,Patio,Virtual THIPL Room State Aggregator Driver,"RelativeHumidityMeasurement, PowerMeter, IlluminanceMeasurement, Light, TemperatureMeasurement",Present - disabled,Patio THIPL Aggregator
+x,965,Stairwell THIPL Room State Device,Stairwell THIPL Aggregator,Stairwell,Virtual THIPL Room State Aggregator Driver,"RelativeHumidityMeasurement, PowerMeter, IlluminanceMeasurement, Light, TemperatureMeasurement",Present - disabled,Stairwell THIPL Aggregator
+x,966,Upstairs THIPL Room State Device,Upstairs THIPL Aggregator,Upstairs,Virtual THIPL Room State Aggregator Driver,"RelativeHumidityMeasurement, PowerMeter, IlluminanceMeasurement, Light, TemperatureMeasurement",Present - disabled,Upstairs THIPL Aggregator
+,217,Virtual AirNow Air Quality Index Tile Device,AirNow AQI Tile,Virtual,Air Quality from AirNow Custom,"Refresh, AirQuality, Polling, Sensor",No NAS endpoint record,
+,650,,All Fans Group,Virtual,Group Switch,"Actuator, Switch",No NAS endpoint record,
+,633,,All Lights Except Porch Group,Virtual,Group Dimmer,"Actuator, ChangeLevel, SwitchLevel, Switch",No NAS endpoint record,
+,53,,All Lights Group,Virtual,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,203,All Outlets Group,All Outlets,Virtual,Group Switch,"Actuator, Switch",No NAS endpoint record,
+,1088,,All Over (WHA),House,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,682,Virtual Astro-Meteor Seasons Tile Device,Astro-Meteor Seasons Tile,Virtual,Astronomical & Meteorological Seasons,"Actuator, Refresh, Initialize",No NAS endpoint record,
+,1081,Bathroom Echo Dot Gen 5,Bathroom Echo,Bathroom,Echos Speak Device W/Sensors,"MotionSensor, Actuator, Refresh, AudioVolume, SwitchLevel, TemperatureMeasurement, Sensor, SpeechSynthesis",No NAS endpoint record,
+,318,,Bathroom Group,Bathroom,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,1099,,Bathroom Test Group,,Group Dimmer,"Actuator, ChangeLevel, SwitchLevel, Switch",No NAS endpoint record,
+,681,Virtual Battery Monitor 2.0 Tile Device,Battery Monitor 2.0 Tile,Virtual,Notification Tile (Custom),"Configuration, Notification, Momentary",No NAS endpoint record,
+,1080,Bedroom Echo Dot w/Clock Gen 5,Bedroom Echo w/Clock,Bedroom,Echos Speak Device W/Sensors,"MotionSensor, Actuator, Refresh, AudioVolume, SwitchLevel, TemperatureMeasurement, Sensor, SpeechSynthesis",No NAS endpoint record,
+,182,Bedroom Third Reality Heating Pad (Left) Outlet,Bedroom Heating Pad (Left),Bedroom,Third Reality Plug w/Power Meter Support (Custom),"Configuration, Actuator, VoltageMeasurement, CurrentMeter, Refresh, PowerMeter, EnergyMeter, Outlet, Switch, Sensor",No NAS endpoint record,
+,185,Bedroom Third Reality Heating Pad (Right) Outlet,Bedroom Heating Pad (Right),Bedroom,Third Reality Plug w/Power Meter Support (Custom),"Configuration, Actuator, VoltageMeasurement, CurrentMeter, Refresh, PowerMeter, EnergyMeter, Outlet, Switch, Sensor",No NAS endpoint record,
+,52,,Bedroom Lights Group,Bedroom,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,677,Virtual Daily Device Cycle Tile Device,Daily Device Cycle Tile,Virtual,Notification Tile (Custom),"Configuration, Notification, Momentary",No NAS endpoint record,
+,21,Virtual Date & Time Parser Storage Device,Date & Time Parser Storage,Virtual,Date & Time Parser,"Configuration, Actuator, Refresh",No NAS endpoint record,
+,1079,Dining Room Echo Dot Gen 3,Dining Room Echo,Dining Room,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,1086,,Downstairs (WHA),Downstairs,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,1071,Echos Speak Server Status Tile,Echos Speak Server Status,Virtual,Echos Speak Server Status Tile Driver,"Actuator, Refresh, Sensor",No NAS endpoint record,
+,1087,,Everywhere (WHA),House,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,593,,File Manager+,Virtual,File Manager+ Device,Refresh,No NAS endpoint record,
+,439,Virtual Simple Garage Door Controller,Garage Door Controller,Virtual,Virtual Simple Garage Door Controller (Custom),"Configuration, Actuator, GarageDoorControl, Refresh",No NAS endpoint record,
+,1076,Garage Echo Dot Gen 3,Garage Echo,Garage,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,386,,Garage Lights Group,Garage,Group Switch,"Actuator, Switch",No NAS endpoint record,
+,444,Virtual GDO Controller Switch,GDO Controller,Virtual,Virtual Switch,"Switch, Refresh",No NAS endpoint record,
+,437,Garage Door Sonoff Trigger Relay Device,GDO Trigger Relay,Garage,Sonoff GDO Trigger Relay Driver,"Configuration, Actuator, Refresh, Switch",No NAS endpoint record,
+,471,Guest Bathroom Lights Group,Guest Bath Lights Group,Guest Bathroom,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,1078,"Guest Bathroom Echo Show 8"" Gen 1",Guest Bathroom Echo Show,Guest Bathroom,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,1082,Guest Bedroom Echo Dot Gen 5,Guest Bedroom Echo,Guest Bedroom,Echos Speak Device W/Sensors,"MotionSensor, Actuator, Refresh, AudioVolume, SwitchLevel, TemperatureMeasurement, Sensor, SpeechSynthesis",No NAS endpoint record,
+,385,Hallway Group,Hallway,Hallway,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,384,Hallway Lights Group,Hallway Lights,Hallway,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,939,Virtual Influx Backlog & Counter Notification Tile Device,Influx Backlog & Counter Tile,Virtual,Notification Tile (Custom),"Configuration, Notification, Momentary",No NAS endpoint record,
+,1089,"Kitchen Echo Show 11"" Gen 1",Kitchen Echo Show,Kitchen,Echos Speak Device W/Sensors,"MotionSensor, Actuator, Refresh, AudioVolume, SwitchLevel, TemperatureMeasurement, Sensor, SpeechSynthesis",No NAS endpoint record,
+,152,,Kitchen Lights Group,Kitchen,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,583,,Laundry Room Group,Laundry Room,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,1077,Living Room Echo Dot Gen 3,Living Room Echo,Living Room,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,641,,Living Room Group,Living Room,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,640,Living Room Lights Group,Living Room Lights,Living Room,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,984,MEM Tile Device,MEM - Living Room Tile,Virtual,MEM Dashboard Tile,Sensor,No NAS endpoint record,
+,11,Mobile Pixel 9 Presence Sensor,Mobile Pixel 9 Presence,Office,Mobile App Device,"Notification, Sensor, PresenceSensor",No NAS endpoint record,
+,64,Virtual Mode - Awake Switch,Mode - Awake,Virtual,Virtual Presence Contact and Switch,"Actuator, Initialize, Switch, ContactSensor, Sensor, PresenceSensor",No NAS endpoint record,
+,62,Virtual Mode - Away Switch,Mode - Away,Virtual,Virtual Presence Contact and Switch,"Actuator, Initialize, Switch, ContactSensor, Sensor, PresenceSensor",No NAS endpoint record,
+,58,Virtual Mode - Day Switch,Mode - Day,Virtual,Virtual Inverse-able Switch w-autoOff and Toggle,"Actuator, Switch, Initialize",No NAS endpoint record,
+,56,Virtual Mode - Early Morning Switch,Mode - Early Morning,Virtual,Virtual Inverse-able Switch w-autoOff and Toggle,"Actuator, Switch, Initialize",No NAS endpoint record,
+,59,Virtual Mode - Evening Switch,Mode - Evening,Virtual,Virtual Inverse-able Switch w-autoOff and Toggle,"Actuator, Switch, Initialize",No NAS endpoint record,
+,63,Virtual Mode - Home Switch,Mode - Home,Virtual,Virtual Presence Contact and Switch,"Actuator, Initialize, Switch, ContactSensor, Sensor, PresenceSensor",No NAS endpoint record,
+,60,Virtual Mode - Late Evening Switch,Mode - Late Evening,Virtual,Virtual Inverse-able Switch w-autoOff and Toggle,"Actuator, Switch, Initialize",No NAS endpoint record,
+,57,Virtual Mode - Morning Switch,Mode - Morning,Virtual,Virtual Inverse-able Switch w-autoOff and Toggle,"Actuator, Switch, Initialize",No NAS endpoint record,
+,61,Virtual Mode - Sleeping Switch,Mode - Sleeping,Virtual,Virtual Presence Contact and Switch,"Actuator, Initialize, Switch, ContactSensor, Sensor, PresenceSensor",No NAS endpoint record,
+,676,Virtual Mode - Wee Hours Switch,Mode - Wee Hours,Virtual,Virtual Inverse-able Switch w-autoOff and Toggle,"Actuator, Switch, Initialize",No NAS endpoint record,
+,1024,Mode Status & State Tracker Tile Device,Mode Status Tracker Tile,Virtual,Virtual Mode Status & State Tracker Tile Driver,"Configuration, Actuator, Refresh, Sensor",No NAS endpoint record,
+,54,Virtual Multibutton Plate Tile Device,Multibutton Plate Tile,Virtual,Virtual Button,"HoldableButton, PushableButton, DoubleTapableButton, ReleasableButton",No NAS endpoint record,
+,49,Virtual Notifications Tile Device,Notifications Tile,Virtual,Notification Tile (Custom),"Configuration, Notification, Momentary",No NAS endpoint record,
+,1083,,Office (WHA),Office,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,1075,Office Echo Dot Left w/Clock Gen 5,Office Echo Left w/Clock,Office,Echos Speak Device W/Sensors,"MotionSensor, Actuator, Refresh, AudioVolume, SwitchLevel, TemperatureMeasurement, Sensor, SpeechSynthesis",No NAS endpoint record,
+,1074,Office Echo Dot Right Gen 3,Office Echo Right,Office,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,146,Office Hubitat C7 Dundee-Home Hub,Office Hubitat Hub,Office,Hub Information Driver v3,"Configuration, Actuator, Refresh, URL, Initialize, TemperatureMeasurement, Sensor",No NAS endpoint record,
+,42,Office Lights Group,Office Lights,Office,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,224,Virtual OWM Air Quality Index Tile Device,OpenWeatherMap AQI Tile,Virtual,OpenWeatherMap-Air Quality-custom,"Refresh, AirQuality, Polling, Sensor",No NAS endpoint record,
+,909,Virtual OWM 2.0 Weather Storage Device,OWM 2.0 Weather Storage,Virtual,OpenWeatherMap Multi-API Weather Driver,"RelativeHumidityMeasurement, Refresh, PressureMeasurement, IlluminanceMeasurement, UltravioletIndex, Initialize, TemperatureMeasurement, Sensor",No NAS endpoint record,
+,404,OwnTracks - Jim,OwnTracks - Jim Presence,Virtual,OwnTracks Driver,"Actuator, Battery, Switch, PresenceSensor",No NAS endpoint record,
+,281,,Patio Group,Patio,Group Switch,"Actuator, Switch",No NAS endpoint record,
+,260,,Patio Light Group,Patio,Group Bulb Dimmer-2.1,"Actuator, ColorTemperature, ColorMode, ColorControl, ChangeLevel, SwitchLevel, Light, Switch",No NAS endpoint record,
+,282,Patio Outlet Group,Patio Outlet,Patio,Group Switch,"Actuator, Switch",No NAS endpoint record,
+,647,POE Outlets Group,POE Outlets,Virtual,Group Switch,"Actuator, Switch",No NAS endpoint record,
+,457,Virtual Remote Builder Storage Device 1,Remote Builder Storage 1,Virtual,Remote Builder Storage Driver,"Variable, Refresh",No NAS endpoint record,
+,519,Virtual Remote Builder Storage Device 2,Remote Builder Storage 2,Virtual,Remote Builder Storage Driver,"Variable, Refresh",No NAS endpoint record,
+,1007,Virtual State /Mode Recheck Trigger Device,State / Mode Recheck Trigger,Virtual,Virtual Inverse-able Switch w-autoOff and Toggle,"Actuator, Switch, Initialize",No NAS endpoint record,
+,458,Virtual Sun Notification Storage Device,Sun Notification Storage,Virtual,Notification Tile (Custom),"Configuration, Notification, Momentary",No NAS endpoint record,
+,221,Virtual Tile Builder Storage Device 1,Tile Builder Storage 1,Virtual,Tile Builder Storage Driver,Refresh,No NAS endpoint record,
+,246,Virtual Tile Builder Storage Device 2,Tile Builder Storage 2,Virtual,Tile Builder Storage Driver,Refresh,No NAS endpoint record,
+,249,Virtual Tile Builder Storage Device 3,Tile Builder Storage 3,Virtual,Tile Builder Storage Driver,Refresh,No NAS endpoint record,
+,312,Virtual Twilight Parser Storage Device,Twilight Parser Storage,Virtual,Twilight Parser Driver,"Refresh, Polling, IlluminanceMeasurement, Sensor",No NAS endpoint record,
+,1085,,Upstairs (WHA),Upstairs,Echos Speak Device Standard,"Actuator, Refresh, SwitchLevel, Sensor, SpeechSynthesis, AudioVolume",No NAS endpoint record,
+,1097,Virtual HTML Test Tile Driver,Virtual HTML Test Tile,Virtual,Virtual HTML Test Tile Driver,"Actuator, Refresh, Sensor",No NAS endpoint record,
+,1049,WakeOnLan Win10 (Custom),WOL - Titbeast2,Office,WakeOnLan Win10 (Custom),"Configuration, Actuator, Refresh, Switch, Momentary, PushableButton",No NAS endpoint record,
+,824,,Zigbee Map Helper,Virtual,Zigbee Map Helper,Actuator,No NAS endpoint record,
+,1090,,ZMA - Bathroom Motion,Bathroom,Zone Motion Advanced Child Device,"MotionSensor, Configuration, Actuator, Refresh, Initialize, Sensor",No NAS endpoint record,
+,1091,,ZMA - Guest Bath Motion,Guest Bathroom,Zone Motion Advanced Child Device,"MotionSensor, Configuration, Actuator, Refresh, Initialize, Sensor",No NAS endpoint record,
+,1095,,ZMA - Kitchen Motion,Kitchen,Zone Motion Advanced Child Device,"MotionSensor, Configuration, Actuator, Refresh, Initialize, Sensor",No NAS endpoint record,
+,1093,,ZMA - Office Motion,Office,Zone Motion Advanced Child Device,"MotionSensor, Configuration, Actuator, Refresh, Initialize, Sensor",No NAS endpoint record,
+,1094,,ZMA - Stairwell Motion,Stairwell,Zone Motion Advanced Child Device,"MotionSensor, Configuration, Actuator, Refresh, Initialize, Sensor",No NAS endpoint record,

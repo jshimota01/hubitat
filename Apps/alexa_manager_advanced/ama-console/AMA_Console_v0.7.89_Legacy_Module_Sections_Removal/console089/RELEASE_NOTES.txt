@@ -1,0 +1,5 @@
+AMA Console v0.7.89 — Legacy Module Sections Removed
+
+This release permanently removes the legacy child-app/module status UI from both Control Center Overview and Control Center Health. There is no module count, installed/retired badge, legacy child-app list, or related status logic. Core connection tests and device/inventory workflows are unchanged.
+
+Console-only update. Does not modify NAS service code, .env, data/, Amazon authentication state, Hubitat Parent, or persisted inventory.

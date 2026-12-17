@@ -1,0 +1,23 @@
+AMA NAS SERVICE v0.9.3 — DEPLOYMENT
+
+BASELINE
+- Built from the complete user-supplied November 26 backup, AMA NAS v0.8.7.
+- AMA NAS v0.8.8 Contact Sensor package was discarded and is not used.
+
+DEPLOY
+1. Back up the current NAS source folder as a normal rollback copy.
+2. Extract this package and copy its source files/folders into the existing `/volume1/docker/alexa-manager-advanced` directory, replacing matching source files.
+3. PRESERVE the existing `.env` file and the entire existing `data/` directory. Neither is included in this source archive.
+4. Preserve the current Docker network/IP binding in `docker-compose.yml` if your live values differ from the included configuration. The included source config retains the current 192.168.1.23 binding and ports.
+5. From the existing service directory, rebuild and restart the current service using the established Docker Compose deployment process.
+6. Confirm `/api/health` reports version `0.9.3`.
+7. Confirm the Parent registration remains present and that `/api/v1/console/settings` can be read by the Console. The settings document is created under the existing `data/` mount on first save.
+
+IMPORTANT
+- Do not copy a packaged `data/` folder over the live folder; no runtime data is included here.
+- Do not replace `.env` with `.env.example`.
+- Existing Amazon session, OAuth data, endpoint records, Amazon inventory, Hubitat inventory, relationships, Console snapshots/activity, and integration health remain in the live data directory.
+- This release does not advertise proactive sensor ChangeReports yet. Contact/Motion/Temperature/Humidity support is through discovery and ReportState.
+
+ROLLBACK
+Restore the backed-up source files (and the prior package manifest/config if changed) without restoring or replacing the live `.env` or `data/` directory. Rebuild/restart the container.

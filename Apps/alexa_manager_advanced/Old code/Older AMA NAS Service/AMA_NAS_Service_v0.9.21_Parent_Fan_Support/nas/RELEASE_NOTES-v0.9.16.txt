@@ -1,0 +1,23 @@
+AMA NAS Service v0.9.16 — Alexa Connection Diagnostics
+
+Diagnostic-only release based on v0.9.15. No exposure, inventory, account-linking,
+Alexa directive, or Hubitat command behavior is intentionally changed.
+
+Adds focused, credential-safe diagnostics for:
+- Alexa directive requests arriving at the NAS, including API-key gate rejection.
+- Directive namespace/name, payload version, bearer-token presence (never token value),
+  handler response name, Alexa error type, discovery endpoint count, and duration.
+- Exceptions thrown while processing Alexa directives.
+- Control Center cache-status and live-snapshot requests, response composition,
+  Parent registration availability, discovery counts, and snapshot fallback failures.
+- HTTP status and duration for the two Control Center status routes and Alexa directive route.
+
+Diagnostics use the existing logger and LOG_LEVEL setting. Set LOG_LEVEL=debug in the
+existing .env to see request/response tracing and detailed Control Center status data.
+
+Important: API-key values, OAuth tokens, Alexa bearer tokens, authorization codes,
+request bodies, and device names are not logged.
+
+This release is intended to identify whether the Alexa relay reaches the NAS, whether
+NAS API-key authentication accepts it, whether the directive handler is invoked, and
+whether the Control Center is polling cache status or live Parent snapshot status.

@@ -1,0 +1,1 @@
+AMA Console v0.7.91 — extract index.html and console-version.js into the existing Console web root, replacing those files. Requires AMA NAS v0.9.14 for the Step 4B Expose to Alexa operation. No Parent update is included.

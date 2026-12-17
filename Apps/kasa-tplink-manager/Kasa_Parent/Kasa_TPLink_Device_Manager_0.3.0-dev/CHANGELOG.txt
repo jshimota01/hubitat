@@ -1,0 +1,25 @@
+Kasa-TPLink Device Manager — Development Changelog
+
+0.3.0-dev — 2026-12-03
+- Established application name Kasa-TPLink Device Manager.
+- Adopted private-use, all-rights-reserved project notice.
+- Discovery page now renders stored state and does not initiate discovery.
+- Added explicit Discover Devices button handler.
+- Discovery initializes result inventory once per explicit run.
+- Added selected existing-Hubitat-device comparison and three inventory statuses.
+- Retains unsupported KLAP device responses and non-dimming capability results.
+- Added local verification indicator for successful XOR sysinfo / KLAP data paths.
+- No cloud service calls or cloud-control paths added.
+- No device addition, adoption, migration, or driver code included in this milestone.
+
+0.2.3-dev — 2026-12-03
+- Logging wrappers accept Object messages to handle structured diagnostics.
+
+0.2.2-dev — 2026-12-03
+- Removed generated internal library-marker annotations; no executable changes.
+
+0.2.1-dev — 2026-12-03
+- Restored XOR and secure/KLAP discovery command builders.
+
+0.2.0-dev — 2026-12-03
+- Rebuilt application UI on the supplied app_master_template architecture.

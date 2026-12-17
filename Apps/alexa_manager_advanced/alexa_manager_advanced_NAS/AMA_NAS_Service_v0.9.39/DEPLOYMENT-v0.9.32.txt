@@ -1,0 +1,10 @@
+AMA NAS Service v0.9.32 — Deployment
+
+1. Back up the current AMA source and retain the existing .env and mounted data/ directory.
+2. Replace the application source with the contents of AMA_NAS_v0.9.32_source.zip. Do not replace .env, data/, or node_modules/.
+3. Rebuild/restart the existing container using the established Docker Compose workflow.
+4. Confirm /health reports version 0.9.32 and status ok.
+5. Confirm the Parent reconnects and refreshes its NAS-managed endpoint subscriptions.
+6. Existing exposed endpoints remain registered. Button endpoints will receive their SimpleEventSource instances on the next Alexa discovery/AddOrUpdateReport.
+
+No account credentials, .env values, or persisted data are included in the source archive.

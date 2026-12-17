@@ -1,0 +1,14 @@
+AMA NAS Service v0.9.40 deployment
+
+1. Back up the existing project directory and persistent data before deployment.
+2. Extract the complete package over the existing project structure, preserving the live .env and data directory. Do not replace production credentials or persistent data with package copies.
+3. From /volume1/docker/alexa-manager-advanced run:
+   sudo docker compose down
+   sudo docker compose build --no-cache
+   sudo docker compose up -d
+4. Verify: curl -fsS http://192.168.1.23:4100/api/health
+5. Confirm the response reports version 0.9.40 and status ok.
+6. Install Console v0.8.38 and Parent v0.7.50 as their separate deliverables.
+7. Review retained exposure failures in Console Step 3B; use the explicit retry-reset action only after reviewing the failure.
+
+The package preserves the full project structure. The deployment must preserve the live .env and data directory.

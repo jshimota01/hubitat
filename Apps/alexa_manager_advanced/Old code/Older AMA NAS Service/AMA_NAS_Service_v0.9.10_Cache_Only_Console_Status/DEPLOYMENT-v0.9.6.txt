@@ -1,0 +1,10 @@
+AMA NAS SERVICE v0.9.6 DEPLOYMENT
+
+1. Back up the existing AMA service directory and runtime data directory.
+2. Extract the v0.9.6 release into the service project directory, replacing source files.
+3. Preserve the existing `.env` and `data/` directory.
+4. Run: docker compose build --no-cache
+5. Run: docker compose up -d
+6. Check: curl http://127.0.0.1:4000/api/health
+7. Confirm the returned service version is 0.9.6.
+8. Deploy the matching Console v0.7.51 package separately.

@@ -1,0 +1,21 @@
+AMA NAS SERVICE v0.8.4 — DIRECT HUBITAT INVENTORY
+
+WHAT CHANGES
+- NAS retrieves the complete Hubitat inventory directly from http://192.168.1.36/hub2/devicesList.
+- New authenticated routes: GET /api/v1/hubitat/inventory and POST /api/v1/hubitat/inventory/refresh.
+- Device-list responses are normalized for AMA while retaining raw Hubitat data fields, nested children, and optional room metadata.
+- The last successful inventory is persisted in data/hubitat-inventory.json. A failed live refresh returns the cached inventory marked stale; it never replaces good data with an empty response.
+- Existing Parent snapshot, Parent registration, scan compatibility, Amazon, OAuth, InfluxDB, and telemetry routes remain in place.
+
+DEPLOYMENT
+1. Back up the current AMA service source and the entire data directory.
+2. Deploy this source over the existing AMA NAS service source tree.
+3. Preserve the live .env and entire data/ directory. Do not replace API keys, Amazon session/OAuth data, device registry data, or existing Console state.
+4. The default Hubitat endpoint is the confirmed LAN address above. Optionally set HUBITAT_DEVICES_URL in the existing .env if the address changes; do not replace other .env entries.
+5. Rebuild/restart only the existing AMA Docker Compose project. Do not modify Echos Speak.
+6. Confirm GET /api/health reports version 0.8.4.
+7. Confirm GET /api/v1/hubitat/inventory returns 202 devices and `stale:false`.
+8. Open http://myama/ and verify the HUBITAT DEVICES metric shows the post-Stage-1 count, the exclusion card shows the full found/excluded counts, and the Device Inventory lists devices remaining after Stage 1 and Stage 2.
+
+ROLLBACK
+Restore the previous service source and Console index.html from the matching prior release ZIPs. Keep .env and data/ untouched. The new inventory file is additive and can remain in data/ during rollback.

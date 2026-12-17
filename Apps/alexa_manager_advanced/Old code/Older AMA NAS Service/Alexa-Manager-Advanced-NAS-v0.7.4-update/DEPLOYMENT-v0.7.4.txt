@@ -1,0 +1,17 @@
+AMA NAS v0.7.4 SOURCE OVERLAY
+
+This is an overlay update for the existing AMA NAS installation.
+Extract the archive into the existing ama_nas_work application directory and allow the files to merge/overwrite.
+
+Included changes:
+- Alexa Smart Home discovery requests are now recorded per enabled AMA endpoint.
+- The authenticated GET /api/v1/devices registry returns lastAlexaDiscoveryAt and alexaDiscoveryResponseCount.
+- Discovery remains available if the optional audit write fails.
+
+IMPORTANT:
+- Preserve the existing .env file.
+- Preserve the existing data directory and its JSON files (Amazon session, inventory, device registry, OAuth store).
+- Do not replace the entire application directory with a clean copy.
+- Rebuild/restart the existing container using the current deployment procedure after applying the overlay.
+
+The discovery observation proves that Alexa invoked the AMA skill's discovery handler and the endpoint was returned. It is not, by itself, proof that Alexa retained the endpoint. The separately refreshed Amazon household inventory remains the confirmation of endpoint presence and skill ownership.

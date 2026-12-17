@@ -1,0 +1,14 @@
+Device Name,Model Label,IP Address,Assigned Protocol,Capability Class,Firmware,Assignment Confidence,Basis / Notes
+Guest Bathroom Kasa HS220,HS220,192.168.1.53,KLAP,Dimmer,2.4.2a,Confirmed,Screenshot device details
+hs220 Washroom Dimmer Switch,HS220,192.168.1.39,KLAP,Dimmer,2.4.2a,Assumed,Same reported model family as confirmed KLAP dimmers
+hs220 Diningroom Dimmer Light Switch,HS220,192.168.1.56,KLAP,Dimmer,2.4.2a,Confirmed,"Screenshot reports KLAP, SMART.KASASWITCH, Dimmer, 2.4.2a"
+ks200.LR BkCase Outlet Switch,KS200,192.168.1.51,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception
+ks220 Kitchen Dimmer Switch,KS220,192.168.1.25,KLAP,Dimmer,Unknown,Assumed,Grouped with newer dimmer family; confirm during first contact
+ks200 Patio Light Switch,KS200,192.168.1.54,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception
+ks200 Front Porch Lights Switch,KS200,192.168.1.21,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception
+ks200.Garage Overhead Light Switch,KS200,192.168.1.52,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception
+ks200 Guest Bath Overhead Light Switch,KS200,192.168.1.41,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception
+ks200 Guest Bath Overhead Fan Switch,KS200,192.168.1.42,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception
+ks200 Bathroom Vanity Switch,KS200,192.168.1.43,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception
+ks200 Washroom Fan Switch,KS200,192.168.1.45,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception
+ks200.Washroom Overhead Light Switch,KS200,192.168.1.46,Legacy XOR/UDP,Switch,Unknown,Assumed,KS200 family assigned legacy path pending exception

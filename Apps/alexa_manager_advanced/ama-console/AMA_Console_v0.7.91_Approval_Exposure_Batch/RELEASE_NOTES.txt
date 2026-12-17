@@ -1,0 +1,7 @@
+AMA Console v0.7.91
+
+Step 4A now has explicit approval checkboxes for all candidates without a red Hard Stop. Checked approvals are persisted to AMA NAS. Step 4B is renamed Exposure Batch and displays only approved devices with Alexa name, primary type, room, and Alexa Group. Expose to Alexa submits the full accumulated configuration to the NAS batch endpoint.
+
+Connections & Security retains the useful line-by-line credential list, full .env list, connection endpoints, and persistent configuration/data locations. The Environment Status/SET column is removed. Transient runtime token/session/callback records are omitted from the credential list.
+
+Requires AMA NAS v0.9.14 for batch exposure execution.

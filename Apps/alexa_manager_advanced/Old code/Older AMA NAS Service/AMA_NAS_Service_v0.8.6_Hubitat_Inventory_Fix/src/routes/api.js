@@ -1,0 +1,362 @@
+import { Router } from 'express';
+import { timingSafeEqual } from 'node:crypto';
+import { config } from '../config.js';
+import { amaInventory } from '../ama-inventory.js';
+import { handleAlexaDirective } from '../alexa.js';
+import { amazonStatus, startAmazonLogin } from '../amazon-auth.js';
+import { getAmazonInventory, refreshAmazonInventory } from '../amazon-inventory.js';
+import { influxStatus, checkInfluxHealth, testInfluxWrite, recordTelemetry } from '../influx.js';
+import { getParentRegistration, saveParentRegistration, getCachedSnapshot, saveSnapshot, appendConsoleActivity, getConsoleActivity, getIntegrationHealth, saveIntegrationTest } from '../console-data-store.js';
+import { refreshHubitatInventory, getCachedHubitatInventory } from '../hubitat-inventory.js';
+const router = Router();
+const serviceStartedAt = new Date(Date.now() - process.uptime() * 1000).toISOString();
+let lastHubitatHeartbeatReceivedAt = null;
+let lastHubitatEventReceivedAt = null;
+let hubitatEventCount = 0;
+let hubitatHeartbeatCount = 0;
+let alexaCallbackCount = 0;
+let alexaCallbackSuccessCount = 0;
+let alexaLastCallbackReceivedAt = null;
+let alexaLastCallbackSuccessAt = null;
+let alexaLastDirective = null;
+
+function requireApiKey(req, res, next) {
+  const supplied = req.get('authorization') || '';
+  const expected = `Bearer ${config.apiKey}`;
+  const a = Buffer.from(supplied); const b = Buffer.from(expected);
+  if (!config.apiKey || a.length !== b.length || !timingSafeEqual(a, b)) return res.status(401).json({ error: 'unauthorized' });
+  next();
+}
+
+router.get('/health', (_req, res) => res.json({
+  service: 'alexa-manager-advanced', version: config.appVersion, status: 'ok', timestamp: new Date().toISOString()
+}));
+
+// AMA Console is a local client of the NAS application service. The NAS owns
+// the registered Hubitat integration, cached snapshot, operation history,
+// and response composition. The browser never calls Hubitat or Amazon directly.
+router.post('/v1/console/parent/register', requireApiKey, async (req, res) => {
+  try {
+    const result = await saveParentRegistration(req.body || {});
+    await appendConsoleActivity({ type: 'parent_registered', parentVersion: result.parentVersion });
+    recordTelemetry('console_parent_registered', { parent_version: result.parentVersion });
+    res.status(200).json(result);
+  } catch (error) {
+    res.status(400).json({ error: 'invalid_parent_registration', message: String(error.message || error) });
+  }
+});
+
+
+// Complete device discovery is NAS-owned. The NAS calls Hubitat's local
+// devicesList endpoint directly; the Parent snapshot remains an enrichment
+// source for capabilities and AMA management records, not the discovery gate.
+async function serveDirectHubitatInventory(res) {
+  const refreshedAt = new Date().toISOString();
+  try {
+    const inventory = await refreshHubitatInventory();
+    await appendConsoleActivity({ type: 'direct_hubitat_inventory_refreshed', deviceCount: inventory.deviceCount, retrievedAt: inventory.retrievedAt });
+    recordTelemetry('direct_hubitat_inventory_refreshed', { device_count: inventory.deviceCount });
+    return res.json({ ...inventory, stale: false, lastError: null });
+  } catch (error) {
+    const message = String(error?.message || error).slice(0, 400);
+    const cached = await getCachedHubitatInventory();
+    if (cached) return res.status(200).json({ ...cached, stale: true, lastError: message, refreshAttemptedAt: refreshedAt });
+    return res.status(502).json({ error: 'hubitat_inventory_unavailable', message });
+  }
+}
+router.get('/v1/hubitat/inventory', requireApiKey, async (_req, res) => serveDirectHubitatInventory(res));
+router.post('/v1/hubitat/inventory/refresh', requireApiKey, async (_req, res) => serveDirectHubitatInventory(res));
+
+router.get('/v1/console/snapshot', requireApiKey, async (_req, res) => {
+  const registration = await getParentRegistration();
+  if (!registration?.snapshotUrl) return res.status(503).json({ error: 'parent_not_registered', message: 'The Hubitat AMA Parent has not registered its local Console endpoint with the NAS.' });
+  try {
+    const response = await fetch(registration.snapshotUrl, {
+      method: 'GET', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error(`Hubitat Parent snapshot returned HTTP ${response.status}`);
+    const parentSnapshot = await response.json();
+    const [monitoring, activity, registeredAmaDevices, integrationHealth] = await Promise.all([checkInfluxHealth(), getConsoleActivity(), amaInventory.list(), getIntegrationHealth()]);
+    // The NAS registry is authoritative for AMA endpoints, including standalone
+    // simulated/test endpoints that have no Hubitat candidate record. Count only
+    // enabled endpoints that Alexa has actually received in a Discover response.
+    const discoveredAmaDevices = registeredAmaDevices.filter(device => device.enabled !== false && Boolean(device.lastAlexaDiscoveryAt));
+    const latestAlexaDiscoveryAt = discoveredAmaDevices
+      .map(device => device.lastAlexaDiscoveryAt)
+      .sort()
+      .at(-1) || null;
+    const snapshot = {
+      generatedAt: new Date().toISOString(),
+      hubitat: parentSnapshot,
+      nas: { service: 'alexa-manager-advanced', version: config.appVersion, status: 'ok', checkedAt: new Date().toISOString(), parentRegistered: true, parentVersion: registration.parentVersion,
+        alexaDevices: { registeredCount: registeredAmaDevices.filter(device => device.enabled !== false).length, discoveredCount: discoveredAmaDevices.length, lastDiscoveryAt: latestAlexaDiscoveryAt } },
+      amazon: amazonStatus(),
+      monitoring: { ...monitoring, healthStatus: monitoring.healthStatus || 'UNKNOWN', lastVerifiedAt: integrationHealth.influx?.lastVerifiedAt || null, lastVerifiedStatus: integrationHealth.influx?.lastVerifiedStatus || null, lastSuccessfulWriteAt: integrationHealth.influx?.lastSuccessfulWriteAt || null },
+      integrationTests: integrationHealth,
+      alexaCallback: { count: alexaCallbackCount, successCount: alexaCallbackSuccessCount, lastReceivedAt: alexaLastCallbackReceivedAt, lastSuccessAt: alexaLastCallbackSuccessAt, lastDirective: alexaLastDirective },
+      activity,
+      connection: { status: 'live', source: 'nas', parentRetrievedAt: parentSnapshot.generatedAt || null }
+    };
+    await saveSnapshot(snapshot);
+    await appendConsoleActivity({ type: 'console_snapshot_refreshed', parentVersion: registration.parentVersion });
+    res.json(snapshot);
+  } catch (error) {
+    const cached = await getCachedSnapshot();
+    if (cached) {
+      cached.connection = { status: 'stale', source: 'nas-cache', error: String(error.message || error), lastSuccessfulRefresh: cached.generatedAt || null };
+      cached.nas = { ...(cached.nas || {}), status: 'degraded', version: config.appVersion, lastError: String(error.message || error) };
+      const persistedHealth = await getIntegrationHealth();
+      cached.integrationTests = persistedHealth;
+      cached.monitoring = { ...(cached.monitoring || {}), lastVerifiedAt: persistedHealth.influx?.lastVerifiedAt || null, lastVerifiedStatus: persistedHealth.influx?.lastVerifiedStatus || null, lastSuccessfulWriteAt: persistedHealth.influx?.lastSuccessfulWriteAt || null };
+      return res.status(200).json(cached);
+    }
+    res.status(503).json({ error: 'parent_snapshot_unavailable', message: String(error.message || error), cachedSnapshotAvailable: false });
+  }
+});
+
+router.post('/v1/console/test/hubitat', requireApiKey, async (_req, res) => {
+  const testedAt = new Date().toISOString();
+  try {
+    const registration = await getParentRegistration();
+    if (!registration?.snapshotUrl) throw new Error('The Hubitat AMA Parent has not registered its snapshot endpoint with the NAS.');
+    const response = await fetch(registration.snapshotUrl, {
+      method: 'GET', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error(`Hubitat Parent snapshot returned HTTP ${response.status}`);
+    const parentSnapshot = await response.json();
+    const success = Boolean(parentSnapshot?.parent?.version);
+    const result = { lastTestAt: testedAt, lastTestStatus: success ? 'SUCCESS' : 'FAILED', lastTestMessage: success ? 'Hubitat Parent snapshot retrieved.' : 'Parent snapshot did not include a recognized Parent version.' };
+    await saveIntegrationTest('hubitat', result);
+    await appendConsoleActivity({ type: 'hubitat_connection_test', status: result.lastTestStatus, parentVersion: parentSnapshot?.parent?.version || null });
+    recordTelemetry('hubitat_connection_test', { status: result.lastTestStatus, parent_version: parentSnapshot?.parent?.version || 'unknown' });
+    return res.status(success ? 200 : 502).json({ success, testedAt, parentVersion: parentSnapshot?.parent?.version || null, message: result.lastTestMessage });
+  } catch (error) {
+    const message = String(error?.message || error).slice(0, 400);
+    await saveIntegrationTest('hubitat', { lastTestAt: testedAt, lastTestStatus: 'FAILED', lastTestMessage: message });
+    await appendConsoleActivity({ type: 'hubitat_connection_test', status: 'FAILED', error: message });
+    return res.status(502).json({ success: false, testedAt, message });
+  }
+});
+
+router.post('/v1/console/scan', requireApiKey, async (_req, res) => {
+  const registration = await getParentRegistration();
+  if (!registration?.scanUrl) return res.status(503).json({ error: 'parent_not_registered', message: 'The Hubitat AMA Parent has not registered its local scan endpoint with the NAS.' });
+  const operation = { type: 'hubitat_inventory_scan', status: 'requested', requestedAt: new Date().toISOString(), requestedBy: 'ama-console' };
+  await appendConsoleActivity(operation);
+  try {
+    const response = await fetch(registration.scanUrl, {
+      method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: 'ama-nas-console' }), signal: AbortSignal.timeout(10000)
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(`Hubitat Parent scan returned HTTP ${response.status}`);
+    const result = { accepted: true, requestedAt: operation.requestedAt, parentResult: body };
+    await appendConsoleActivity({ type: 'hubitat_inventory_scan', status: 'accepted', parentResult: body });
+    recordTelemetry('console_inventory_scan_requested', { status: 'accepted' });
+    res.status(202).json(result);
+  } catch (error) {
+    await appendConsoleActivity({ type: 'hubitat_inventory_scan', status: 'failed', error: String(error.message || error) });
+    res.status(502).json({ error: 'parent_scan_failed', message: String(error.message || error) });
+  }
+});
+
+router.get('/v1/console/activity', requireApiKey, async (_req, res) => {
+  res.json({ events: await getConsoleActivity() });
+});
+
+// Amazon household inventory is read-only. These routes never change Alexa exposure.
+router.get('/v1/amazon/status', requireApiKey, (_req, res) => {
+  res.json(amazonStatus());
+});
+router.post('/v1/amazon/login/start', requireApiKey, async (_req, res, next) => {
+  try { res.json(await startAmazonLogin()); } catch (error) { next(error); }
+});
+router.get('/v1/amazon/inventory', requireApiKey, (_req, res) => {
+  res.json(getAmazonInventory());
+});
+router.post('/v1/amazon/inventory/refresh', requireApiKey, async (_req, res, next) => {
+  try {
+    const result = await refreshAmazonInventory();
+    recordTelemetry('amazon_inventory_refreshed', { device_count: result.count, retrieved_at: result.retrievedAt });
+    res.json(result);
+  }
+  catch (error) { res.status(409).json({ error: 'amazon_inventory_unavailable', message: String(error?.message || error) }); }
+});
+
+router.get('/v1/status', requireApiKey, async (_req, res, next) => {
+  try {
+    res.json({
+      service: 'alexa-manager-advanced', version: config.appVersion,
+      phase: 'hubitat-lan-integration', amazonSkill: 'not-configured',
+      directiveInterfaces: ['Alexa.Discovery', 'Alexa.PowerController', 'Alexa.ReportState'],
+      backend: 'mixed', deviceCount: (await amaInventory.list()).length,
+      hubitatBackend: 'lan-push-and-command-callback',
+      telemetry: influxStatus(),
+      amazon: amazonStatus()
+    });
+  } catch (error) { next(error); }
+});
+
+// Authenticated health snapshot consumed by the Hubitat Parent for the single
+// AMA System Monitor child device. InfluxDB reachability is checked on demand.
+router.get('/v1/monitoring/status', requireApiKey, async (_req, res) => {
+  const influx = await checkInfluxHealth();
+  res.json({
+    service: 'alexa-manager-advanced',
+    version: config.appVersion,
+    status: 'ok',
+    environment: config.nodeEnv,
+    startedAt: serviceStartedAt,
+    uptimeSeconds: Math.floor(process.uptime()),
+    checkedAt: new Date().toISOString(),
+    hubitat: {
+      lastHeartbeatReceivedAt: lastHubitatHeartbeatReceivedAt,
+      lastEventReceivedAt: lastHubitatEventReceivedAt,
+      eventCount: hubitatEventCount,
+      heartbeatCount: hubitatHeartbeatCount,
+      lastHeartbeatWrittenAt: influx.lastHubitatHeartbeatWriteAt
+    },
+    influx,
+    amazon: amazonStatus()
+  });
+});
+
+router.post('/v1/devices', requireApiKey, async (req, res, next) => {
+  try {
+    const device = await amaInventory.create(req.body || {});
+    res.status(201).json(device);
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof RangeError || error.message === 'endpointId already exists') return res.status(400).json({ error: 'invalid_device', message: error.message });
+    next(error);
+  }
+});
+
+router.get('/v1/devices', requireApiKey, async (_req, res, next) => {
+  try { res.json({ devices: await amaInventory.list() }); } catch (error) { next(error); }
+});
+
+
+// Hubitat app registration and state synchronization (LAN-only integration).
+router.put('/v1/devices/:endpointId', requireApiKey, async (req, res, next) => {
+  try {
+    if (req.params.endpointId !== req.body?.endpointId) return res.status(400).json({ error: 'endpoint_mismatch' });
+    const device = await amaInventory.registerHubitat(req.body || {});
+    recordTelemetry('hubitat_device_registered', { endpoint_id: device.endpointId, backend: device.backend });
+    res.status(200).json(device);
+  } catch (error) {
+    if (error instanceof TypeError || error instanceof RangeError) return res.status(400).json({ error: 'invalid_device', message: error.message });
+    next(error);
+  }
+});
+router.put('/v1/devices/:endpointId/state', requireApiKey, async (req, res, next) => {
+  try {
+    const device = await amaInventory.updatePower(req.params.endpointId, req.body?.powerState);
+    if (device) recordTelemetry('hubitat_device_state_updated', { endpoint_id: device.endpointId, power_state: device.powerState });
+    return device ? res.json({ endpointId: device.endpointId, powerState: device.powerState, updatedAt: device.updatedAt }) : res.status(404).json({ error: 'not_found' });
+  } catch (error) {
+    if (error instanceof TypeError) return res.status(400).json({ error: 'invalid_state' });
+    next(error);
+  }
+});
+
+router.delete('/v1/devices/:endpointId', requireApiKey, async (req, res, next) => {
+  try {
+    const removed = await amaInventory.remove(req.params.endpointId);
+    return removed ? res.status(204).end() : res.status(404).json({ error: 'not_found' });
+  } catch (error) { next(error); }
+});
+
+// Lambda relay entry point. The API key authenticates the relay; the Alexa bearer token authenticates the linked user.
+router.post('/v1/alexa/directive', requireApiKey, async (req, res, next) => {
+  try {
+    const result = await handleAlexaDirective(req.body);
+    const directive = req.body?.directive;
+    const callbackAt = new Date().toISOString();
+    alexaCallbackCount += 1;
+    alexaLastCallbackReceivedAt = callbackAt;
+    alexaLastDirective = `${directive?.header?.namespace || 'unknown'}.${directive?.header?.name || 'unknown'}`;
+    const callbackSucceeded = result?.event?.header?.name !== 'ErrorResponse';
+    if (callbackSucceeded) { alexaCallbackSuccessCount += 1; alexaLastCallbackSuccessAt = callbackAt; }
+    recordTelemetry('alexa_directive', {
+      namespace: directive?.header?.namespace || 'unknown',
+      directive_name: directive?.header?.name || 'unknown',
+      response_name: result?.event?.header?.name || 'unknown',
+      error_type: result?.event?.payload?.type || 'none'
+    });
+    res.json(result);
+  } catch (error) { next(error); }
+});
+
+
+// Hubitat-to-NAS telemetry intake. The Hubitat Parent authenticates this request;
+// the NAS owns normalization and the InfluxDB schema.
+router.post('/v1/telemetry/hubitat-event', requireApiKey, (req, res) => {
+  try {
+    const event = req.body || {};
+    const eventName = String(event.event || event.eventName || 'hubitat_event').slice(0, 64);
+    const receivedPayload = event.payload && typeof event.payload === 'object' && !Array.isArray(event.payload)
+      ? event.payload : {};
+    const payload = receivedPayload.payload && typeof receivedPayload.payload === 'object' && !Array.isArray(receivedPayload.payload)
+      ? receivedPayload.payload : receivedPayload;
+    const endpointId = payload.endpointId || payload.endpoint_id || event.endpointId || event.endpoint_id;
+    const hubitatDeviceId = payload.hubitatDeviceId || payload.hubitat_device_id ||
+      (typeof endpointId === 'string' && endpointId.startsWith('hubitat-') ? endpointId.slice(8) : undefined);
+    const deviceName = payload.deviceName || payload.device_name;
+    const attribute = payload.attribute || payload.name;
+    const value = payload.value;
+    const powerState = payload.powerState || payload.power_state ||
+      (attribute === 'switch' && value != null ? String(value).toUpperCase() : undefined);
+    const eventTimestamp = receivedPayload.eventTimestamp || payload.timestamp || payload.eventTimestamp || event.timestamp;
+
+    const receivedAt = new Date().toISOString();
+    if (eventName.toLowerCase() === 'hubitat.heartbeat' || eventName.toLowerCase() === 'hubitat_heartbeat') {
+      lastHubitatHeartbeatReceivedAt = receivedAt;
+      hubitatHeartbeatCount += 1;
+      recordTelemetry('hubitat_heartbeat', {
+        hubitat_version: payload.hubitatVersion == null ? undefined : String(payload.hubitatVersion),
+        monitoring_version: payload.monitoringVersion == null ? undefined : String(payload.monitoringVersion),
+        heartbeat_timestamp: eventTimestamp == null ? undefined : String(eventTimestamp),
+        received_at: receivedAt
+      }, { origin: 'hubitat' });
+    } else {
+      lastHubitatEventReceivedAt = receivedAt;
+      hubitatEventCount += 1;
+      recordTelemetry('hubitat_event', {
+        hubitat_device_id: hubitatDeviceId == null ? undefined : String(hubitatDeviceId),
+        device_name: deviceName == null ? undefined : String(deviceName),
+        attribute: attribute == null ? undefined : String(attribute),
+        value: value == null ? undefined : String(value),
+        power_state: powerState == null ? undefined : String(powerState).toUpperCase(),
+        event_name: eventName,
+        event_timestamp: eventTimestamp == null ? undefined : String(eventTimestamp),
+        payload: JSON.stringify(event).slice(0, 4000)
+      }, {
+        endpoint_id: endpointId == null ? undefined : String(endpointId),
+        origin: 'hubitat'
+      });
+    }
+    res.status(202).json({ accepted: true, event: eventName, endpointId: endpointId || null, receivedAt });
+  } catch (error) {
+    res.status(400).json({ error: 'invalid_telemetry_event', message: error.message });
+  }
+});
+
+// NAS-to-InfluxDB telemetry controls. Test writes are independent of continuous reporting.
+router.get('/v1/telemetry/status', requireApiKey, (_req, res) => {
+  res.json(influxStatus());
+});
+router.post('/v1/telemetry/test', requireApiKey, async (_req, res) => {
+  const verifiedAt = new Date().toISOString();
+  const result = await testInfluxWrite();
+  const prior = (await getIntegrationHealth()).influx || {};
+  const verification = {
+    lastVerifiedAt: verifiedAt,
+    lastVerifiedStatus: result.success ? 'SUCCESS' : 'FAILED',
+    ...(result.success ? { lastSuccessfulWriteAt: result.timestamp || verifiedAt } : (prior.lastSuccessfulWriteAt ? { lastSuccessfulWriteAt: prior.lastSuccessfulWriteAt } : {})),
+    lastVerificationError: result.success ? null : String(result.error || 'InfluxDB test write failed').slice(0, 400)
+  };
+  await saveIntegrationTest('influx', verification);
+  await appendConsoleActivity({ type: 'influx_write_test', status: verification.lastVerifiedStatus, verifiedAt, error: verification.lastVerificationError });
+  res.status(result.success ? 200 : 502).json({ ...result, verifiedAt, lastVerifiedStatus: verification.lastVerifiedStatus });
+});
+export default router;

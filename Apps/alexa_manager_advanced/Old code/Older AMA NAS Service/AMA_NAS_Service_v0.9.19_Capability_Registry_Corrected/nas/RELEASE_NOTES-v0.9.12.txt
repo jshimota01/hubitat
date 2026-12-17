@@ -1,0 +1,7 @@
+AMA NAS Service v0.9.12
+
+- Replaces metadata-only credential inventory with development-visible actual values.
+- Includes configured .env values, Console connection values, and persisted runtime token/session/callback data in the API-key-protected Connections & Security inventory.
+- Adds OAUTH_CLIENT_SECRET to .env.example.
+- Preserves existing /data files and live .env; this source package does not include or overwrite either.
+- Production security hardening remains deferred until the owner chooses the online transition.

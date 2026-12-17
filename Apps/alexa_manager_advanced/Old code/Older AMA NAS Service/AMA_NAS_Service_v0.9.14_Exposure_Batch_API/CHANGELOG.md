@@ -1,0 +1,191 @@
+## v0.9.12
+- Replaced metadata-only Connections & Security reporting with visible configured values for development.
+- Included actual .env configuration values and persisted token/session/Hubitat callback contents in the API-key-protected inventory endpoint.
+- Added Console API base/key and Influx token fields to the inventory contract.
+- Added OAUTH_CLIENT_SECRET to the environment example.
+- Deployment package continues to exclude live `.env` and `/data`; no runtime state is overwritten.
+- Production security lockdown remains explicitly deferred.
+
+## v0.9.10 — Cache-only Console status
+- Adds authenticated GET `/v1/console/status`, a NAS-local status hydration endpoint. It reads the persisted Parent snapshot, NAS runtime callback counters, AMA registry, activity, and persisted integration verification results.
+- Does not call Hubitat, Amazon, or InfluxDB and does not run the live Parent snapshot workflow.
+- Retains `/v1/console/snapshot` as an explicit live diagnostic/refresh endpoint.
+
+## v0.9.9 — Persistent source caching and scheduled refresh
+- Persists Alexa Groups on the NAS; GET reads cache and POST /v1/amazon/groups/refresh performs live retrieval.
+- GET /v1/hubitat/inventory now reads the NAS cache; POST remains the explicit live refresh.
+- Adds background refresh of Hubitat inventory, Amazon household inventory, and Alexa Groups.
+- Configurable with INVENTORY_REFRESH_INTERVAL_MINUTES (default 360; 0 disables).
+- Browser initialization and navigation can read cached domains without contacting Amazon.
+
+## v0.9.8 — Dedicated Alexa Groups retrieval
+- Adds a read-only `/v1/amazon/groups` endpoint using `getSmarthomeGroups()` from the authenticated alexa-remote2 session.
+- Returns the full `applianceGroups` records and hierarchy; reports the actual group count.
+- Keeps Alexa Groups separate from the Amazon household device inventory.
+
+# Changelog
+
+## v0.9.7 — Stage 3 room assignment settings
+
+- Adds validated NAS persistence for `amaConsole.deviceRooms.v1`, storing per-Hubitat-device room overrides independently of device names.
+- Preserves existing Console settings and all Alexa, Hubitat, Contact Sensor, and Event Gateway behavior.
+
+## v0.9.6 — NAS-backed Alexa Device Names for Stage 3A
+
+- Adds the validated NAS Console setting `amaConsole.deviceExposureNames.v1` for per-Hubitat-device Alexa-facing names.
+- Preserves all existing settings, endpoint records, Contact Sensor reporting, and Event Gateway authorization.
+- Does not create or expose Alexa endpoints; name preparation remains separate from final exposure approval.
+
+
+## v0.9.5 — Console review settings compatibility
+
+- Adds NAS persistence support for `amaConsole.deviceCompatibilityReviews.v1`, including per-device fingerprint, human Reviewed state, and update timestamp.
+- Discards obsolete PASS/FAIL review fields so only the current human Reviewed confirmation is retained.
+- Fixes the Console v0.7.48+ migration contract: per-device review records are now an accepted NAS setting and no longer cause the complete settings migration to be rejected.
+- No changes to Alexa directives, Contact Sensor reporting, Event Gateway authorization, Hubitat Parent APIs, or live `.env`/`data/` contents.
+
+
+## v0.9.4 - 2026-11-26 - Complete Contact Sensor reporting
+
+- Advertises `Alexa.ContactSensor.detectionState` as retrievable and proactively reported.
+- Adds `Alexa.Authorization.AcceptGrant` processing and the Login with Amazon event-gateway authorization-code exchange.
+- Persists LWA event access/refresh tokens in the NAS `data/` directory and refreshes access tokens before expiry; event delivery retries once after HTTP 401.
+- Sends `Alexa.ChangeReport` for Contact Sensor transitions received from Hubitat, with the real Hubitat event timestamp and `PHYSICAL_INTERACTION` cause.
+- Sends the initial stored Contact Sensor state after Alexa discovery using `PERIODIC_POLL`, for low-power sensors.
+- Persists per-property sample timestamps so ReportState and ChangeReport remain consistent.
+- Includes the unchanged-state context properties and `Alexa.EndpointHealth.connectivity` in Contact Sensor ChangeReports.
+- Adds an authenticated Event Gateway status endpoint for configuration and grant diagnostics.
+- Adds Contact Sensor event, timestamp, persistence, grant, refresh, and gateway payload tests.
+
+## v0.9.3 — 2026-11-26 — Coordinated capability framework release
+
+- Promotes the NAS capability adapter framework from the review build into a coordinated development release based on the supplied v0.8.7 source.
+- Keeps Alexa discovery isolated to enabled records in the AMA endpoint registry; the Amazon household inventory is never used as an endpoint source.
+- Supports Switch, Contact Sensor, Motion Sensor, Temperature Sensor, and Humidity Sensor adapter declarations and retrievable ReportState properties.
+- Preserves v0.8.7 Switch records that have no capability metadata; partial sensor updates do not overwrite unrelated capability state.
+- Adds persistent NAS-owned Console settings at `data/console-settings.json`, within the existing `./data:/app/data` volume.
+- Aligns Hubitat Parent v0.7.24 and Candidate Selection v0.3.4 with registry-driven endpoint subscriptions, authorized device I/O, current-state synchronization, and capability-specific Hubitat state updates.
+- Updates Console v0.7.40 to load/save operational decisions through the NAS and accurately identify sensor adapters as retrievable foundations.
+- Proactive Alexa ChangeReport delivery and the full Console endpoint exposure approval workflow remain future iterations; sensor properties are declared retrievable, not proactively reported.
+- Runtime `.env`, existing `data/`, OAuth state, Amazon session, and live inventory files are not included in the NAS release archive and must be preserved during deployment.
+
+## v0.9.2 — Capability framework and shared Console configuration (superseded review build)
+
+- Starts directly from the user's November 26 NAS v0.8.7 backup. The previously generated v0.8.8 package is discarded and is not merged.
+- Adds a NAS-side Alexa capability adapter registry. The Alexa directive router delegates discovery declarations, command translation, state normalization, and ReportState property construction to adapters.
+- Adds initial Switch, Contact Sensor, Motion Sensor, and Temperature Sensor adapters. Switch continues to support TurnOn/TurnOff; sensors support retrievable state. Proactive ChangeReport delivery is not implemented yet.
+- New endpoint records carry normalized capability keys. Existing records without capability metadata retain the v0.8.7 Switch behavior. Partial sensor state updates do not overwrite unrelated capability state.
+- Adds NAS-persisted Console configuration at `data/console-settings.json`, served by authenticated GET/PATCH `/api/v1/console/settings`. Validated settings include Discovery exclusions/requirements, capability selections, special categories, classification defaults, assignment rules, device assignments, and stage completion.
+- Console v0.7.40 loads and saves those operational decisions through the NAS. Display-only settings remain browser-local. Existing supported browser-local operational settings are migrated on first load.
+- Coordinates with Hubitat Parent v0.7.23 and Candidate Selection v0.3.4 for registry-driven subscriptions and authorized Hubitat device I/O.
+- Review iteration only: do not deploy until proactive sensor reporting, Console endpoint capability/exposure management, and live end-to-end testing are complete.
+
+## v0.8.7 — 2026-11-24
+- Adds authenticated APIs to list, create, and remove explicit cross-inventory relationships.
+- Stores Hubitat device ID, Amazon entityId, and AMA endpoint ID independently; at least two IDs are required.
+- Prevents source IDs from being assigned to multiple relationship records.
+- Normalizes Amazon entityId from entityId fields only; applianceId remains separate and is never substituted.
+- Adds Amazon source classification from driverIdentity namespace/identifier and manufacturer evidence.
+- Preserves independent inventories and prohibits name/pattern-based relationship inference.
+
+
+## v0.8.6 — Hubitat inventory refresh fix (2026-11-21)
+
+- Imports the shared service configuration into the Hubitat inventory module so the configured Hubitat devicesList URL is available during live refresh.
+- Fixes the `config is not defined` runtime error; cached inventory remains intact and is replaced only after a successful live retrieval.
+- No API contract, inventory schema, Amazon session, AMA endpoint registry, or relationship data changes.
+
+
+## v0.8.5 — Inventory module separation (2026-11-21)
+
+- Introduced `ama-inventory.js` as the AMA-managed endpoint lifecycle layer and `ama-inventory-store.js` as its persistence layer.
+- AMA-managed endpoint records now persist in `ama-inventory.json` with a schema version, inventory name, update timestamp, and record count. Existing `devices.json` records are read as a one-time migration source; the legacy file is not deleted.
+- Split Amazon authentication/session management into `amazon-auth.js`.
+- Split Amazon household inventory retrieval and normalization into `amazon-inventory.js`, with persistence isolated in `amazon-inventory-store.js`.
+- Amazon household inventory JSON now carries a schema version, inventory name, source, retrieval timestamp, and record count.
+- Updated Alexa directives and API routes to use the AMA inventory domain module.
+- Removed the duplicate `GET /v1/devices` route.
+- Kept temporary compatibility exports for the previous `amazon.js` and `device-store.js` module paths while the Parent and Console contracts are migrated.
+- No Amazon-native identity mapping is asserted by this release; the raw Amazon record remains preserved for later verification.
+
+
+## 0.8.4 — 2026-11-20
+- Adds NAS-owned direct retrieval of the complete Hubitat `/hub2/devicesList` inventory.
+- Normalizes Hubitat `name` to Hubitat Label and `secondaryName` to Hubitat Device Name while preserving every raw device data field.
+- Flattens nested child-device entries and retains optional room name/ID values when present.
+- Persists the last successful complete inventory in `data/hubitat-inventory.json`; failed refreshes retain and serve the last successful snapshot with stale status.
+- Adds authenticated direct inventory retrieval and refresh routes for AMA Console.
+- Does not change Parent registration, legacy scan route, Amazon exposure, OAuth, or existing data stores.
+
+## v0.8.3 - Persisted Core connection verification
+- Adds NAS-persisted Hubitat-to-NAS connection-test timestamp and result.
+- Adds NAS-persisted InfluxDB test-write verification timestamp and result, including the last successful test-write timestamp.
+- Exposes verification evidence in the authenticated Console snapshot.
+- Preserves existing Hubitat registration, inventory, Amazon authentication, OAuth, InfluxDB configuration, device registry, and legacy APIs/data.
+
+## v0.8.2 - NAS-owned Alexa endpoint status in Console snapshot
+- Adds the enabled AMA endpoint registry summary to the authenticated Console snapshot.
+- Reports registered enabled endpoints separately from endpoints actually returned in an Alexa Discover response.
+- Includes the latest successful discovery-response observation timestamp.
+- Supports standalone simulated/test endpoints as well as Hubitat-backed endpoints; does not infer connected status from the Hubitat candidate inventory.
+- Does not change Alexa discovery, command handling, Amazon authentication, OAuth, credentials, persistent device records, or Echos Speak.
+
+## v0.8.0 - NAS-owned AMA Console service boundary
+- Adds authenticated Parent registration, NAS-owned Console snapshot composition/cache, scan orchestration, and activity history.
+- Console reads and writes only through the local NAS API; it does not contact Hubitat or Alexa directly.
+- NAS fetches the registered Parent snapshot/scan URLs, stores the latest successful snapshot and operation history, and returns stale cached data with an explicit degraded status if Hubitat is temporarily unreachable.
+- Adds strict CORS allow-list for the private myama portal origins.
+- Preserves existing Amazon authentication, OAuth, Alexa directive, device registry, telemetry, InfluxDB, and legacy APIs/data formats.
+
+## v0.7.4 - Alexa discovery observation tracking
+- Records when Alexa invokes the AMA Smart Home discovery handler and which enabled AMA endpoint IDs are returned.
+- Persists per-endpoint last discovery time and response count; exposes these observations through the authenticated read-only device registry.
+- Discovery remains successful if the optional audit write fails. Amazon household inventory remains the separate confirmation of endpoint presence/ownership.
+
+# Alexa Manager Advanced NAS Changelog
+
+
+## v0.7.3 - 2026-11-12
+- Synchronizes the runtime-reported service version with the package version (`0.7.3`), so health, status, monitoring, startup logs, and Influx telemetry report the same release.
+- Replaces the stale 0.7.0 README with documentation for the current 0.7.3 NAS service, current APIs, current Amazon inventory integration, monitoring behavior, and deployment workflow.
+- Updates deployment instructions to describe the complete backup/archive model used for this installation, including `.env` and the `data/` snapshot, while clearly distinguishing a source overlay from restoring runtime data.
+- Documents the current InfluxDB configuration as `DundeeHome / HubAlexa` and clarifies that the test-write endpoint is an explicit diagnostic operation independent of continuous telemetry enablement.
+- Corrects version references and removes obsolete companion-app release references from the NAS documentation.
+- No changes to Amazon authentication/session behavior, OAuth behavior, API-key handling, InfluxDB write behavior, device exposure, or the running data format.
+
+## v0.7.2 - 2026-11-11
+- Adds an install-time, AMA-local compatibility patch to the installed `alexa-cookie2` proxy.
+- Removes only Amazon's `upgrade-insecure-requests` directive from proxied Content-Security-Policy headers, preventing browser HTTPS upgrades of the local HTTP-only login proxy.
+- Preserves other CSP directives, Amazon redirects, cookie handling, proxy listener behavior, and the Echos Speak authentication/session lifecycle model.
+- Patch is reapplied automatically during `npm install` / Docker image builds and is idempotent.
+- Does not modify Echos Speak, persistent Amazon session data, inventory data, Hubitat APIs, or Docker Compose configuration.
+
+## v0.7.1 - 2026-11-11
+- Reworks Amazon authentication to follow the proven Echos Speak `alexa-remote2` session lifecycle.
+- Uses US Amazon region and English login settings (`amazon.com`, `en_US`, `en-US`, `alexa.amazon.com`).
+- Uses the complete `formerRegistrationData` payload for persistent session storage and restoration, including the local cookie expected by `alexa-remote2`.
+- Adds explicit Amazon session validation and a 15-minute validation watchdog.
+- Separates `AUTHENTICATING`, `AUTHENTICATED`, `AUTH_REQUIRED`, `DEGRADED`, and `ERROR` states.
+- Keeps Amazon session and household inventory files separate from Hubitat device registry and OAuth storage.
+- Retains read-only household inventory retrieval through `getSmarthomeDevicesV2()`.
+- Preserves existing Hubitat, OAuth, monitoring, and InfluxDB APIs.
+
+## v0.7.0 - 2026-11-11
+- Initial Amazon household inventory integration and login proxy.
+
+
+## 0.8.1 - 2026-11-19
+- Added runtime Alexa Smart Home callback counters and last-received / last-success timestamps to the authenticated Console snapshot.
+- A callback is counted successful when the directive handler returns a non-ErrorResponse event.
+- Callback evidence is in-memory and resets when the NAS service restarts; it is operational evidence, not a durable audit log.
+- Existing authenticated InfluxDB test-write endpoint is unchanged; Console can invoke it deliberately to validate the configured writer token.
+
+## v0.9.13 — Connections & Security API route
+- Registers the existing security inventory provider at `GET /api/v1/console/security-inventory` behind the standard API-key middleware.
+- Fixes the Settings > Connections & Security HTTP 404. No credential or persistent-data changes.
+
+## 0.9.14 — Stage 4 Exposure Batch
+- Added authenticated batch registration for explicitly approved Console devices.
+- Validates each Hubitat device against the NAS-owned direct Hubitat inventory; no Parent candidate selector is required.
+- Persists the complete Console exposure configuration (classification, primary type, identity, room, Alexa Group, preparation, and approval) with each AMA endpoint.
+- Removed transient runtime token/session/callback records from the Connections & Security credential list; retained .env, Console source credentials, endpoints, and persistent-data locations.

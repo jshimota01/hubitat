@@ -1,0 +1,5 @@
+AMA NAS Service v0.9.18
+
+- Adds GET /api/v1/capabilities/registry, derived from the actual capability adapter registry.
+- Adds validated persistence for per-capability implementation and real-device test milestones in console-settings.json.
+- Does not modify .env, data contents, Amazon authentication, or inventory files in the package.

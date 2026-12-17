@@ -1,0 +1,16 @@
+AMA Console v0.8.8 — Complete Hubitat Source Inventory sorting
+
+- Added sortable column headers to all four columns in Complete Hubitat Source Inventory: Hubitat ID, Device Name, Label, and Driver.
+- Sorting uses the same existing inventory-domain sort behavior as the Amazon and AMA inventory tables.
+- Numeric Hubitat IDs sort naturally; text columns sort case-insensitively with numeric-aware comparison.
+- Sort direction indicators show the active column and ascending/descending direction.
+- No changes to inventory data, filtering, pagination, exposure behavior, or device eligibility.
+
+Version handling:
+- The Console release version remains declared once in index.html as AMA_CONSOLE_VERSION.
+- The external console-version.js dependency remains removed.
+- Historical release notes remain hardcoded.
+
+Validation:
+- JavaScript syntax check and focused sort-function checks performed before packaging.
+- Live browser rendering and actual inventory sorting should be confirmed after deployment.

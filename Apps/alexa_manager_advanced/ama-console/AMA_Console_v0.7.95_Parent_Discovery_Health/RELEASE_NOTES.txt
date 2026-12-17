@@ -1,0 +1,5 @@
+AMA Console v0.7.95 — Parent Alexa Discovery Health control
+
+Adds a second Health-page action, Run Parent Alexa Discovery. The button calls the AMA NAS API, which proxies the request to the authenticated discovery endpoint registered by Hubitat Parent v0.7.33. The Console then polls the live Parent snapshot and displays the Parent's discovery phase/status while the sequence runs.
+
+This invokes the same Parent-owned action as the Parent GUI button; it does not implement a separate Echo command sequence in the browser. Requires AMA NAS v0.9.17 and Hubitat Parent v0.7.33.

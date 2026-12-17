@@ -1,0 +1,12 @@
+AMA NAS Service v0.9.33 — Deployment
+
+1. Back up the current AMA NAS source and retain the existing .env and mounted data/ directory.
+2. Replace the application source with the contents of AMA_NAS_v0.9.33_source.zip. Do not replace .env, data/, or node_modules/.
+3. Rebuild/restart the existing container using the established Docker Compose workflow.
+4. Confirm /health reports version 0.9.33 and status ok.
+5. Install Hubitat Parent v0.7.43 and deploy AMA Console v0.8.31/index.html.
+6. Refresh the Parent/NAS endpoint registry, then run Alexa discovery so thermostat endpoints are updated with Alexa.ThermostatController v3.2 and Alexa.TemperatureSensor.
+7. Verify the thermostat appears with the THERMOSTAT category and that the reported mode/setpoints match Hubitat before attempting Alexa commands.
+8. Test SetThermostatMode, both dual setpoints, AdjustTargetTemperature, and ambient temperature reporting. Keep the initial test on the selected virtual thermostat; do not expose/control the downstairs physical thermostat until separately approved.
+
+No account credentials, .env values, or persisted data are included in the source archive. CentraLite driver source is unchanged.

@@ -6,7 +6,7 @@
  * Purpose:
  * Custom purpose-built driver for Third Reality 3RCB01057Z Zigbee RGBW Smart Color Bulb. 
  * Features standardized phase-anchored health tracking, full RGB color control, color temperature 
- * adjustments (2000K - 6500K), level transitions, and human-readable colorName tracking.
+ * adjustments using device-reported physical limits (model fallback 2203K - 7042K), level transitions, and human-readable colorName tracking.
  *
  * Notes:
  * Custom Health Check Implementation
@@ -31,14 +31,17 @@
  **/
 /**
  * Changelog:
+ * v1.0.7    12/10/26    jshimota    Reduce lifecycle-generated traffic and redundant logs/events: updated() no longer auto-configures/refreshes/health-checks; configure() only applies reporting and reads CT limits; refresh() omits repeated CT limit reads; CT limit logs only on change; routine attribute logs moved to Debug; remove optimistic RGB name/mode events.
+ * v1.0.5    12/10/26    jshimota    Read physical CT limits (0x400B/0x400C), clamp CT requests to device-reported limits, and use documented fallback limits when firmware reports invalid values.
+ * v1.0.4    12/10/26    jshimota    Corrected Zigbee CT uint16 byte order; corrected 2700K-6500K range; report only confirmed CT state; publish driver version; improve CT diagnostics.
  * v1.0.3    09/14/26    jshimota    Optimized markDeviceOnline to emit isStateChange: false to refresh lastActivity without event history log clutter.
  * v1.0.2    09/10/26    jshimota    Fixed platform 'Last Activity' timestamp refresh by forcing healthStatus state change on health check verification.
  * v1.0.1    09/10/26    jshimota    Bug Review Fixes: Aligned logMessage setting keys, hardened CT/mireds range conversion, and updated cluster 0x0300 color mode 0x0008 attribute router.
  * v1.0.0    09/10/26    jshimota    Initial release for Third Reality 3RCB01057Z smart color bulb supporting RGB, Color Temperature (2000K-6500K), and active Basic Cluster Health Checks.
  **/
 
-static String version() { return '1.0.3' }
-def timeStamp() { return "2026/09/14 10:05 AM" }
+static String version() { return '1.0.7' }
+def timeStamp() { return "2026/12/10 01:05 PM" }
 
 import groovy.transform.Field
 import hubitat.zigbee.zcl.DataType
@@ -96,6 +99,11 @@ private void checkAndLogVersionDemarcation() {
         logTrace "=================== DRIVER VERSION UPDATE: v${currentVer} (${timeStamp()}) ==================="
         state.driverVersion = currentVer
     }
+
+    // Publish the installed driver version in Hubitat Device Data for easy verification.
+    if (device.getDataValue("driverVersion") != currentVer) {
+        updateDataValue("driverVersion", currentVer)
+    }
 }
 
 /* =========================================================================================
@@ -130,15 +138,16 @@ void updated() {
     state.lastDebugEnabled = getSettingBool("logDebugEnable", false)
     state.lastTraceEnabled = getSettingBool("logTraceEnable", false)
 
+    // Updating the driver should not automatically configure reporting,
+    // read every attribute, or execute an immediate health check.
+    // Those operations remain available through configure()/refresh()/Health Check.
     initialize(false)
-    runIn(1, "configure")
 }
 
 List<String> configure() {
     checkAndLogVersionDemarcation()
     logTrace "configure(): Configuring reporting thresholds..."
     
-    initialize(false)
     List<String> cmds = []
 
     // On/Off Cluster (0x0006)
@@ -150,10 +159,13 @@ List<String> configure() {
     // Color Control Cluster (0x0300) - Color Temp (Attr 0x0007)
     cmds += zigbee.configureReporting(0x0300, 0x0007, DataType.UINT16, 1, 3600, 1)
 
-    // Immediately execute Health Check to verify online state
-    cmds += executeHealthCheck()
-    
-    runIn(2, "refresh")
+    // Read physical CT limits: 0x400B = coolest (minimum mireds),
+    // 0x400C = warmest (maximum mireds). Some firmware reports invalid zero values.
+    cmds += zigbee.readAttribute(0x0300, 0x400B)
+    cmds += zigbee.readAttribute(0x0300, 0x400C)
+
+    // Configuration does not trigger an immediate health check or full refresh.
+    // Use the explicit Health Check and Refresh commands when needed.
     return cmds
 }
 
@@ -240,8 +252,6 @@ List<String> setColor(Map colorMap) {
         int scaledSat = Math.round((colorMap.saturation as int) * 2.54)
         cmds += zigbee.command(0x0300, 0x06, zigbee.convertToHexString(scaledHue, 2), zigbee.convertToHexString(scaledSat, 2), "0A00")
         
-        updateColorName(colorMap.hue as int, colorMap.saturation as int)
-        updateAttribute("colorMode", "RGB")
     }
     if (colorMap.level != null) {
         cmds += setLevel(colorMap.level)
@@ -256,8 +266,6 @@ List<String> setHue(hue) {
     int currentSatVal = (device.currentValue("saturation") ?: 100) as int
     int scaledSat = Math.round(currentSatVal * 2.54)
     
-    updateColorName(hue as int, currentSatVal)
-    updateAttribute("colorMode", "RGB")
     return zigbee.command(0x0300, 0x06, zigbee.convertToHexString(scaledHue, 2), zigbee.convertToHexString(scaledSat, 2), "0A00")
 }
 
@@ -268,30 +276,72 @@ List<String> setSaturation(saturation) {
     int scaledHue = Math.round(currentHueVal * 2.54)
     int scaledSat = Math.round((saturation as int) * 2.54)
     
-    updateColorName(currentHueVal, saturation as int)
-    updateAttribute("colorMode", "RGB")
     return zigbee.command(0x0300, 0x06, zigbee.convertToHexString(scaledHue, 2), zigbee.convertToHexString(scaledSat, 2), "0A00")
 }
 
 List<String> setColorTemperature(colortemperature, level = null, transitionTime = null) {
-    logTrace "setColorTemperature(): Setting color temp to ${colortemperature}K (level: ${level})"
-    state.isDigital = true
-    List<String> cmds = []
-    
-    int ctVal = Math.max(2000, Math.min(6500, colortemperature as int))
-    int mireds = Math.round(1000000 / ctVal)
+    int requestedCT = colortemperature as int
+    Map limits = getColorTemperatureMiredLimits()
+    int requestedMireds = Math.round(1000000.0d / Math.max(1, requestedCT))
+    int mireds = Math.max(limits.minMireds as int, Math.min(limits.maxMireds as int, requestedMireds))
+    int actualTargetK = Math.round(1000000.0d / mireds)
+
+    // Zigbee ZCL uint16 command fields are transmitted little-endian.
+    String miredsPayload = toLittleEndianUInt16(mireds)
     int duration = transitionTime != null ? ((transitionTime as int) * 10) : 10
-    
-    cmds += zigbee.command(0x0300, 0x0A, zigbee.convertToHexString(mireds, 4), zigbee.convertToHexString(duration, 4))
-    
-    updateAttribute("colorTemperature", ctVal, "K")
-    updateAttribute("colorMode", "CT")
-    updateAttribute("colorName", "White")
+    String durationPayload = toLittleEndianUInt16(duration)
+
+    logInfo "Color Temperature request: ${requestedCT}K (${requestedMireds} mireds); allowed=${limits.minKelvin}K-${limits.maxKelvin}K (${limits.minMireds}-${limits.maxMireds} mireds); sending=${actualTargetK}K (${mireds} mireds); payload=${miredsPayload}; transition=${duration} tenths (${durationPayload})"
+    state.isDigital = true
+
+    List<String> cmds = []
+    cmds += zigbee.command(0x0300, 0x0A, miredsPayload, durationPayload)
+
+    // Do not publish requested CT as actual device state. The confirmed value
+    // is updated only when the bulb reports Color Control attribute 0x0007.
+    if (mireds != requestedMireds) {
+        logWarn "Color Temperature request ${requestedCT}K was clamped to the device-supported range; sending approximately ${actualTargetK}K"
+    }
 
     if (level != null) {
         cmds += setLevel(level, transitionTime)
     }
     return cmds
+}
+
+/**
+ * Returns physical Color Temperature limits in mireds.
+ * Zigbee 0x400B is the coolest endpoint (minimum mireds);
+ * 0x400C is the warmest endpoint (maximum mireds).
+ * Invalid/missing firmware values use the documented model fallback.
+ */
+private Map getColorTemperatureMiredLimits() {
+    int minMireds = (state.ctPhysicalMinMireds ?: DEFAULT_CT_MIN_MIRED) as int
+    int maxMireds = (state.ctPhysicalMaxMireds ?: DEFAULT_CT_MAX_MIRED) as int
+
+    if (minMireds < 1 || minMireds > 1000) minMireds = DEFAULT_CT_MIN_MIRED
+    if (maxMireds < 1 || maxMireds > 1000) maxMireds = DEFAULT_CT_MAX_MIRED
+    if (minMireds > maxMireds) {
+        logWarn "Reported CT physical limits are reversed (${minMireds}/${maxMireds} mireds); using model fallback ${DEFAULT_CT_MIN_MIRED}/${DEFAULT_CT_MAX_MIRED}"
+        minMireds = DEFAULT_CT_MIN_MIRED
+        maxMireds = DEFAULT_CT_MAX_MIRED
+    }
+
+    return [
+        minMireds: minMireds,
+        maxMireds: maxMireds,
+        minKelvin: Math.round(1000000.0d / maxMireds),
+        maxKelvin: Math.round(1000000.0d / minMireds)
+    ]
+}
+
+/**
+ * Encode a Zigbee uint16 command field in little-endian byte order.
+ * Example: decimal 222 (0x00DE) becomes "DE00".
+ */
+private String toLittleEndianUInt16(int value) {
+    int safeValue = Math.max(0, Math.min(65535, value))
+    return String.format("%02X%02X", safeValue & 0xFF, (safeValue >> 8) & 0xFF)
 }
 
 List<String> refresh() {
@@ -457,9 +507,42 @@ void parse(String description) {
                 updateColorName(currentHue, satVal)
             } else if (descMap.attrInt == 0x0007 && descMap.value != null) { // Color Temperature
                 int mireds = Integer.parseInt(descMap.value, 16)
-                if (mireds > 0) {
-                    int ctVal = Math.round(1000000 / mireds)
+                logDebug "parse(): Color Temperature report received; raw=${descMap.value}, mireds=${mireds}"
+                Map limits = getColorTemperatureMiredLimits()
+                int minMireds = limits.minMireds as int
+                int maxMireds = limits.maxMireds as int
+
+                // Reject reserved/sentinel values (notably 0xFFFF / 65535) and
+                // any report outside the bulb's physical CT range. Never turn
+                // an invalid Zigbee value into a bogus Kelvin event.
+                if (mireds >= minMireds && mireds <= maxMireds) {
+                    int ctVal = Math.round(1000000.0d / mireds)
+                    logDebug "Confirmed bulb Color Temperature report: ${ctVal}K (${mireds} mireds)"
                     updateAttribute("colorTemperature", ctVal, "K", "physical")
+                } else {
+                    logDebug "Ignored invalid/out-of-range Color Temperature report: raw=${descMap.value}, mireds=${mireds}; valid=${minMireds}-${maxMireds} mireds. Retaining last confirmed value."
+                }
+            } else if ((descMap.attrInt == 0x400B || descMap.attrInt == 0x400C) && descMap.value != null) {
+                int reportedMireds = Integer.parseInt(descMap.value, 16)
+                if (reportedMireds > 0 && reportedMireds <= 1000) {
+                    if (descMap.attrInt == 0x400B) {
+                        Integer previous = state.ctPhysicalMinMireds as Integer
+                        state.ctPhysicalMinMireds = reportedMireds
+                        if (previous != reportedMireds) {
+                            logDebug "Bulb physical minimum CT updated: ${reportedMireds} mireds (~${Math.round(1000000.0d / reportedMireds)}K coolest)"
+                        }
+                    } else {
+                        Integer previous = state.ctPhysicalMaxMireds as Integer
+                        state.ctPhysicalMaxMireds = reportedMireds
+                        if (previous != reportedMireds) {
+                            logDebug "Bulb physical maximum CT updated: ${reportedMireds} mireds (~${Math.round(1000000.0d / reportedMireds)}K warmest)"
+                        }
+                    }
+                    Map limits = getColorTemperatureMiredLimits()
+                    updateDataValue("ctMinKelvin", limits.minKelvin.toString())
+                    updateDataValue("ctMaxKelvin", limits.maxKelvin.toString())
+                } else {
+                    logWarn "Bulb returned invalid physical CT limit attribute 0x${zigbee.convertToHexString(descMap.attrInt as Integer, 4)} value=${descMap.value}; fallback/model limits remain active"
                 }
             } else if (descMap.attrInt == 0x0008 && descMap.value != null) { // Color Mode
                 String modeHex = descMap.value
@@ -549,7 +632,7 @@ private void updateAttribute(final String attribute, final Object value, final S
     state["lastTime_${attribute}"] = now
 
     final String descriptionText = "${device.displayName} - ${attribute} was set to ${value}${unit ?: ''}"
-    logInfo descriptionText
+    logDebug descriptionText
     sendEvent(name: attribute, value: value, unit: unit, type: type, descriptionText: descriptionText)
 }
 
@@ -599,3 +682,5 @@ private Boolean getSettingBool(String key, Boolean defaultVal = false) {
 ]
 
 @Field static final int COMMAND_TIMEOUT = 10
+@Field static final int DEFAULT_CT_MIN_MIRED = 142
+@Field static final int DEFAULT_CT_MAX_MIRED = 454

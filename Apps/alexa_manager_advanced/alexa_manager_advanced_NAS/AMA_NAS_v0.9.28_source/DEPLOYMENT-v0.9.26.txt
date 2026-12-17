@@ -1,0 +1,14 @@
+AMA NAS v0.9.26 deployment
+
+1. Back up the current source tree and the live data volume.
+2. Extract this package over the existing project source.
+3. Do NOT overwrite .env or data/. Preserve Amazon authentication, Event Gateway grant, inventories, settings, histories, and Console state.
+4. Run npm run check and npm test.
+5. Rebuild with docker compose up -d --build.
+6. Confirm docker compose ps and http://192.168.1.23:4100/api/health reports v0.9.26.
+7. The new data/parent-operations.json is created on demand. Existing Parent candidate naming/approval metadata, management, voice-test, exposure, and monitoring records are migrated when Parent v0.7.38 initializes and confirms NAS connectivity.
+8. Hubitat inventory refresh and Console scan now run directly through the NAS Hubitat integration; no Parent-side inventory scan is required.
+9. Install Parent v0.7.38 only after NAS v0.9.26 is healthy. Parent v0.7.38 migrates legacy records before deleting its local copies.
+10. Compare Hubitat App Stats after migration and verify device subscriptions, live state updates, Console inventory, management records, voice tests, exposure, and Alexa commands.
+
+This package excludes live .env and data/ contents. It does not replace persisted Amazon authentication or inventory.

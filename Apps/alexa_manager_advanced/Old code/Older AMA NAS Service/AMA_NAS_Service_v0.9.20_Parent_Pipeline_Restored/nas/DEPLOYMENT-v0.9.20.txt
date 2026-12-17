@@ -1,0 +1,7 @@
+AMA NAS Service v0.9.20 deployment
+
+Deploy the service code using the established safe package update procedure. Preserve the live .env file and the entire data/ directory. Do not replace Amazon authentication state, persisted inventory, console settings, or Parent registration data. Rebuild/recreate the container using the existing deployment workflow.
+
+Deploy the bundled Hubitat Parent v0.7.34 to the existing Parent app. In the hidden HUBITAT ACCESS GRANT selector, confirm the Hubitat devices intended for AMA state tracking are selected. Enable Trace Logging.
+
+Stage 4B now requires the Parent registration callbacks and checks Parent authorization before registering an exposure batch. On successful registration, the NAS calls the Parent registry-refresh callback. The Console response reports parentRefresh status.

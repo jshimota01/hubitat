@@ -1,0 +1,16 @@
+AMA NAS SERVICE v0.8.3 — DEPLOYMENT NOTES
+
+Adds persistent verification evidence for the Console System Health page.
+
+New persistent file (created automatically):
+- data/integration-health.json — last Hubitat-to-NAS connection test and last InfluxDB test-write verification.
+
+Deployment:
+1. Back up the current AMA service source and data directory.
+2. Deploy this source over the existing AMA NAS service source tree.
+3. Preserve the existing .env and entire data/ directory. Do not replace API keys, Amazon session/OAuth data, device registry data, or existing Console state.
+4. Rebuild/restart only the existing AMA Docker Compose project. Do not modify Echos Speak.
+5. Confirm GET /api/health reports version 0.8.3.
+6. Open the AMA Console and run Test Hubitat connection and Test InfluxDB write. Their timestamps/results are persisted by the NAS and survive service restarts.
+
+The new API route POST /api/v1/console/test/hubitat tests the registered Parent snapshot endpoint and records each attempt. The existing POST /api/v1/telemetry/test now also persists each verification attempt. All changes are additive.

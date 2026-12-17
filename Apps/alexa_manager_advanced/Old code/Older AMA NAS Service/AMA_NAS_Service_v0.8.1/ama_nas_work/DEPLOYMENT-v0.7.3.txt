@@ -1,0 +1,35 @@
+Alexa Manager Advanced NAS v0.7.3 — version/documentation correction
+
+Project directory:
+/volume1/docker/alexa-manager-advanced
+
+This is a source/documentation overlay update. It does not change service behavior,
+API routes, Amazon authentication, OAuth, API-key authentication, InfluxDB writes,
+or persistent data formats.
+
+Updated files:
+- package.json (version 0.7.3)
+- package-lock.json (root package version 0.7.3)
+- src/config.js (runtime-reported version 0.7.3)
+- scripts/patch-alexa-cookie-proxy.js (release header only)
+- README.md (current service and deployment documentation)
+- CHANGELOG.md (v0.7.3 release entry)
+- DEPLOYMENT-v0.7.3.txt
+
+For a normal update, preserve the live .env and data/ directory. The release archive
+also contains the backup copies supplied with the source package; those are used
+when performing a full restore, not when overlaying source onto an existing install.
+Retain the existing docker-compose.yml and container identity.
+
+Deploy from the existing project directory:
+
+sudo docker compose down
+sudo docker compose build --no-cache
+sudo docker compose up -d
+sudo docker compose ps
+curl -s http://192.168.1.23:4100/api/health
+sudo docker compose logs --tail=30
+
+Expected health version: 0.7.3
+
+No Hubitat app/driver update is required for this NAS release.

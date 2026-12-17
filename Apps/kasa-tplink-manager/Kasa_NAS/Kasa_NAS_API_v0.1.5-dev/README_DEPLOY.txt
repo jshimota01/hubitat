@@ -1,0 +1,1 @@
+Replace server.js and package.json only in the existing API project. Preserve .env, data/, config/, and docker-compose.yml. Rebuild with docker compose build --no-cache, then docker compose up -d --force-recreate.

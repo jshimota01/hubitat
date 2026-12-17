@@ -1,0 +1,20 @@
+AMA Console v0.8.10 — Optional filtering of capabilities without Alexa mappings
+
+- Adds a "Hide capabilities without an Alexa interface" control to the Platform Capability & Implementation Matrix.
+- The control is off by default, so all discovered Hubitat capabilities remain visible on initial load.
+- When enabled, the table hides only capabilities without an approved Alexa interface mapping. Turning it off restores the complete discovered capability list.
+- Filtering is presentation-only: it does not change Hubitat inventory, device counts, Alexa mappings, NAS implementation milestones, or Device Management behavior.
+- All existing column sorting continues to apply to the currently visible rows.
+- The coverage summary continues to report mapping coverage across the complete discovered capability set, regardless of the display filter.
+- No NAS or Hubitat Parent changes are required.
+
+Version handling:
+- Console version is embedded once in index.html as AMA_CONSOLE_VERSION.
+- No external console-version.js dependency is introduced.
+
+Validation:
+- Inline JavaScript syntax check passed.
+- Filter defaults off and includes all rows by default.
+- Enabling the filter retains only rows with an approved Alexa interface mapping.
+- Disabling the filter restores all discovered capability rows.
+- Mapping coverage remains calculated from the unfiltered capability set.

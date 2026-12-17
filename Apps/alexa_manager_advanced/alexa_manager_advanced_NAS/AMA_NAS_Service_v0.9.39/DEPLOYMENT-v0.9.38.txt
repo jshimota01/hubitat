@@ -1,0 +1,11 @@
+AMA NAS v0.9.38 deployment
+
+1. Back up the current project and persistent data/ directory.
+2. Replace application source with this release. Preserve .env and data/.
+3. Rebuild/restart: docker compose build --no-cache && docker compose up -d
+4. Verify: curl -s http://127.0.0.1:4100/health (version must report 0.9.38).
+5. Run the legacy disabled endpoint recovery dry run: docker compose exec alexa-manager-advanced node scripts/requeue-disabled-endpoints.js
+6. Review every listed candidate. If the list contains only the old failed first-exposure registrations, apply: docker compose exec alexa-manager-advanced node scripts/requeue-disabled-endpoints.js --apply
+7. In the Console, refresh inventory domains and confirm the removed disabled records are no longer registered. Their Hubitat devices remain in the source inventory and can be commissioned again.
+
+The recovery operation only selects backend=hubitat, enabled=false records with no lastAlexaDiscoveryAt. It does not delete Alexa-discovered endpoints.

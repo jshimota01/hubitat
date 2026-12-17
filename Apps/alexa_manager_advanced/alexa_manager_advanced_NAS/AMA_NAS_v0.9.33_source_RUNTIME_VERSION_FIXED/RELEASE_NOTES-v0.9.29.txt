@@ -1,0 +1,17 @@
+AMA NAS Service v0.9.29 — Explicit Alexa exposure function selection and diagnostics
+
+Changes
+- Console Step 4A displays each supported Alexa function for each device. Supported functions are selected by default; the user can explicitly include or exclude individual functions before approval.
+- Per-device function selections persist in the NAS-owned Console settings document.
+- Exposure responses, activity records, and NAS logs identify the normalized endpoint capabilities and exact Alexa interfaces sent in AddOrUpdateReport.
+- For a dimmable light, expected exposure includes `switch` + `brightness`, advertised as Alexa.PowerController + Alexa.BrightnessController.
+
+Components
+- NAS Service: v0.9.29
+- Hubitat Parent: v0.7.39 (unchanged)
+- AMA Console: v0.8.22
+
+Validation
+- `npm run check`: passed.
+- `npm test`: 79 passed, 0 failed.
+- AddOrUpdateReport regression test asserts PowerController and BrightnessController are both included for a dimmable light.

@@ -1,0 +1,17 @@
+AMA NAS Service v0.9.25 — Proactive Sensor ChangeReports
+
+Changes
+- Enables Alexa proactive reporting metadata for Contact, Motion, Temperature, and Humidity when Event Gateway authorization is available.
+- Extends Hubitat event ChangeReport selection to Alexa.MotionSensor.detectionState, Alexa.TemperatureSensor.temperature, and Alexa.HumiditySensor.relativeHumidity, preserving Contact and EndpointHealth behavior.
+- Uses the existing capability-neutral ChangeReport payload builder, native Alexa property names, per-property sample timestamps, and Event Gateway retry/refresh behavior.
+- Generalizes ChangeReport log/error wording from Contact-only to sensor-neutral.
+
+Deployment safety
+- This source package excludes .env, live data/, Amazon authentication state, Event Gateway grant state, and node_modules/.
+- Preserve the existing .env and entire data/ directory during deployment.
+- No Hubitat Parent or Console settings/data are included.
+
+Validation
+- The deployed v0.9.24 working tree was previously syntax-checked and the focused capability/event tests were run after the proactive sensor patch.
+- Live Contact end-to-end test subsequently confirmed Amazon accepted ChangeReports and Alexa visibly reflected open/close state.
+- Humidity, Temperature, and Motion still require live endpoint validation.

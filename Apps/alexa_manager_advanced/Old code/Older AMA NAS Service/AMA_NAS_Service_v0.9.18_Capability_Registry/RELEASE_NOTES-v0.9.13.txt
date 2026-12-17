@@ -1,0 +1,16 @@
+AMA NAS Service v0.9.13 — Connections & Security API Route Fix
+
+Fix
+- Registers GET /api/v1/console/security-inventory in the NAS API router.
+- The route requires the existing AMA API key and returns the live Connections & Security inventory assembled by src/security-inventory.js.
+- This fixes the Console Settings page failure: HTTP 404 for /v1/console/security-inventory.
+- No Console UI redesign or credential/storage behavior changes.
+
+Preserved
+- Existing .env and /data runtime files are not included in this source package and must remain untouched during deployment.
+- Amazon authentication state, OAuth records, Alexa grants, Hubitat inventory, AMA inventory, Console settings, relationships, and activity data remain on the NAS data volume.
+- No API key, credential, or token values are changed by this release.
+
+Version
+- NAS service: 0.9.13
+- Based on NAS service 0.9.12.

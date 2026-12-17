@@ -1,0 +1,20 @@
+Kasa-TPLink UI correction release — 2026-12-06
+
+Hubitat Parent: 0.4.18-dev
+- Converts the existing Open Kasa Management Console link into a prominent blue button.
+- Destination remains http://mykasa/.
+- No Parent API endpoint, credential, discovery, authentication, ownership, or device behavior changed.
+
+NAS API: 0.2.2-dev
+- Unchanged from the deployed and health-verified package.
+- Parent API base URL remains http://192.168.1.36/apps/api/1030.
+- Console API remains http://mykasa:4180.
+
+Web Console: 0.1.19-dev
+- Run Authentication and Reconcile Hubitat Ownership now use the primary blue button style, matching Discover.
+- No authentication or ownership logic changed.
+
+Authentication status note:
+The supplied screenshots show discovery complete and explicitly instruct the operator to run Authentication next. The Hubitat logs show only GET /api/status, GET /api/inventory, and POST /api/inventory/sync. They do not show the Parent credential endpoint being requested. Therefore the displayed FAILED value is the previously stored authentication result, not a new result from this discovery. Run Authentication in the Console to perform a fresh attempt. The release intentionally does not relabel or erase a real prior failure.
+
+No deployment has been performed by ChatGPT.

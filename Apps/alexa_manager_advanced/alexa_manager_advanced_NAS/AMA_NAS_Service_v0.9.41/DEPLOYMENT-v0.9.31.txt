@@ -1,0 +1,11 @@
+AMA NAS v0.9.31 deployment
+
+1. Back up the current NAS source folder. Preserve .env and the persistent data directory.
+2. Replace the service source with this package.
+3. Rebuild and restart using the existing Docker Compose workflow.
+4. Confirm /api/health reports version 0.9.31 and status ok.
+5. Deploy Hubitat Parent v0.7.41, then AMA Console v0.8.25.
+6. Refresh Hubitat inventory in the Console. Review Living Room Right Ambiance Lamp (ID 72), enable Color Control, and proceed through preparation and approval.
+7. Remove any previous Amazon endpoint for the test lamp before re-exposure if required by the existing workflow.
+
+Do not overwrite .env or data/. The NAS remains the Alexa adapter and orchestration layer; all Hubitat device I/O remains through the Parent callback.

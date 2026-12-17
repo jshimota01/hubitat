@@ -1,0 +1,11 @@
+AMA NAS Service v0.9.19 deployment
+
+Deploy the source package using the existing safe update procedure. Preserve the live .env file and the entire mounted data/ directory. Do not replace Amazon authentication state, persisted inventory, or console-settings.json.
+
+After rebuilding/recreating the container:
+1. Run: curl -fsS http://192.168.1.23:4100/api/health
+2. Confirm version is 0.9.19.
+3. Check startup logs for Alexa Manager Advanced NAS v0.9.19.
+4. Query: curl -fsS -H "Authorization: Bearer YOUR_AMA_API_KEY" http://192.168.1.23:4100/api/v1/capabilities/registry
+
+The registry is derived from NAS capability adapters; completion milestones are stored in the existing NAS console-settings.json.

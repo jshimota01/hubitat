@@ -1,0 +1,13 @@
+AMA Console v0.8.12 — Sensor Readiness and NAS Implementation Alignment
+
+Changes
+- Aligns Step 2C readiness with NAS-side implementation for Humidity, Temperature, and Motion.
+- These capabilities remain NOT YET FULLY SUPPORTED pending live Hubitat/Alexa validation; they are no longer hard blockers to proceeding to Identity.
+- Step 2C reports the remaining live-validation limitation instead of incorrectly treating the NAS adapter as unimplemented.
+- Intelligence capability assessment distinguishes NAS adapter implementation from end-to-end live validation.
+- Reviewed remains a human confirmation and does not override implementation or readiness status.
+
+Scope and compatibility
+- Console-only workflow/readiness correction.
+- No changes to Hubitat Parent, NAS runtime, endpoint records, Console settings, or persisted data.
+- No automatic exposure or approval is performed. Devices proceed to Identity; existing approval and Exposure steps remain in force.

@@ -1,0 +1,43 @@
+AMA NAS v0.7.1 SOURCE UPDATE
+============================
+
+This update is based on the uploaded source captured from the running v0.7.0 container.
+
+Included:
+- package.json and package-lock.json (version 0.7.1)
+- complete src/ tree, including the Amazon authentication and API changes
+- complete test/ tree
+- CHANGELOG.md
+
+Not included:
+- .env
+- data/ (Amazon session, inventory, Hubitat registry, OAuth state, etc.)
+- Dockerfile or docker-compose.yml (the existing v0.7.0 deployment already maps port 3456)
+
+Deployment:
+1. Keep the existing backup and current .env/data directories.
+2. Extract this ZIP into /volume1/docker/alexa-manager-advanced, allowing the included package.json, package-lock.json, src/, and test/ files to overwrite their counterparts.
+3. Do not delete or replace the existing data/ directory or .env.
+4. Run the established Docker Compose rebuild procedure.
+
+Amazon authentication changes:
+- Uses amazon.com / en_US / en-US / alexa.amazon.com.
+- Starts the alexa-remote2 proxy in proxyOnly mode, with proxyListenBind 0.0.0.0.
+- Treats the first proxy-listening callback as a waiting state, not a terminal failure; the same init callback is allowed to complete after browser login.
+- Persisting/restoring the complete formerRegistrationData object; restores with formerRegistrationData, localCookie, and useLocalCookie.
+- Validates the Amazon session and revalidates every 15 minutes.
+- Saves refreshed formerRegistrationData on alexa-remote2 cookie events.
+- Keeps Amazon session and inventory files separate from AMA's existing device registry and OAuth store.
+- Amazon inventory remains read-only and does not change Alexa exposure.
+
+Existing API paths retained:
+- /api/v1/amazon/status
+- /api/v1/amazon/login/start
+- /api/v1/amazon/inventory
+- /api/v1/amazon/inventory/refresh
+
+Monitoring now includes Amazon authentication/inventory status.
+
+Verification:
+- JavaScript syntax checks passed for the modified source and tests.
+- The local full test run passed 7 tests; the Amazon test could not execute in this isolated build workspace because alexa-remote2 is not installed there. The Docker build on the NAS will install the locked dependencies. No live Amazon authentication has yet been verified with v0.7.1.

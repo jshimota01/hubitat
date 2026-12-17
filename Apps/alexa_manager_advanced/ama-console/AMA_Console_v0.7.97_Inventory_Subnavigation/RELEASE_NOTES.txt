@@ -1,0 +1,13 @@
+AMA Console v0.7.97 — Inventory subsection navigation
+
+Human-interface/navigation-only update based on v0.7.96.
+
+Inventory:
+- Added a horizontal subsection bar directly below the Inventory page heading, matching the Device Management navigation treatment.
+- Added the five requested destinations in order: Overview, Hubitat, Alexa Manager, Amazon, and Device Relationships.
+- Made Inventory Overview a normal tab panel so the subsection navigation behaves consistently with the other Console pages.
+- Kept the existing Hubitat, AMA-managed endpoint, Amazon household, and Device Relationships panels and their existing rendering/API behavior intact.
+- Preserved existing internal navigation calls (including existing, ama, amazon, and relationships) so existing links and actions continue to work.
+- Selecting the top-level Inventory menu returns to the Overview subsection.
+
+No NAS or Hubitat Parent source changes are included or required. No API contracts, persistence keys, records, classifications, policies, workflow state, or operational logic were changed.

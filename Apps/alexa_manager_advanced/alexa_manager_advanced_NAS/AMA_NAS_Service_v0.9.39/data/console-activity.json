@@ -1,0 +1,1747 @@
+[
+  {
+    "type": "console_snapshot_refreshed",
+    "parentVersion": "0.7.49",
+    "recordedAt": "2026-12-11T22:22:30.449Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T22:01:28.802Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T22:01:27.922Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T22:01:26.662Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-964",
+    "hubitatDeviceId": "964",
+    "friendlyName": "Downstairs THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:59:14.573Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:59:01.199Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:59:00.248Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-966",
+    "hubitatDeviceId": "966",
+    "friendlyName": "Upstairs THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:58:47.733Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:58:35.486Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1",
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:57:05.745Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-967",
+    "hubitatDeviceId": "967",
+    "capabilities": [
+      "temperatureSensor",
+      "humiditySensor"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.TemperatureSensor",
+      "Alexa.HumiditySensor",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T21:56:05.610Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:55:53.804Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:55:52.779Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-976",
+    "hubitatDeviceId": "976",
+    "friendlyName": "Outside THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:55:40.579Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:55:29.807Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:55:28.783Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-1041",
+    "hubitatDeviceId": "1041",
+    "friendlyName": "Garage Motion",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:55:16.208Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:55:02.526Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:54:56.039Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:54:52.352Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:53:54.377Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:53:50.445Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T21:52:55.988Z",
+    "recordedAt": "2026-12-11T21:52:56.006Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T21:30:42.552Z",
+    "recordedAt": "2026-12-11T21:30:42.569Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1",
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:28:08.973Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-975",
+    "hubitatDeviceId": "975",
+    "capabilities": [
+      "temperatureSensor",
+      "humiditySensor"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.TemperatureSensor",
+      "Alexa.HumiditySensor",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T21:27:09.868Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-974",
+    "hubitatDeviceId": "974",
+    "capabilities": [
+      "temperatureSensor",
+      "humiditySensor"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.TemperatureSensor",
+      "Alexa.HumiditySensor",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T21:27:09.705Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-965",
+    "hubitatDeviceId": "965",
+    "capabilities": [
+      "temperatureSensor",
+      "humiditySensor"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.TemperatureSensor",
+      "Alexa.HumiditySensor",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T21:27:09.554Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:26:54.676Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:26:52.343Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:26:47.304Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:26:45.918Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:26:45.022Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:26:41.926Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:26:38.104Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-1041",
+    "hubitatDeviceId": "1041",
+    "friendlyName": "Garage Motion",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:19:09.105Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-976",
+    "hubitatDeviceId": "976",
+    "friendlyName": "Outside THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:19:09.016Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-975",
+    "hubitatDeviceId": "975",
+    "friendlyName": "Patio THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:19:08.925Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-974",
+    "hubitatDeviceId": "974",
+    "friendlyName": "Front Porch THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:19:08.835Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-967",
+    "hubitatDeviceId": "967",
+    "friendlyName": "House THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:19:08.743Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-966",
+    "hubitatDeviceId": "966",
+    "friendlyName": "Upstairs THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:19:08.644Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-965",
+    "hubitatDeviceId": "965",
+    "friendlyName": "Stairwell THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:19:08.549Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-964",
+    "hubitatDeviceId": "964",
+    "friendlyName": "Downstairs THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:19:08.486Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:18:39.236Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:18:31.248Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T21:18:12.429Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T21:18:10.135Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T21:18:09.009Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T21:18:07.046Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T21:18:03.263Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T21:17:52.663Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T21:17:40.249Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:16:07.891Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:37.025Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:30.404Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:28.481Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:26.940Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:23.840Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:22.158Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:19.748Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:18.790Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:16.847Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:05.290Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:04.468Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:02.440Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:14:00.417Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:59.273Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:58.318Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.hubitatDeviceExclusions.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:49.331Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.hubitatDeviceExclusions.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:47.470Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.hubitatDeviceExclusions.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:46.412Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.hubitatDeviceExclusions.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:45.233Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.hubitatDeviceExclusions.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:41.050Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.hubitatDeviceExclusions.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:38.298Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.hubitatDeviceExclusions.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:37.032Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.hubitatDeviceExclusions.v1"
+    ],
+    "recordedAt": "2026-12-11T21:13:33.944Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T21:12:57.066Z",
+    "recordedAt": "2026-12-11T21:12:57.089Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:07:53.698Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:07:52.072Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:07:45.705Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:07:24.880Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:07:20.099Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T21:07:13.408Z",
+    "recordedAt": "2026-12-11T21:07:13.437Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-1041",
+    "hubitatDeviceId": "1041",
+    "friendlyName": "Garage Motion",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T21:05:00.002Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:04:46.301Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:04:31.926Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:04:28.351Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T21:04:19.521Z",
+    "recordedAt": "2026-12-11T21:04:19.540Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:04:12.715Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:04:10.154Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T21:04:04.709Z",
+    "recordedAt": "2026-12-11T21:04:04.729Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceExposureCapabilities.v1",
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T21:03:49.373Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T21:00:55.787Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:59:38.950Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1",
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:55:49.754Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-216",
+    "hubitatDeviceId": "216",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T20:54:51.056Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-216",
+    "hubitatDeviceId": "216",
+    "friendlyName": "ILife Vacuum",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:50:33.277Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:50:20.906Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1",
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:47:27.850Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-1105",
+    "hubitatDeviceId": "1105",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T20:46:28.542Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:46:14.450Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-1105",
+    "hubitatDeviceId": "1105",
+    "friendlyName": "Living Room BkCase Outlet Switch",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:45:40.720Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-216",
+    "hubitatDeviceId": "216",
+    "friendlyName": "ILife Vacuum",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:45:40.611Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:44:47.279Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:43:41.929Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:41:51.050Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:41:42.589Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:40:07.671Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T20:24:29.044Z",
+    "recordedAt": "2026-12-11T20:24:29.062Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T20:24:20.631Z",
+    "recordedAt": "2026-12-11T20:24:20.650Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-1105",
+    "hubitatDeviceId": "1105",
+    "friendlyName": "Living Room BkCase Outlet Switch",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:20:21.230Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-216",
+    "hubitatDeviceId": "216",
+    "friendlyName": "ILife Vacuum",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:20:21.161Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:17:31.146Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T20:16:48.522Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T20:16:40.637Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T20:16:28.198Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T20:16:16.411Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T20:16:04.481Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T20:15:56.315Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T20:15:47.020Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T20:15:36.634Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T20:15:01.622Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T20:13:20.841Z",
+    "recordedAt": "2026-12-11T20:13:20.861Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-1105",
+    "hubitatDeviceId": "1105",
+    "friendlyName": "Living Room BkCase Outlet Switch",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:55.604Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-976",
+    "hubitatDeviceId": "976",
+    "friendlyName": "Outside THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:55.504Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-975",
+    "hubitatDeviceId": "975",
+    "friendlyName": "Patio THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:55.362Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-974",
+    "hubitatDeviceId": "974",
+    "friendlyName": "Front Porch THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:55.266Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-967",
+    "hubitatDeviceId": "967",
+    "friendlyName": "House THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:55.175Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-966",
+    "hubitatDeviceId": "966",
+    "friendlyName": "Upstairs THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:55.070Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-965",
+    "hubitatDeviceId": "965",
+    "friendlyName": "Stairwell THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:54.898Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-964",
+    "hubitatDeviceId": "964",
+    "friendlyName": "Downstairs THIPL Aggregator",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:54.819Z"
+  },
+  {
+    "type": "ama_exposure_attempt_failed",
+    "status": "failed",
+    "endpointId": "hubitat-216",
+    "hubitatDeviceId": "216",
+    "friendlyName": "ILife Vacuum",
+    "stage": "parent_authorization_verification",
+    "errorCode": "parent_registry_refresh_not_confirmed",
+    "httpStatus": 409,
+    "message": "Parent did not verify the dynamic Hubitat device grant after registry refresh.",
+    "returnedToAvailable": true,
+    "recordedAt": "2026-12-11T20:11:54.714Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:36.888Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:33.921Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:31.959Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:29.950Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:25.869Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:20.740Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:19.156Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:17.296Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T20:11:10.477Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1",
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T19:53:27.426Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-1108",
+    "hubitatDeviceId": "1108",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:28.547Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-1107",
+    "hubitatDeviceId": "1107",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:28.388Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-1106",
+    "hubitatDeviceId": "1106",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:28.237Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-1104",
+    "hubitatDeviceId": "1104",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:28.090Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-1102",
+    "hubitatDeviceId": "1102",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:27.908Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-1025",
+    "hubitatDeviceId": "1025",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:27.749Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-1008",
+    "hubitatDeviceId": "1008",
+    "capabilities": [
+      "switch",
+      "contactSensor"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.ContactSensor",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:27.594Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-649",
+    "hubitatDeviceId": "649",
+    "capabilities": [
+      "switch",
+      "contactSensor"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.ContactSensor",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:27.429Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-394",
+    "hubitatDeviceId": "394",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:27.234Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-383",
+    "hubitatDeviceId": "383",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:27.060Z"
+  },
+  {
+    "type": "ama_endpoint_exposed",
+    "endpointId": "hubitat-14",
+    "hubitatDeviceId": "14",
+    "capabilities": [
+      "switch"
+    ],
+    "advertisedInterfaces": [
+      "Alexa",
+      "Alexa.PowerController",
+      "Alexa.EndpointHealth"
+    ],
+    "alexaUpdateAccepted": true,
+    "recordedAt": "2026-12-11T19:52:26.881Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T19:51:41.493Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T19:51:37.666Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T19:51:35.823Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T19:51:31.988Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T19:51:26.746Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T19:51:24.850Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.approvedExposureDevices.v1"
+    ],
+    "recordedAt": "2026-12-11T19:51:12.893Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceExposureCapabilities.v1"
+    ],
+    "recordedAt": "2026-12-11T19:50:59.327Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceExposureCapabilities.v1"
+    ],
+    "recordedAt": "2026-12-11T19:50:58.314Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceExposureCapabilities.v1"
+    ],
+    "recordedAt": "2026-12-11T19:50:57.243Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceExposureCapabilities.v1"
+    ],
+    "recordedAt": "2026-12-11T19:50:47.544Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceExposureCapabilities.v1"
+    ],
+    "recordedAt": "2026-12-11T19:50:45.435Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceExposureCapabilities.v1"
+    ],
+    "recordedAt": "2026-12-11T19:50:41.798Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T19:50:29.958Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T19:49:59.000Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T19:49:07.938Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T19:48:25.161Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "ama.selectionRequirements.v1"
+    ],
+    "recordedAt": "2026-12-11T19:48:22.724Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T19:47:15.762Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T19:45:13.989Z",
+    "recordedAt": "2026-12-11T19:45:14.026Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1008",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:44:13.723Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-649",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:44:06.648Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1108",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:43:59.584Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1107",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:43:52.421Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1106",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:43:45.217Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1104",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:43:36.908Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-394",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": false,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:43:28.556Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-383",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:43:20.187Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-216",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:43:12.849Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-14",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:43:04.934Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-975",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:42:57.382Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1105",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:42:49.909Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1102",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:42:42.147Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1041",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:42:34.244Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-1025",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:42:26.545Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-976",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": false,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:42:18.898Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-974",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": false,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:42:10.531Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-967",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:42:02.133Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-966",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:41:53.911Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-965",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": false,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:41:45.533Z"
+  },
+  {
+    "type": "ama_endpoint_removed",
+    "endpointId": "hubitat-964",
+    "alexaDeleteAccepted": true,
+    "parentRegistryRefreshAccepted": true,
+    "relationshipsRemoved": 0,
+    "relationshipCleanupAccepted": true,
+    "recordedAt": "2026-12-11T19:41:37.156Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T19:00:57.285Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T19:00:45.984Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.deviceCompatibilityReviews.v1"
+    ],
+    "recordedAt": "2026-12-11T19:00:44.493Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T18:59:17.280Z"
+  },
+  {
+    "type": "console_settings_updated",
+    "settingKeys": [
+      "amaConsole.stageCompletion.v1"
+    ],
+    "recordedAt": "2026-12-11T18:57:51.941Z"
+  },
+  {
+    "type": "direct_hubitat_inventory_refreshed",
+    "deviceCount": 201,
+    "retrievedAt": "2026-12-11T18:56:42.864Z",
+    "recordedAt": "2026-12-11T18:56:42.881Z"
+  }
+]

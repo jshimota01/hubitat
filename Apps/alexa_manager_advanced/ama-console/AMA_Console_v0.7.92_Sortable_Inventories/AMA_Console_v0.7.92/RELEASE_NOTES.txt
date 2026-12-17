@@ -1,0 +1,5 @@
+AMA Console v0.7.92
+
+All columns in the three inventory views are now sortable by clicking their column headings. The Hubitat complete source inventory, Amazon household inventory, and AMA managed endpoint inventory sort ascending on the first click and descending on the next click. Sort selections persist when the inventory data is refreshed. The existing All Devices Hubitat table retains its established sorting behavior.
+
+Console-only update. No NAS service, Hubitat Parent, API behavior, inventory data, endpoint registry, Amazon authentication state, or persisted configuration is changed.

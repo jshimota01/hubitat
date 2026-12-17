@@ -1,0 +1,14 @@
+Device Name,Model Label,IP Address,MAC,Assigned Protocol,Capability Class,Firmware,app hardware version value,app firmware value,Assignment Confidence,Basis / Notes
+Guest Bathroom Vanity Dimmer,HS220,192.168.1.53,3068932ce2c1,KLAP,Dimmer,2.4.2a,3.26,1.1.1,Confirmed,Screenshot device details
+Laundry Room Vanity Dimmer,HS220,192.168.1.39,3068932cf434,KLAP,Dimmer,2.4.2a,3.26,1.1.1,Assumed,Same reported model family as confirmed KLAP dimmers
+Dining Room Dimmer,HS220,192.168.1.56,8c902d204456,KLAP,Dimmer,2.4.2a,3.26,1.1.1,Confirmed,"Screenshot reports KLAP, SMART.KASASWITCH, Dimmer, 2.4.2a"
+Livingroom BkCase Outlet Switch,KS200,192.168.1.51,b01921e3d2a9,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception
+Kitchen Dimmer,HS220,192.168.1.25,a842a1bfc48f,KLAP,Dimmer,Unknown,3,1.1.4,Assumed,Grouped with newer dimmer family; confirm during first contact
+Patio Light Switch,KS200,192.168.1.54,b01921e3d6d9,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception
+Front Porch Switch,KS200,192.168.1.21,d844892df191,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception
+Garage Overhead Light Switch,KS200,192.168.1.52,b01921e3d58c,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception
+Guest Bathroom Overhead Switch,KS200,192.168.1.41,242fd0b241e8,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception
+Guest Bathroom Fan Switch,KS200,192.168.1.42,242fd0b23ff0,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception
+Bathroom Fan Switch,KS200,192.168.1.43,242fd0b24068,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception
+Laundry Room Fan Switch,KS200,192.168.1.45,d844892dd141,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception
+Laundry Room Ceiling Switch,KS200,192.168.1.46,d844892df0f3,Legacy XOR/UDP,Switch,Unknown,1,1.1.2,Assumed,KS200 family assigned legacy path pending exception

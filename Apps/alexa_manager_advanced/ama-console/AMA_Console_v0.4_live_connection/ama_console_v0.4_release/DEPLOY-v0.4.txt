@@ -1,0 +1,37 @@
+AMA CONSOLE v0.4 — FIRST LIVE CONNECTION MILESTONE
+
+WHAT THIS UPDATE DOES
+- Preserves the approved v0.3 Console layout and navigation.
+- Replaces sample Potential and Existing Inventory rows with live Parent inventory data.
+- Adds a read-only Parent snapshot endpoint and a manual Candidate Selection scan request.
+- Parent registers its authenticated snapshot/scan URLs with the NAS automatically during initialize().
+- NAS proxies those requests so the browser only needs the private AMA API key.
+- Adds live status for Parent/child modules, Amazon inventory, and NAS/Influx checks where available.
+- Does not add a generalized device command system. The existing Bathroom Fan switch test remains the initial command example and is not changed here.
+- Does not modify Amazon authentication, OAuth, Alexa directive handling, Lambda, or endpoint exposure behavior.
+
+FILES
+website/index.html                 -> deploy into existing Web Station web/myama as index.html
+website/console-config.js          -> deploy beside index.html; contains the private AMA API key
+hubitat/alexa_manager_advanced_parent_v0.7.12.groovy -> install as Parent v0.7.12
+nas/                               -> updated NAS service source v0.7.4
+
+DEPLOYMENT ORDER
+1. Back up the current website folder and NAS service folder.
+2. Deploy the updated NAS service source from nas/ into the existing AMA service source tree. Preserve the live .env and data/ directory. Do not replace .env or any current Amazon/OAuth data files.
+3. Rebuild/restart the existing AMA NAS container using the established deployment procedure. This activates the Parent registration and Console proxy routes.
+4. Install the updated Hubitat Parent app source as v0.7.12. Update the existing Parent app in place; do not remove/reinstall it and do not uninstall any child apps.
+5. Confirm the Parent's existing AMA NAS URL and API key preferences remain populated. Updating the app source should preserve those settings and all child app state.
+6. The Parent initialize() routine creates/retains its existing access token and registers the Console snapshot and scan URLs with the NAS. No manual Hubitat token copy is required.
+7. Deploy website/index.html and website/console-config.js into the existing Web Station document root for http://myama/.
+8. Open http://myama/ and check the connection pill, Control Center, and Inventory.
+
+IMPORTANT NOTES
+- console-config.js intentionally contains the existing private AMA_API_KEY from the service .env. It is suitable only for this private LAN application, as agreed. Do not publish the website outside the private network.
+- The API currently permits CORS from http(s)://myama and http(s)://myama.e-wiz.world. If your Web Station portal uses a different exact browser origin, add that origin to consoleOrigins in nas/src/routes/api.js.
+- Parent registration is persisted in data/console-parent.json. This is generated automatically; it is not included in this source package.
+- The Parent snapshot is read-only. The scan endpoint only asks Candidate Selection to rescan its configured device list. It does not expose devices to Alexa or mutate Amazon endpoints.
+- Existing /command route remains unchanged.
+
+ROLLBACK
+Restore the previous website index.html, NAS source folder, and Parent source version from the backups. The Parent update adds routes and state fields only; it does not migrate or delete child data.

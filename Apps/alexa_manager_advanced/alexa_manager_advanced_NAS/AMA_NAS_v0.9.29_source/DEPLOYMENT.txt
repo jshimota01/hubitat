@@ -1,0 +1,12 @@
+AMA NAS SERVICE v0.9.3 — DEPLOYMENT
+
+1. Back up the current AMA NAS source folder.
+2. Copy the contents of this folder into the existing /volume1/docker/alexa-manager-advanced service directory, replacing matching source files.
+3. Preserve the live .env and the complete existing data/ directory. Neither is included in this package.
+4. Keep your live docker-compose network/IP binding if it differs from the included docker-compose.yml. The included file retains the current 192.168.1.23 binding and service ports.
+5. Rebuild/restart the existing service using the established Docker Compose procedure.
+6. Confirm /api/health reports version 0.9.3.
+
+This release stores Console operational settings at data/console-settings.json in the existing ./data:/app/data volume. No new volume or manual migration is required. Existing OAuth, Amazon session, endpoint, household inventory, Hubitat inventory, relationships, and monitoring data remain in the live data folder.
+
+Sensor adapters support Alexa discovery and ReportState. Proactive Alexa ChangeReport delivery is not in this iteration. Do not replace the live .env or data/ folder with development files.

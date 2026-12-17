@@ -1,0 +1,15 @@
+AMA NAS Service v0.9.14 — deployment
+
+1. Extract the ZIP directly into the existing /volume1/docker/alexa-manager-advanced project directory. The archive contents are at the project root (Dockerfile, docker-compose.yml, package.json, src/, test/, etc.). Do not extract into an additional nested folder.
+2. Preserve the live .env file and the existing data/ directory/volume. Neither is included in this source package.
+3. Rebuild and restart:
+
+   cd /volume1/docker/alexa-manager-advanced
+   docker compose build --no-cache
+   docker compose up -d
+
+4. Confirm GET /api/health reports version 0.9.14.
+
+The new authenticated POST /api/v1/console/exposure/batch endpoint validates submitted Hubitat IDs against the NAS direct Hubitat inventory and registers approved devices using the existing Parent command callback. The complete approval, classification, primary type, Alexa name, room, group, and preparation configuration is retained with the AMA endpoint record.
+
+The Connections & Security credential list no longer includes transient runtime token/session/callback records or duplicate Console constants. The .env values, useful static credential list, endpoints, and persistent-data locations remain available.

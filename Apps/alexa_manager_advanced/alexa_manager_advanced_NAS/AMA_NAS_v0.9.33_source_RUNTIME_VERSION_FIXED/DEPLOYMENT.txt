@@ -1,0 +1,11 @@
+AMA NAS SERVICE — DEPLOYMENT
+
+1. Back up the current AMA NAS source folder and persistent data directory.
+2. Copy the source files from the selected release package into the existing AMA NAS service directory.
+3. Preserve the live .env file, complete data/ directory, and existing Docker Compose network/IP configuration. Do not replace runtime secrets or persistent records with development copies.
+4. Rebuild/restart the existing service using the established Docker Compose procedure.
+5. Confirm /api/health reports the version contained in the deployed release package.
+6. Install the coordinated Hubitat Parent and deploy the coordinated AMA Console package specified in that release's deployment notes.
+7. Run the package's documented checks and tests before deployment.
+
+Hubitat remains authoritative for physical device state and command execution. NAS translates Alexa directives and forwards authorized commands through the Hubitat Parent callback.

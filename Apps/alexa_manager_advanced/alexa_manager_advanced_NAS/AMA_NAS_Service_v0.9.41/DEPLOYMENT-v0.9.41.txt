@@ -1,0 +1,13 @@
+AMA NAS Service v0.9.41 deployment
+
+1. Back up the existing project directory and persistent data.
+2. Extract the v0.9.41 source package over the existing project structure, preserving the live .env and the entire data directory. Do not replace production credentials or persistent data with package copies.
+3. From /volume1/docker/alexa-manager-advanced run:
+   sudo docker compose down
+   sudo docker compose build --no-cache
+   sudo docker compose up -d
+4. Verify: curl -fsS http://192.168.1.23:4100/api/health
+5. Confirm the response reports version 0.9.41 and status ok.
+6. In AMA Console v0.8.52, add one prefix rule and confirm the status reports fresh-read verification. Reload the Console and confirm the same rule remains.
+
+This release adds the missing NAS allow-list/validator support for `ama.discoveryPrefixExclusionRules.v1`. It does not require a data migration.

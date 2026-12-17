@@ -1,0 +1,13 @@
+AMA NAS Service v0.9.39 deployment
+
+Deploy this complete project in place of the prior AMA NAS Service source. Preserve the existing deployment environment and persistent data volume. Do not replace the live .env file or data directory with development copies from an archive.
+
+1. Back up the current project and persistent data.
+2. Extract the complete project source.
+3. Preserve the existing live .env and data volume/configuration.
+4. Rebuild with: docker compose build --no-cache
+5. Restart with: docker compose up -d
+6. Confirm the service reports v0.9.39 and is healthy.
+7. Open AMA Console v0.8.37 and use Monitoring & Analysis > Monitoring > Parent device access maintenance > Rebuild & verify.
+
+The maintenance operation refreshes Parent dynamic grants/subscriptions only. It does not change approval or Alexa exposure decisions.

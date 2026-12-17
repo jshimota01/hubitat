@@ -1,0 +1,24 @@
+AMA NAS Service v0.9.28 — SwitchLevel / Alexa Brightness
+
+Changes
+- Registers Alexa.BrightnessController v3 for endpoints with the normalized brightness capability.
+- Supports SetBrightness and AdjustBrightness with 0–100 validation and clamping.
+- Reports brightness through Alexa ReportState and command-response context.
+- Accepts Hubitat level state as the native source and normalizes it to Alexa brightness.
+- Sends Alexa ChangeReport for real Hubitat brightness transitions when the Alexa Event Gateway grant is configured.
+- Preserves PowerController on/off alongside BrightnessController; dimmable lights use the Alexa LIGHT display category.
+- Supports immediate changes when transition duration is absent or zero, and positive transition durations through the Parent setLevel rate argument.
+
+Coordinated components
+- NAS Service: v0.9.28
+- Hubitat Parent: v0.7.39
+- AMA Console: v0.8.20
+
+Live validation target
+- Hubitat device ID: 39
+- Device name: Office Ceiling Light Dimmer
+
+Automated validation
+- `npm run check`: passed
+- `npm test`: 77 passed, 0 failed
+- Live Hubitat/Alexa device validation remains pending.
