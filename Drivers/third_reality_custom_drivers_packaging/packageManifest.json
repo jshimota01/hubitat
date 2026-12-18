@@ -1,7 +1,7 @@
 {
   "packageName": "Third Reality Custom Drivers",
   "author": "James Shimota",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "minimumHEVersion": "2.4.4.156",
   "dateReleased": "2026-12-18",
   "documentationLink": "https://github.com/jshimota01/hubitat",
@@ -16,14 +16,14 @@
       "required": false
     },
     {
-      "id": "e8a933f1-4b12-4c28-98e1-111111111108",
+      "id": "e8a933f1-4b12-4c28-989a-111111111108",
       "name": "Third Reality Gen 3 Plug w/ Power Meter Custom",
       "namespace": "jshimota",
       "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_gen3_plug_w-power-meter_custom/third_reality_plug_w-power-meter_custom.groovy",
       "required": false
     },
     {
-      "id": "e8a933f1-4b12-4c28-98e1-111111111109",
+      "id": "e8a933f1-4b12-4c28-989a-111111111109",
       "name": "Third Reality Gen 3 Dual Plug w/ Power Meter Custom",
       "namespace": "jshimota",
       "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_gen3_dual_plug_w-power-meter_custom/third_reality_gen3_dual_plug_zp1.groovy",
