@@ -26,6 +26,7 @@
  **/
 /**
  * Changelog:
+  * v1.1.22   12/19/26    jshimota    Standardized event descriptions to prevent duplicate device labels; retained temperature/humidity delta filtering and info/trace separation.
  * v1.1.21   09/23/26   jshimota    Replaced active polling health check with passive activity watchdog in checkIn() and added lastActivity attribute.
  * v1.1.20   09/23/26   jshimota    Cleaned up event description phrasing to eliminate duplicate device name logging and changed log output text to 'temperature/humidity now <value>'.
  * v1.1.19   09/19/26   jshimota    Moved raw numeric temperature/humidity attribute event logs to trace level; preserved temp/humidity text logs as info level.
@@ -50,7 +51,7 @@
  * v1.0.00   09/05/26   jshimota    Initial purpose-built release for 3RTHS0224Z model featuring driver-side delta filtering, software offset calibration, custom tile formatting, and phase-anchored health monitoring.
 **/
 
-static String version() { return '1.1.21' }
+static String version() { return '1.1.22' }
 def timeStamp() { return "2026/09/23 01:45 PM" }
 
 import groovy.transform.Field
@@ -444,7 +445,7 @@ private void updateAttribute(final String attribute, final Object value, final S
 
     final String label = customLabel ?: attribute
     final String logText = "${label} now ${value}${unit ? ' ' + unit : ''}"
-    final String descriptionText = "${device.displayName} ${logText}"
+    final String descriptionText = logText
     logMessage(logLevel, logText)
     sendEvent(name: attribute, value: value, unit: unit, type: type, isStateChange: true, descriptionText: descriptionText)
 }

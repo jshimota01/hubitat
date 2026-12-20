@@ -32,6 +32,8 @@
  **/
 /**
  * Changelog:
+ * v1.12.6  12/19/26    jshimota    Standardized normal command/state/preference logging; removed duplicated device-label text from event descriptions; made switch state changes Info-level; retained countdown and preference-write behavior.
+ * v1.12.5  12/19/26    jshimota    Fixed preference command-list accumulation with addAll(); added durable last-confirmed countdown settings so live timer decrements do not cause re-arming during preference saves or reconciliation.
  * v1.12.4  12/18/26    jshimota    Corrected Single Plug metadata display name; aligned LED preference writes/readback with the proven Gen 3 implementation while retaining single-endpoint addressing; made changed LED preferences bypass stale pending-write suppression; marked native Power Factor reports as authoritative; clarified AC Current Multiplier (0x0602) and Power Factor (0x0510) handling.
  * v1.12.3  12/18/26    jshimota    Ported verified Gen 3 driver/template refinements: standardized duplicate-suppressed events, SI unit display attributes, native Power Factor decoding, LED Brightness Percentage readback, coalesced reporting configuration, preference snapshots, reduced routine Info logging, and complete single-plug readback cleanup. Removed obsolete capability branches and legacy references.
  * v1.12.2  12/17/26    jshimota    Established the dedicated Gen 3 Single Plug driver baseline with the 3RSP02064Z fingerprint.
@@ -48,8 +50,8 @@
  * v1.02    12/17/26    jshimota    Fixed cumulative energy reporting setup: added a 0.01 kWh default report threshold, retained configurable threshold support, increased energy precision to 0.001 kWh, and corrected reporting-configuration failure diagnostics.
  **/
 
-static String version() { return '1.12.4' }
-def timeStamp() { return "2026/12/18" }
+static String version() { return '1.12.6' }
+def timeStamp() { return "2026/12/19" }
 
 import groovy.transform.Field
 import hubitat.zigbee.zcl.DataType
@@ -182,10 +184,38 @@ private Map getReportingPreferenceSnapshot() {
             voltageDelta: settings.voltageDelta, energyDelta: settings.energyDelta]
 }
 
+private Map getAllPreferenceSnapshot() {
+    Map snapshot = [:]
+    (settings ?: [:]).each { key, value -> snapshot[key.toString()] = value == null ? null : value.toString() }
+    return snapshot
+}
+
+private String preferenceDisplayName(String key) {
+    String name = key.replaceAll(/([a-z])([A-Z])/, '$1 $2')
+    name = name.replace('Outlet1', 'Outlet 1').replace('Outlet2', 'Outlet 2')
+    name = name.replace('Setting', '').replace('logInfoEnable', 'Info Logging').replace('logDebugEnable', 'Debug Logging')
+    name = name.replace('logWarnEnable', 'Warning Logging').replace('logErrorEnable', 'Error Logging').replace('logTraceEnable', 'Trace Logging')
+    return name.trim()
+}
+
+private void logChangedPreferences() {
+    Map current = getAllPreferenceSnapshot()
+    Map previous = (state.allPreferenceSnapshot instanceof Map) ? new LinkedHashMap(state.allPreferenceSnapshot as Map) : null
+    state.allPreferenceSnapshot = current
+    if (previous == null) return
+    current.each { String key, Object value ->
+        if (previous[key]?.toString() != value?.toString()) {
+            String shown = value == null || value.toString().trim().isEmpty() ? 'cleared' : value.toString()
+            logInfo "Preference changed: ${preferenceDisplayName(key)} = ${shown}."
+        }
+    }
+}
+
 void updated() {
     device.deleteCurrentState("ledBrightness")
     checkAndLogVersionDemarcation()
-    logDebug "Preferences updated"
+    logChangedPreferences()
+    logInfo "Preferences saved."
     
     state.remove("energyInKwh")
     state.remove("lastPowerUpdate")
@@ -209,7 +239,7 @@ void updated() {
     // First install establishes the baseline; subsequent saves only reconfigure
     // reporting when one of the reporting thresholds actually changes.
     if (previousReportingPreferences == null || previousReportingPreferences != reportingPreferences) {
-        logDebug "Electrical/metering reporting preferences changed or baseline not yet established; scheduling reporting configuration."
+        logInfo "Metering reporting preferences changed; updating reporting configuration."
         scheduleCoalescedReportingConfig()
     }
 }
@@ -232,14 +262,14 @@ private void applyGen3PreferenceSettings() {
         Map ledOptions = [mfgCode: 0x1407]
         if (current == null) {
             // Discover the current device value before deciding whether a write is needed.
-            logDebug "Reading Gen 3 LED brightness (Basic 0xFF01, manufacturer 0x1407)."
+            logDebug "Reading LED brightness from device."
             cmds += zigbee.readAttribute(zigbee.BASIC_CLUSTER, 0xFF01, ledOptions, DELAY_MS)
         } else if (current.toString() != led.toString()) {
             // Unlike the other optional settings, LED brightness is a live preference.
             // Always honor a newly saved value; a stale pending entry must not suppress it.
-            logDebug "LED brightness differs from preference (${current} vs ${led}); writing Basic 0xFF01."
+            logInfo "Setting LED brightness to ${led}%."
             cmds += zigbee.writeAttribute(zigbee.BASIC_CLUSTER, 0xFF01, DataType.UINT8, led, ledOptions, DELAY_MS)
-            logDebug "Reading LED brightness back after the write."
+            logDebug "Reading LED brightness back after the change."
             cmds += zigbee.readAttribute(zigbee.BASIC_CLUSTER, 0xFF01, ledOptions, DELAY_MS)
             pending["led"] = led
         } else {
@@ -249,25 +279,36 @@ private void applyGen3PreferenceSettings() {
 
     Integer countdownOff = getPreferenceInteger("countdownOffSetting", 0, 65535)
     if (countdownOff != null) {
+        String key = "countdownOff"
         Object current = device.currentValue("countdownOff")
-        if (current == null) {
+        if (isGen3CountdownPreferenceAlreadyApplied(key, countdownOff)) {
+            // The live timer decreases while running. Once this preference has
+            // been confirmed, do not re-arm it on unrelated saves/reconciliation.
+            logTrace "Gen 3 countdown OFF preference ${countdownOff} was already applied; leaving the live timer unchanged."
+        } else if (current == null) {
             cmds += zigbee.readAttribute(0xFF03, [0x0001], [mfgCode: 0x1407], DELAY_MS)
         } else if (current.toString() != countdownOff.toString()) {
-            queueGen3PreferenceWrite(cmds, pending, "countdownOff", 0xFF03, 0x0001, DataType.UINT16, countdownOff, [mfgCode: 0x1407], DELAY_MS, "countdown OFF")
+            queueGen3PreferenceWrite(cmds, pending, key, 0xFF03, 0x0001, DataType.UINT16, countdownOff, [mfgCode: 0x1407], DELAY_MS, "countdown OFF")
         } else {
-            pending.remove("countdownOff")
+            pending.remove(key)
+            rememberGen3CountdownPreference(key, countdownOff)
         }
     }
 
     Integer countdownOn = getPreferenceInteger("countdownOnSetting", 0, 65535)
     if (countdownOn != null) {
+        String key = "countdownOn"
         Object current = device.currentValue("countdownOn")
-        if (current == null) {
+        if (isGen3CountdownPreferenceAlreadyApplied(key, countdownOn)) {
+            // Do not re-arm from the decreasing live countdown value.
+            logTrace "Gen 3 countdown ON preference ${countdownOn} was already applied; leaving the live timer unchanged."
+        } else if (current == null) {
             cmds += zigbee.readAttribute(0xFF03, [0x0002], [mfgCode: 0x1407], DELAY_MS)
         } else if (current.toString() != countdownOn.toString()) {
-            queueGen3PreferenceWrite(cmds, pending, "countdownOn", 0xFF03, 0x0002, DataType.UINT16, countdownOn, [mfgCode: 0x1407], DELAY_MS, "countdown ON")
+            queueGen3PreferenceWrite(cmds, pending, key, 0xFF03, 0x0002, DataType.UINT16, countdownOn, [mfgCode: 0x1407], DELAY_MS, "countdown ON")
         } else {
-            pending.remove("countdownOn")
+            pending.remove(key)
+            rememberGen3CountdownPreference(key, countdownOn)
         }
     }
 
@@ -322,38 +363,62 @@ private Integer getPreferenceInteger(String key, int min, int max) {
     try {
         Integer value = settings[key].toString().toBigDecimal().intValue()
         if (value < min || value > max) {
-            logWarn "Gen 3 preference [${key}] value ${value} is outside ${min}..${max}; ignoring."
+            logWarn "Preference ${preferenceDisplayName(key)} value ${value} is outside the allowed range ${min}–${max}; ignoring it."
             return null
         }
         return value
     } catch (Exception e) {
-        logWarn "Unable to parse Gen 3 preference [${key}]: ${settings[key]}"
+        logWarn "Unable to read preference ${preferenceDisplayName(key)}: ${settings[key]}"
         return null
     }
 }
 
 private void queueGen3PreferenceWrite(List<String> cmds, Map pending, String key, int cluster, int attr, Object dataType, int value, Map options, int delayMs, String label) {
     if (pending[key]?.toString() == value.toString()) return
-    logDebug "Setting Gen 3 ${label} to ${value}..."
-    cmds += zigbee.writeAttribute(cluster, attr, dataType, value, options, delayMs)
+    logInfo "Setting ${label} to ${value}${label.toLowerCase().contains('countdown') ? ' seconds' : (label.toLowerCase().contains('threshold') ? ' W' : '')}..."
+    cmds.addAll(zigbee.writeAttribute(cluster, attr, dataType, value, options, delayMs))
     if (cluster == zigbee.BASIC_CLUSTER) {
-        cmds += zigbee.readAttribute(cluster, attr, options, delayMs)
+        cmds.addAll(zigbee.readAttribute(cluster, attr, options, delayMs))
     } else {
-        cmds += zigbee.readAttribute(cluster, [attr], options, delayMs)
+        cmds.addAll(zigbee.readAttribute(cluster, [attr], options, delayMs))
     }
     pending[key] = value
 }
 
-private void confirmGen3PreferenceValue(String key, Object actualValue, String label) {
+private boolean isGen3CountdownPreferenceAlreadyApplied(String key, int value) {
+    Map applied = (state.gen3CountdownLastApplied instanceof Map) ? state.gen3CountdownLastApplied as Map : [:]
+    return applied[key]?.toString() == value.toString()
+}
+
+private void rememberGen3CountdownPreference(String key, int value) {
+    Map applied = (state.gen3CountdownLastApplied instanceof Map) ? new LinkedHashMap(state.gen3CountdownLastApplied as Map) : [:]
+    applied[key] = value
+    state.gen3CountdownLastApplied = applied
+}
+
+private void confirmGen3PreferenceValue(String key, Object actualValue, String label, boolean countdown = false) {
     Map pending = (state.gen3PreferencePending instanceof Map) ? new LinkedHashMap(state.gen3PreferencePending as Map) : [:]
     if (pending.containsKey(key)) {
         Object requested = pending[key]
         pending.remove(key)
         state.gen3PreferencePending = pending
-        if (requested.toString() == actualValue.toString()) {
-            logDebug "Gen 3 ${label} confirmed by device readback: ${actualValue}."
+        boolean confirmed = requested.toString() == actualValue.toString()
+        if (countdown) {
+            // Countdown readback can already be lower than the requested value
+            // because the device timer starts decrementing immediately.
+            try {
+                BigDecimal requestedSeconds = requested.toString().toBigDecimal()
+                BigDecimal actualSeconds = actualValue.toString().toBigDecimal()
+                confirmed = actualSeconds <= requestedSeconds && (actualSeconds > 0 || requestedSeconds == 0)
+            } catch (Exception ignored) {
+                confirmed = false
+            }
+        }
+        if (confirmed) {
+            if (countdown) rememberGen3CountdownPreference(key, requested.toString().toInteger())
+            logInfo "${label} confirmed: ${actualValue}${label.toLowerCase().contains('countdown') ? ' seconds' : (label.toLowerCase().contains('threshold') ? ' W' : '')}."
         } else {
-            logWarn "Gen 3 ${label} readback mismatch: requested ${requested}, device reports ${actualValue}. It will be eligible for retry on the next preference update."
+            logWarn "${label} readback mismatch: requested ${requested}, device reports ${actualValue}. It can be retried on the next preference update."
         }
     }
 }
@@ -372,7 +437,7 @@ void expireGen3PreferenceWrites() {
 
 List<String> configure() {
     checkAndLogVersionDemarcation()
-    logDebug "Configuring Gen 3 single-plug device..."
+    logInfo "Configuring plug..."
 
     List<String> cmds = []
 
@@ -511,19 +576,19 @@ private void initialize(Boolean isInstall = false) {
    ========================================================================================= */
 
 List<String> off() {
-    logDebug "Turning off..."
+    logInfo "Turning off..."
     state.isDigital = true
     return zigbee.off()
 }
 
 List<String> on() {
-    logDebug "Turning on..."
+    logInfo "Turning on..."
     state.isDigital = true
     return zigbee.on()
 }
 
 List<String> toggle() {
-    logDebug "Toggling switch..."
+    logInfo "Toggling switch..."
     state.isDigital = true
     return zigbee.command(zigbee.ON_OFF_CLUSTER, 0x02, [:], 0)
 }
@@ -546,7 +611,7 @@ void executeHealthCheckScheduled() {
 }
 
 private List<String> executeHealthCheck() {
-    logDebug "Executing Health Check..."
+    logInfo "Health Check initiated."
     state.healthCheckPending = true
     scheduleCommandTimeoutCheck()
     return zigbee.readAttribute(zigbee.BASIC_CLUSTER, HEALTH_CHECK_ATTR_ID, [:], 0)
@@ -616,7 +681,7 @@ void refreshScheduled() {
 }
 
 List<String> refresh() {
-    logDebug "Executing refresh()..."
+    logInfo "Refreshing device..."
     List<String> cmds = []
 
     cmds += zigbee.readAttribute(zigbee.BASIC_CLUSTER, FIRMWARE_VERSION_ID, [:], DELAY_MS)
@@ -778,10 +843,10 @@ void parseBasicCluster(final Map descMap) {
             if (descMap.value != null) {
                 final Integer brightness = hexStrToUnsignedInt(descMap.value)
                 if (brightness >= 0 && brightness <= 100) {
-                    updateAttribute("ledBrightnessPercentage", brightness, null, "physical", "debug", "LED Brightness Percentage")
+                    updateAttribute("ledBrightnessPercentage", brightness, null, "physical", "info", "LED Brightness Percentage")
                     confirmGen3PreferenceValue("led", brightness, "LED brightness percentage")
                 } else {
-                    logWarn "Gen 3 LED brightness outside expected range: ${descMap.value}"
+                    logWarn "LED brightness value is outside the supported range: ${descMap.value}"
                 }
             }
             break
@@ -883,11 +948,11 @@ private void parseGen3ManufacturerValue(final int attr, final int dataType, fina
     switch (attr) {
         case 0x0001: // Countdown to turn OFF, seconds
             updateAttribute("countdownOff", value, "s", "physical", "debug", "Countdown to OFF")
-            confirmGen3PreferenceValue("countdownOff", value, "countdown OFF")
+            confirmGen3PreferenceValue("countdownOff", value, "countdown OFF", true)
             break
         case 0x0002: // Countdown to turn ON, seconds
             updateAttribute("countdownOn", value, "s", "physical", "debug", "Countdown to ON")
-            confirmGen3PreferenceValue("countdownOn", value, "countdown ON")
+            confirmGen3PreferenceValue("countdownOn", value, "countdown ON", true)
             break
         case 0x0040: // Power-rise threshold, watts
             updateAttribute("powerRiseThreshold", value, "W", "physical", "debug", "Power Rise Threshold")
@@ -1156,7 +1221,7 @@ void parseOnOffCluster(final Map descMap) {
             }
             
             final Boolean isOn = (descMap.value == "01")
-            sendIfChanged("switch", isOn ? "on" : "off", null, "debug", "Switch")
+            sendIfChanged("switch", isOn ? "on" : "off", null, "info", "Switch", "Switch is now ${isOn ? 'on' : 'off'}")
             break
             
         case POWER_RESTORE_ID:
@@ -1259,7 +1324,7 @@ private void sendIfChanged(final String attribute, final Object value, final Str
 
     final String label = customLabel ?: attribute
     final String logText = customLogMessage ?: "${label} now ${value}${unit ? ' ' + unit : ''}"
-    final String descriptionText = "${device.displayName} ${logText}"
+    final String descriptionText = logText
 
     logMessage(logLevel, logText)
     sendEvent(name: attribute, value: value, unit: unit, isStateChange: true, descriptionText: descriptionText)
@@ -1271,7 +1336,7 @@ private void updateAttribute(final String attribute, final Object value, final S
 
     if (currentVal != valStr) {
         final String label = customLabel ?: attribute
-        final String descriptionText = "${device.displayName} - ${label} is now ${value}${unit ? ' ' + unit : ''}"
+        final String descriptionText = "${label} now ${value}${unit ? ' ' + unit : ''}"
         logMessage(logLevel, descriptionText)
         sendEvent(name: attribute, value: value, unit: unit, type: type, isStateChange: true, descriptionText: descriptionText)
     }
@@ -1306,12 +1371,12 @@ void disableDebugLogging() {
 
 private void logMessage(String level, String msg) {
     String lowerLevel = level?.toLowerCase() ?: "info"
-    String devName = device.displayName ?: "Device Driver"
+    String devName = device.label ?: device.displayName ?: device.name ?: "Device Driver"
     String settingKey = "log${lowerLevel.capitalize()}Enable"
     Boolean defaultEnabled = (lowerLevel in ["info", "warn", "error"])
 
     if (getSettingBool(settingKey, defaultEnabled)) {
-        log."${lowerLevel}" "${devName}:${msg}"
+        log."${lowerLevel}" "${devName}: ${msg}"
     }
 }
 

@@ -44,6 +44,7 @@
  **/
 /**
  * Changelog:
+ * v1.5.5    12/19/26   jshimota    Fixed Gen 3 preference command-list accumulation with addAll(); added durable last-confirmed countdown settings independently per outlet so live timer decrements do not cause re-arming during preference saves or reconciliation.
  * v1.5.4    12/18/26   jshimota    Prevent unrelated preference updates and unchanged scale reads from re-queuing reporting configuration. Coalesce electrical and metering reporting into one background batch; reporting configuration runs only when reporting preferences or device scale/divisor values actually change. Removed reporting-configuration diagnostic reads from refresh() so Debug cannot flood the Zigbee queue. Outlet control commands unchanged.
  * v1.5.3    12/18/26   jshimota    Decode standard Electrical Measurement PowerFactor attribute 0x0510 (signed INT8 percentage) independently for both outlets. Read it during endpoint metering refresh and prefer device-reported power factor over the calculated fallback.
  * v1.5.2    12/18/26   jshimota    Removed the redundant delayed full refresh from configure(); configure() already returns endpoint-specific On/Off and metering reads. Normal updated() refresh and preference reconciliation remain unchanged. No outlet command or reporting behavior changed.
@@ -76,7 +77,7 @@
  * v1.01    12/15/26    jshimota    Initial Gen 3 release: added 3RSP02064Z and 3RDP01072Z fingerprints; enabled established electrical/metering support for both models; removed Gen 2 fingerprints and model support.
  **/
 
-static String version() { return '1.5.4' }
+static String version() { return '1.5.5' }
 def timeStamp() { return "2026/12/18" }
 
 import groovy.transform.Field
@@ -569,17 +570,27 @@ private void applyGen3PreferenceSettings() {
         if (off != null) {
             String attr = "countdownOff${suffix}", key = "countdownOff${suffix}"
             Object current = device.currentValue(attr)
-            if (current == null) cmds += zigbee.readAttribute(0xFF03, [0x0001], opts + [mfgCode: 0x1407], DELAY_MS)
+            if (isGen3CountdownPreferenceAlreadyApplied(key, off)) {
+                // The live timer decreases; the last confirmed setting is authoritative.
+            } else if (current == null) cmds += zigbee.readAttribute(0xFF03, [0x0001], opts + [mfgCode: 0x1407], DELAY_MS)
             else if (current.toString() != off.toString()) queueGen3PreferenceWrite(cmds, pending, key, 0xFF03, 0x0001, DataType.UINT16, off, opts + [mfgCode: 0x1407], DELAY_MS, "${suffix} countdown OFF")
-            else pending.remove(key)
+            else {
+                pending.remove(key)
+                rememberGen3CountdownPreference(key, off)
+            }
         }
         Integer on = getPreferenceInteger("countdownOnSetting${suffix}", 0, 65535)
         if (on != null) {
             String attr = "countdownOn${suffix}", key = "countdownOn${suffix}"
             Object current = device.currentValue(attr)
-            if (current == null) cmds += zigbee.readAttribute(0xFF03, [0x0002], opts + [mfgCode: 0x1407], DELAY_MS)
+            if (isGen3CountdownPreferenceAlreadyApplied(key, on)) {
+                // Do not re-arm from the decreasing live countdown value.
+            } else if (current == null) cmds += zigbee.readAttribute(0xFF03, [0x0002], opts + [mfgCode: 0x1407], DELAY_MS)
             else if (current.toString() != on.toString()) queueGen3PreferenceWrite(cmds, pending, key, 0xFF03, 0x0002, DataType.UINT16, on, opts + [mfgCode: 0x1407], DELAY_MS, "${suffix} countdown ON")
-            else pending.remove(key)
+            else {
+                pending.remove(key)
+                rememberGen3CountdownPreference(key, on)
+            }
         }
         Object desiredModeSetting = settings["meteringOnlyModeSetting${suffix}"]
         if (desiredModeSetting != null) {
@@ -631,22 +642,45 @@ private Integer getPreferenceInteger(String key, int min, int max) {
 private void queueGen3PreferenceWrite(List<String> cmds, Map pending, String key, int cluster, int attr, Object dataType, int value, Map options, int delayMs, String label) {
     if (pending[key]?.toString() == value.toString()) return
     logInfo "Setting Gen 3 ${label} to ${value}..."
-    cmds += zigbee.writeAttribute(cluster, attr, dataType, value, options, delayMs)
+    cmds.addAll(zigbee.writeAttribute(cluster, attr, dataType, value, options, delayMs))
     if (cluster == zigbee.BASIC_CLUSTER) {
-        cmds += zigbee.readAttribute(cluster, attr, options, delayMs)
+        cmds.addAll(zigbee.readAttribute(cluster, attr, options, delayMs))
     } else {
-        cmds += zigbee.readAttribute(cluster, [attr], options, delayMs)
+        cmds.addAll(zigbee.readAttribute(cluster, [attr], options, delayMs))
     }
     pending[key] = value
 }
 
-private void confirmGen3PreferenceValue(String key, Object actualValue, String label) {
+private boolean isGen3CountdownPreferenceAlreadyApplied(String key, int value) {
+    Map applied = (state.gen3CountdownLastApplied instanceof Map) ? state.gen3CountdownLastApplied as Map : [:]
+    return applied[key]?.toString() == value.toString()
+}
+
+private void rememberGen3CountdownPreference(String key, int value) {
+    Map applied = (state.gen3CountdownLastApplied instanceof Map) ? new LinkedHashMap(state.gen3CountdownLastApplied as Map) : [:]
+    applied[key] = value
+    state.gen3CountdownLastApplied = applied
+}
+
+private void confirmGen3PreferenceValue(String key, Object actualValue, String label, boolean countdown = false) {
     Map pending = (state.gen3PreferencePending instanceof Map) ? new LinkedHashMap(state.gen3PreferencePending as Map) : [:]
     if (pending.containsKey(key)) {
         Object requested = pending[key]
         pending.remove(key)
         state.gen3PreferencePending = pending
-        if (requested.toString() == actualValue.toString()) {
+        boolean confirmed = requested.toString() == actualValue.toString()
+        // Countdown values can decrease between the write and its readback.
+        // A nonzero readback at or below the requested value still confirms
+        // that the device accepted the countdown setting.
+        if (countdown && requested != null) {
+            try {
+                int requestedSeconds = requested.toString().toInteger()
+                int actualSeconds = actualValue.toString().toInteger()
+                confirmed = requestedSeconds == 0 ? actualSeconds == 0 : (actualSeconds >= 0 && actualSeconds <= requestedSeconds)
+            } catch (Exception ignored) { confirmed = false }
+        }
+        if (confirmed) {
+            if (countdown) rememberGen3CountdownPreference(key, requested.toString().toInteger())
             logInfo "Gen 3 ${label} confirmed by device readback: ${actualValue}."
         } else {
             logWarn "Gen 3 ${label} readback mismatch: requested ${requested}, device reports ${actualValue}. It will be eligible for retry on the next preference update."
@@ -1229,11 +1263,11 @@ private void parseGen3ManufacturerValue(final int endpoint, final int attr, fina
     switch (attr) {
         case 0x0001:
             updateAttribute("countdownOff${suffix}", value, "s", "physical", "debug", "Outlet ${endpoint} Countdown to OFF")
-            confirmGen3PreferenceValue("countdownOff${suffix}", value, "${suffix} countdown OFF")
+            confirmGen3PreferenceValue("countdownOff${suffix}", value, "${suffix} countdown OFF", true)
             break
         case 0x0002:
             updateAttribute("countdownOn${suffix}", value, "s", "physical", "debug", "Outlet ${endpoint} Countdown to ON")
-            confirmGen3PreferenceValue("countdownOn${suffix}", value, "${suffix} countdown ON")
+            confirmGen3PreferenceValue("countdownOn${suffix}", value, "${suffix} countdown ON", true)
             break
         case 0x0050:
             if (value == 0 || value == 1) {

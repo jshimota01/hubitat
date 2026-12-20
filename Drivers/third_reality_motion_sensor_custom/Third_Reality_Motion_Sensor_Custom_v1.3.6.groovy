@@ -39,6 +39,7 @@
  **/
 /**
  * Changelog:
+  * v1.3.6    12/19/26    jshimota    Standardized event descriptions to prevent duplicate device labels; retained current-value deduplication and existing motion/battery logging levels.
  * v1.3.5  	 10/14/26	 jshimota 	 logging duplication and capitalization fixes
  * v1.3.4    09/19/26    jshimota    Promoted hardware-level Motion Cool-Down Time (Cluster 0xFF01, Attr 0x0001) implementation to production release.
  * v1.4.1-dev 09/19/26    jshimota    Updated coolDownTimeSetting preference description to note that hardware changes apply only on initialization or battery removal.
@@ -60,7 +61,7 @@
  **/
 // [KEEP-EXACT] See possible changelog.txt for past changelog history.
 
-static String version() { return '1.3.5' }
+static String version() { return '1.3.6' }
 def timeStamp() { return "2026/10/14 11:05 AM" }
 
 import hubitat.zigbee.clusters.iaszone.ZoneStatus
@@ -371,11 +372,11 @@ private void updateAttribute(final String attribute, final Object value, final S
     if (currentVal == value?.toString()) return
 
     final String capAttribute = attribute ? attribute.capitalize() : attribute
-    final String logMsg = "${capAttribute} was set to ${value}${unit ?: ''}"
+    final String logMsg = "${capAttribute} was set to ${value}${unit ? ' ' + unit : ''}"
     
     logInfo logMsg
     
-    final String descriptionText = "${device.displayName} - ${logMsg}"
+    final String descriptionText = logMsg
     sendEvent(name: attribute, value: value, unit: unit, type: type, descriptionText: descriptionText)
 }
 

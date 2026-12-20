@@ -33,6 +33,7 @@
  **/
 /**
  * Changelog:
+ * v1.71    12/19/26    jshimota    Standardized human-readable logging; removed duplicate device-label prefixes; added preference-change visibility; promoted normal GUI actions and user-facing metering updates to Info while retaining diagnostic detail at Debug/Trace.
  * v1.70    10/01/26    jshimota    Coalesced electrical reporting configuration using deferred execution to prevent duplicate Zigbee reporting setup during refresh; added value equality guards on state multiplier/divisor assignments; streamlined configure().
  * v1.69    10/01/26    jshimota    Removed redundant supportsPowerMeter() check in updatePowerFactor(); verified frequency event suppression under updateAttribute() currentValue guard.
  * v1.68    10/01/26    jshimota    Implemented dynamic device-derived reportableChange scaling for Zigbee reporting configuration; deferred cluster report config until physical hardware multipliers/divisors are parsed to eliminate hardcoded raw reporting spam.
@@ -57,8 +58,8 @@
 **/
 // [KEEP-EXACT] See possible changelog.txt for past changelog history versions v0 - v1.49
 
-static String version() { return '1.70' }
-def timeStamp() { return "2026/10/01 12:30 PM" }
+static String version() { return '1.71' }
+def timeStamp() { return "2026/12/19 06:00 PM" }
 
 import groovy.transform.Field
 import hubitat.zigbee.zcl.DataType
@@ -182,7 +183,7 @@ void installed() {
 
 void updated() {
     checkAndLogVersionDemarcation()
-    logDebug "Preferences updated"
+    logPreferenceChanges()
     
     state.remove("energyInKwh")
     state.remove("lastPowerUpdate")
@@ -378,6 +379,7 @@ void clearDigitalFlag() {
    ========================================================================================= */
 
 List<String> "Health Check"() {
+    logInfo "Health Check requested."
     return executeHealthCheck()
 }
 
@@ -452,7 +454,7 @@ void deviceCommandTimeout() {
    ========================================================================================= */
 
 List<String> refresh() {
-    logDebug "Executing refresh()..."
+    logInfo "Refreshing device status and metering values..."
     List<String> cmds = []
 
     cmds += zigbee.readAttribute(zigbee.BASIC_CLUSTER, FIRMWARE_VERSION_ID, [:], DELAY_MS)
@@ -665,7 +667,7 @@ void handleRmsVoltageValue(final long value) {
         final BigDecimal inputDelta = getSettingBigDecimal("voltageDelta")
         if (isDelta(result, currentValue, inputDelta)) {
             updateAttribute("voltage", result, "V", "physical", "debug")
-            updateAttribute("voltageText", "${result} V", null, "physical", "debug", "Instantaneous Voltage")
+            updateAttribute("voltageText", "${result} V", null, "physical", "info", "Instantaneous Voltage")
             updatePowerFactor()
         }
     }
@@ -725,7 +727,7 @@ void parseMeteringCluster(final Map descMap) {
                 final BigDecimal inputDelta = getSettingBigDecimal("energyDelta")
                 if (isDelta(result, currentValue, inputDelta)) {
                     updateAttribute("energy", result, unit, "physical", "debug")
-                    updateAttribute("energyText", "${result}${unit ? ' ' + unit : ''}", null, "physical", "debug", "Cumulative Energy")
+                    updateAttribute("energyText", "${result}${unit ? ' ' + unit : ''}", null, "physical", "info", "Cumulative Energy")
                 }
             }
             break
@@ -878,6 +880,46 @@ void clearAllSchedules() {
     logInfo "All scheduled jobs have been successfully cleared."
 }
 
+private void logPreferenceChanges() {
+    final Map<String, String> labels = [
+        powerRestore: "Power Restore Mode",
+        HealthCheckInterval: "Health Check Interval",
+        powerDelta: "Power Minimum Change",
+        energyDelta: "Energy Minimum Change",
+        amperageDelta: "Amperage Minimum Change",
+        voltageDelta: "Voltage Minimum Change",
+        logInfoEnable: "Info Logging",
+        logErrorEnable: "Error Logging",
+        logWarnEnable: "Warning Logging",
+        logDebugEnable: "Debug Logging",
+        logTraceEnable: "Trace Logging"
+    ]
+
+    final Map<String, String> current = [:]
+    labels.each { String key, String label ->
+        Object value = settings[key]
+        current[key] = value == null ? "(default)" : value.toString()
+    }
+
+    final Map previous = state.preferenceSnapshot instanceof Map ? state.preferenceSnapshot as Map : null
+    if (previous == null) {
+        logInfo "Preferences saved."
+    } else {
+        final List<String> changes = []
+        labels.each { String key, String label ->
+            if (previous[key]?.toString() != current[key]) {
+                changes << "${label}: ${current[key]}"
+            }
+        }
+        if (changes) {
+            changes.each { String change -> logInfo "Preference changed: ${change}." }
+        } else {
+            logDebug "Preferences saved; no values changed."
+        }
+    }
+    state.preferenceSnapshot = current
+}
+
 private void updateAttribute(final String attribute, final Object value, final String unit = null, final String type = null, final String logLevel = "info", final String customLabel = null) {
     final String valStr = value?.toString()
     final String currentVal = device.currentValue(attribute)?.toString()
@@ -885,7 +927,7 @@ private void updateAttribute(final String attribute, final Object value, final S
     if (currentVal == valStr) return
 
     final String label = customLabel ?: attribute
-    final String descriptionText = "${device.displayName} - ${label} is now ${value}${unit ? ' ' + unit : ''}"
+    final String descriptionText = "${label} is now ${value}${unit ? ' ' + unit : ''}"
     logMessage(logLevel, descriptionText)
     sendEvent(name: attribute, value: value, unit: unit, type: type, isStateChange: true, descriptionText: descriptionText)
 }
@@ -933,12 +975,11 @@ void disableDebugLogging() {
 
 private void logMessage(String level, String msg) {
     String lowerLevel = level?.toLowerCase() ?: "info"
-    String devName = device.displayName ?: "Device Driver"
     String settingKey = "log${lowerLevel.capitalize()}Enable"
     Boolean defaultEnabled = (lowerLevel in ["info", "warn", "error"])
 
     if (getSettingBool(settingKey, defaultEnabled)) {
-        log."${lowerLevel}" "${devName}:${msg}"
+        log."${lowerLevel}" msg
     }
 }
 

@@ -31,6 +31,7 @@
  **/
 /**
  * Changelog:
+  * v1.0.8    12/19/26    jshimota    Standardized event descriptions to prevent duplicate device labels; retained reduced routine logging and current-value event deduplication.
  * v1.0.7    12/10/26    jshimota    Reduce lifecycle-generated traffic and redundant logs/events: updated() no longer auto-configures/refreshes/health-checks; configure() only applies reporting and reads CT limits; refresh() omits repeated CT limit reads; CT limit logs only on change; routine attribute logs moved to Debug; remove optimistic RGB name/mode events.
  * v1.0.5    12/10/26    jshimota    Read physical CT limits (0x400B/0x400C), clamp CT requests to device-reported limits, and use documented fallback limits when firmware reports invalid values.
  * v1.0.4    12/10/26    jshimota    Corrected Zigbee CT uint16 byte order; corrected 2700K-6500K range; report only confirmed CT state; publish driver version; improve CT diagnostics.
@@ -40,7 +41,7 @@
  * v1.0.0    09/10/26    jshimota    Initial release for Third Reality 3RCB01057Z smart color bulb supporting RGB, Color Temperature (2000K-6500K), and active Basic Cluster Health Checks.
  **/
 
-static String version() { return '1.0.7' }
+static String version() { return '1.0.8' }
 def timeStamp() { return "2026/12/10 01:05 PM" }
 
 import groovy.transform.Field
@@ -569,7 +570,7 @@ private void markDeviceOnline(String clusterHex = "unknown") {
         name: "healthStatus", 
         value: "online", 
         isStateChange: false, 
-        descriptionText: "${device.displayName} health check verified online"
+        descriptionText: "Health check verified online"
     )
 }
 
@@ -631,7 +632,7 @@ private void updateAttribute(final String attribute, final Object value, final S
     state["last_${attribute}"] = valStr
     state["lastTime_${attribute}"] = now
 
-    final String descriptionText = "${device.displayName} - ${attribute} was set to ${value}${unit ?: ''}"
+    final String descriptionText = "${attribute.capitalize()} was set to ${value}${unit ? ' ' + unit : ''}"
     logDebug descriptionText
     sendEvent(name: attribute, value: value, unit: unit, type: type, descriptionText: descriptionText)
 }

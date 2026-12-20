@@ -1,14 +1,12 @@
 /**
- * Third Reality Night Light (Custom)
+ * Third Reality RGBW Bulb (Custom)
  * Device Driver for Hubitat Elevation
- * Third Reality Multifunction Night Light - model 3RSNL02043Z
+ * Third Reality Smart Color Bulb - model 3RCB01057Z
  *
  * Purpose:
- * Custom multi-function driver for Third Reality 3RSNL02043Z Zigbee RGB Night Light, 
- * Motion Sensor, and Illuminance/Lux Sensor. Features standardized phase-anchored 
- * health tracking, color/level control, motion parsing via private cluster 0xFC00, 
- * decoupled integer lux attribute updates, dynamic operating-point ZCL illuminance 
- * reporting configuration, and noise-free cumulative software logging.
+ * Custom purpose-built driver for Third Reality 3RCB01057Z Zigbee RGBW Smart Color Bulb. 
+ * Features standardized phase-anchored health tracking, full RGB color control, color temperature 
+ * adjustments using device-reported physical limits (model fallback 2203K - 7042K), level transitions, and human-readable colorName tracking.
  *
  * Notes:
  * Custom Health Check Implementation
@@ -33,51 +31,35 @@
  **/
 /**
  * Changelog:
- * v1.0.22   10/17/26    jshimota    Audited hardware threshold semantics: Replaced static lookup table in convertLuxDeltaToZclRaw() with dynamic operating-point logarithmic ZCL calculation based on last accepted illuminance. Updated preference titles and descriptions to explicitly document non-linear ZCL hardware sensitivity behavior.
- * v1.0.21   10/17/26    jshimota    Architectural Refactor: Decoupled illuminance processing, attribute updates, and informational logging. Replaced raw ZCL sensitivity preferences with explicit Lux options, implemented dedicated state.lastLoggedLux tracking for cumulative software threshold filtering, sanitized normal log messages to hide raw ZCL values, and implemented Lux-to-ZCL raw translation for hardware reporting configuration.
- * v1.0.20   10/15/26    jshimota    Synchronized state.lastAcceptedLux unconditionally inside recalculateLuxOffset() to maintain internal state consistency regardless of attribute event emission.
- * v1.0.19   10/15/26    jshimota    Audited byte-swapping logic (removed magnitude thresholding), set default softwareLuxDelta to 25 raw units (~0.58% relative change), implemented instant luxOffset recalculation on preference updates, and handled ZCL 0xFFFF invalid readings.
- * v1.0.18   10/15/26    jshimota    Architectural Refactor: Decoupled Lux filtering into raw-first pipeline. Implemented explicit software raw-delta filtering (softwareLuxDelta) before Lux conversion, decoupled baseline state advancement from updateAttribute() event emission, prevented duplicate event pollution when raw changes convert to identical integer Lux, and preserved Read Attributes normalization fix.
- * v1.0.17   10/14/26    jshimota    Fixed Read Attributes Response normalization to consistently populate descMap.attrInt from descMap.attrId or raw data payload when attrInt is null.
- * v1.0.16   10/14/26    jshimota    Completed ZCL Read Attributes Response (command 01) value extraction for raw data array payloads, ensured full value normalization before cluster routing, and refined hardwareLuxDelta preference text.
- * v1.0.15   10/14/26    jshimota    Synchronized state.lastAcceptedLux update to fire strictly inside updateAttribute() upon event emission, implemented robust ZCL Read Attributes Response (command 01) status decoding, and exposed hardwareLuxDelta user preference for hardware Zigbee reporting threshold control.
- * v1.0.14   10/14/26    jshimota    Fixed ZCL Read Attribute response early-return trap in parse(), decoupled hardware ZCL reporting threshold from software Lux delta filter, and corrected Lux baseline state tracking to use state.lastAcceptedLux.
- * v1.0.13   10/14/26    jshimota    Fixed duplicate device name in log output and capitalized attribute names in log strings.
- * v1.0.12   09/14/26    jshimota    Optimized markDeviceOnline to emit isStateChange: false to refresh lastActivity without event history log clutter.
- * v1.0.11   09/10/26    jshimota    Fixed platform 'Last Activity' timestamp refresh by forcing healthStatus state change on health check verification.
- * v1.0.10   09/10/26    jshimota    Promoted Health Check execution/response outputs to logInfo, updated timeout warning, and validated cluster 0x0000 ZCL read target.
- * v1.0.9    09/05/26    jshimota    Added driver-level software Lux delta guard to enforce sensitivity preferences independent of hardware report chattiness, and implemented 500ms in-memory event debounce buffer in updateAttribute().
- * v1.0.8    09/04/26    jshimota    Added explicit logInfo output when debug or trace logging switches are disabled during preference updates.
- * v1.0.7    09/04/26    jshimota    Added Lux Reporting Sensitivity preference to control device reporting chattiness, updated configureReporting with 30s minimum interval, and aligned Trace vs Debug log tiering.
- * v1.0.6    09/04/26    jshimota    Purged redundant IAS enrollResponse() from configure() to match private cluster 0xFC00 motion architecture.
- * v1.0.5    09/04/26    jshimota    Removed FC00 motion read from refresh() (report-only attribute), refactored setLevel() to native zigbee.setLevel(), and added general ZCL catchall status parsing.
- * v1.0.4    09/04/26    jshimota    Replaced IAS 0x0500 read in refresh() with private cluster 0xFC00 read, constrained Health Check timeout cancellation to verified packet handlers, and isolated 0xFC00 as primary motion path.
- * v1.0.3    09/04/26    jshimota    Refined Cluster 0x0400 illuminance parsing calculation to properly handle endianness conversion against firmware v1.00.86 raw reports.
- * v1.0.2    09/04/26    jshimota    Added colorName and colorMode attributes, along with automatic hue/saturation-to-colorName calculation engine.
- * v1.0.1    09/04/26    jshimota    Implemented private cluster 0xFC00 motion parsing, illuminance conversion, ColorControl, and standardized active Health Check architecture.
- * v1.0.0    09/04/26    jshimota    Initial baseline release for Third Reality 3RSNL02043Z night light driver development.
+  * v1.0.8    12/19/26    jshimota    Standardized event descriptions to prevent duplicate device labels; retained reduced routine logging and current-value event deduplication.
+ * v1.0.7    12/10/26    jshimota    Reduce lifecycle-generated traffic and redundant logs/events: updated() no longer auto-configures/refreshes/health-checks; configure() only applies reporting and reads CT limits; refresh() omits repeated CT limit reads; CT limit logs only on change; routine attribute logs moved to Debug; remove optimistic RGB name/mode events.
+ * v1.0.5    12/10/26    jshimota    Read physical CT limits (0x400B/0x400C), clamp CT requests to device-reported limits, and use documented fallback limits when firmware reports invalid values.
+ * v1.0.4    12/10/26    jshimota    Corrected Zigbee CT uint16 byte order; corrected 2700K-6500K range; report only confirmed CT state; publish driver version; improve CT diagnostics.
+ * v1.0.3    09/14/26    jshimota    Optimized markDeviceOnline to emit isStateChange: false to refresh lastActivity without event history log clutter.
+ * v1.0.2    09/10/26    jshimota    Fixed platform 'Last Activity' timestamp refresh by forcing healthStatus state change on health check verification.
+ * v1.0.1    09/10/26    jshimota    Bug Review Fixes: Aligned logMessage setting keys, hardened CT/mireds range conversion, and updated cluster 0x0300 color mode 0x0008 attribute router.
+ * v1.0.0    09/10/26    jshimota    Initial release for Third Reality 3RCB01057Z smart color bulb supporting RGB, Color Temperature (2000K-6500K), and active Basic Cluster Health Checks.
  **/
 
-static String version() { return '1.0.22' }
-def timeStamp() { return "2026/10/17 9:00 AM" }
+static String version() { return '1.0.8' }
+def timeStamp() { return "2026/12/10 01:05 PM" }
 
 import groovy.transform.Field
-import hubitat.zigbee.clusters.iaszone.ZoneStatus
 import hubitat.zigbee.zcl.DataType
 
 metadata {
     definition (
-        name: "Third Reality Night Light (Custom)", 
+        name: "Third Reality RGBW Bulb (Custom)", 
         namespace: "jshimota", 
         author: "James Shimota", 
-        importUrl: "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_multifunction_night_light_custom/third_reality_multifunction_night_light_custom.groovy"
+        importUrl: "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_rgbw_bulb_custom/third_reality_rgbw_bulb_custom.groovy"
     ) {
         capability "Actuator"
+        capability "ChangeLevel"
         capability "ColorControl"
+        capability "ColorTemperature"
         capability "Configuration"
-        capability "IlluminanceMeasurement"
         capability "Light"
-        capability "MotionSensor"
         capability "Refresh"
         capability "Sensor"
         capability "Switch"
@@ -92,17 +74,15 @@ metadata {
         command "Health Check"
         command "resetDriver"
         command "toggle"
+        command "updateFirmware"
 
-        // Device Fingerprints for 3RSNL02043Z
-        fingerprint profileId: "0104", endpointId: "01", inClusters: "0000,0003,0004,0005,0006,0008,0012,0300,0400,1000,FC00", outClusters: "0019", model: "3RSNL02043Z", manufacturer: "Third Reality, Inc", controllerType: "ZGB"
-        fingerprint profileId: "0104", endpointId: "01", inClusters: "0000,0003,0004,0005,0006,0008,0012,0300,0400,1000,FC00", outClusters: "0019", model: "3Reality", controllerType: "ZGB"
+        // Device Fingerprints for 3RCB01057Z
+        fingerprint profileId: "0104", endpointId: "01", inClusters: "0000,0003,0004,0005,0006,0008,0300,1000", outClusters: "0019", model: "3RCB01057Z", manufacturer: "Third Reality, Inc", controllerType: "ZGB"
+        fingerprint profileId: "0104", endpointId: "01", inClusters: "0000,0003,0004,0005,0006,0008,0300,1000", outClusters: "0019", model: "3Reality", controllerType: "ZGB"
     }
 
     preferences {
-        input name: "softwareLuxDelta", type: "enum", title: "<b>Lux Logging Threshold (Software Filter)</b>", options: SoftwareLuxSensitivityOpts.options, defaultValue: SoftwareLuxSensitivityOpts.defaultValue, description: "<i>Minimum illuminance change (in lux) required to write an informational log entry.<br><b>Note:</b> Does not delay or block device attribute updates.</i>"
-        input name: "hardwareLuxDelta", type: "enum", title: "<b>Hardware Reporting Threshold (Approximate Delta)</b>", options: HardwareLuxSensitivityOpts.options, defaultValue: HardwareLuxSensitivityOpts.defaultValue, description: "<i>Target illuminance change required before the physical device transmits across Zigbee.<br><b>Note:</b> Calculated dynamically at current light level. Due to Zigbee ZCL logarithmic scaling, reporting sensitivity increases in bright light.</i>"
-        input name: "luxOffset", type: "number", title: "<b>Lux Calibration Offset</b>", description: "<i>Adjust reported lux value by adding (+) or subtracting (-) a fixed integer.</i>", defaultValue: 0
-        input name: "HealthCheckInterval", type: "enum", title: "<b>Health Check Interval</b>", options: HealthCheckIntervalOpts.options, defaultValue: HealthCheckIntervalOpts.defaultValue, description: "<i>Changes how often the driver executes a Health Check to verify device online status.<br><b>Note:</b> Custom routine independent of Hubitat system Health Check.</i>"
+        input name: "HealthCheckInterval", type: "enum", title: "<b>Health Check Interval</b>", options: HealthCheckIntervalOpts.options, defaultValue: HealthCheckIntervalOpts.defaultValue, description: "<i>Changes how often the driver executes a Health Check to verify device online status.<br><b>Note:</b> This is a custom driver routine and is NOT the native Hubitat Elevation platform Health Check service.</i>"
 
         // Independent Logging Switches
         input name: "logInfoEnable", type: "bool", title: "Logging - Enable Info Logging", description: "Enable to output normal activity to log<br>Default: <b>On</b>", defaultValue: true, required: true
@@ -120,6 +100,11 @@ private void checkAndLogVersionDemarcation() {
         logTrace "=================== DRIVER VERSION UPDATE: v${currentVer} (${timeStamp()}) ==================="
         state.driverVersion = currentVer
     }
+
+    // Publish the installed driver version in Hubitat Device Data for easy verification.
+    if (device.getDataValue("driverVersion") != currentVer) {
+        updateDataValue("driverVersion", currentVer)
+    }
 }
 
 /* =========================================================================================
@@ -133,9 +118,9 @@ void installed() {
     initializeHealthCheckPhase()
     sendEvent(name: "healthStatus", value: "unknown")
     sendEvent(name: "switch", value: "off")
-    sendEvent(name: "motion", value: "inactive")
-    sendEvent(name: "illuminance", value: 0, unit: "lx")
+    sendEvent(name: "level", value: 100, unit: "%")
     sendEvent(name: "colorMode", value: "RGB")
+    sendEvent(name: "colorTemperature", value: 2700, unit: "K")
 
     initialize(true)
 }
@@ -154,22 +139,17 @@ void updated() {
     state.lastDebugEnabled = getSettingBool("logDebugEnable", false)
     state.lastTraceEnabled = getSettingBool("logTraceEnable", false)
 
+    // Updating the driver should not automatically configure reporting,
+    // read every attribute, or execute an immediate health check.
+    // Those operations remain available through configure()/refresh()/Health Check.
     initialize(false)
-    recalculateLuxOffset()
-    runIn(1, "configure")
 }
 
 List<String> configure() {
     checkAndLogVersionDemarcation()
     logTrace "configure(): Configuring reporting thresholds..."
     
-    initialize(false)
     List<String> cmds = []
-    
-    int hwLuxChoice = settings.hardwareLuxDelta != null ? settings.hardwareLuxDelta.toInteger() : 5
-    int hwZclDelta = calculateOperatingPointZclDelta(hwLuxChoice)
-    
-    logDebug "configure(): Setting Illuminance reporting (Min: 30s, Max: 3600s, Target Lux Delta: ${hwLuxChoice} lx -> Dynamic ZCL Delta: ${hwZclDelta} units)"
 
     // On/Off Cluster (0x0006)
     cmds += zigbee.configureReporting(0x0006, 0x0000, DataType.BOOLEAN, 0, 3600, null)
@@ -177,34 +157,17 @@ List<String> configure() {
     // Level Control Cluster (0x0008)
     cmds += zigbee.configureReporting(0x0008, 0x0000, DataType.UINT8, 1, 3600, 1)
     
-    // Illuminance Measurement Cluster (0x0400) - Configured via dynamic operating-point ZCL delta
-    cmds += zigbee.configureReporting(0x0400, 0x0000, DataType.UINT16, 30, 3600, hwZclDelta)
-    
-    // Immediately execute Health Check to verify online state
-    cmds += executeHealthCheck()
-    
-    runIn(2, "refresh")
-    return cmds
-}
+    // Color Control Cluster (0x0300) - Color Temp (Attr 0x0007)
+    cmds += zigbee.configureReporting(0x0300, 0x0007, DataType.UINT16, 1, 3600, 1)
 
-/**
- * Calculates raw ZCL reportableChange dynamically using the last known operating point.
- * Mathematical Basis: ZCL Raw = 10000 * log10(Lux) + 1
- * Delta Raw = 10000 * log10((CurrentLux + TargetDelta) / CurrentLux)
- **/
-private int calculateOperatingPointZclDelta(int targetLuxDelta) {
-    int currentLux = (state.lastAcceptedLux != null) ? (state.lastAcceptedLux as int) : 10
-    currentLux = Math.max(1, currentLux) // Guard against 0 lx logarithmic singularity
-    
-    int targetLux = currentLux + targetLuxDelta
-    
-    double rawCurrent = 10000.0 * Math.log10(currentLux) + 1.0
-    double rawTarget = 10000.0 * Math.log10(targetLux) + 1.0
-    
-    int zclDelta = Math.round(rawTarget - rawCurrent) as int
-    
-    // Clamp output within safe 16-bit unsigned ZCL reporting bounds (1 to 65534)
-    return Math.max(1, Math.min(65534, zclDelta))
+    // Read physical CT limits: 0x400B = coolest (minimum mireds),
+    // 0x400C = warmest (maximum mireds). Some firmware reports invalid zero values.
+    cmds += zigbee.readAttribute(0x0300, 0x400B)
+    cmds += zigbee.readAttribute(0x0300, 0x400C)
+
+    // Configuration does not trigger an immediate health check or full refresh.
+    // Use the explicit Health Check and Refresh commands when needed.
+    return cmds
 }
 
 private void initialize(Boolean isInstall = false) {
@@ -242,19 +205,19 @@ private void initialize(Boolean isInstall = false) {
    ========================================================================================= */
 
 List<String> on() {
-    logTrace "on(): Turning light on..."
+    logTrace "on(): Turning bulb on..."
     state.isDigital = true
     return zigbee.on()
 }
 
 List<String> off() {
-    logTrace "off(): Turning light off..."
+    logTrace "off(): Turning bulb off..."
     state.isDigital = true
     return zigbee.off()
 }
 
 List<String> toggle() {
-    logTrace "toggle(): Toggling light state..."
+    logTrace "toggle(): Toggling bulb state..."
     state.isDigital = true
     return zigbee.command(0x0006, 0x02)
 }
@@ -267,6 +230,19 @@ List<String> setLevel(value, rate = null) {
     return zigbee.setLevel(levelVal, durationSec)
 }
 
+List<String> startLevelChange(direction) {
+    logTrace "startLevelChange(): Starting level change (${direction})..."
+    state.isDigital = true
+    int upDown = (direction == "down") ? 1 : 0
+    return zigbee.command(0x0008, 0x05, zigbee.convertToHexString(upDown, 2), "32")
+}
+
+List<String> stopLevelChange() {
+    logTrace "stopLevelChange(): Stopping level change..."
+    state.isDigital = true
+    return zigbee.command(0x0008, 0x07)
+}
+
 List<String> setColor(Map colorMap) {
     logTrace "setColor(): Setting color with map ${colorMap}"
     state.isDigital = true
@@ -277,8 +253,6 @@ List<String> setColor(Map colorMap) {
         int scaledSat = Math.round((colorMap.saturation as int) * 2.54)
         cmds += zigbee.command(0x0300, 0x06, zigbee.convertToHexString(scaledHue, 2), zigbee.convertToHexString(scaledSat, 2), "0A00")
         
-        updateColorName(colorMap.hue as int, colorMap.saturation as int)
-        updateAttribute("colorMode", "RGB")
     }
     if (colorMap.level != null) {
         cmds += setLevel(colorMap.level)
@@ -293,8 +267,6 @@ List<String> setHue(hue) {
     int currentSatVal = (device.currentValue("saturation") ?: 100) as int
     int scaledSat = Math.round(currentSatVal * 2.54)
     
-    updateColorName(hue as int, currentSatVal)
-    updateAttribute("colorMode", "RGB")
     return zigbee.command(0x0300, 0x06, zigbee.convertToHexString(scaledHue, 2), zigbee.convertToHexString(scaledSat, 2), "0A00")
 }
 
@@ -305,9 +277,72 @@ List<String> setSaturation(saturation) {
     int scaledHue = Math.round(currentHueVal * 2.54)
     int scaledSat = Math.round((saturation as int) * 2.54)
     
-    updateColorName(currentHueVal, saturation as int)
-    updateAttribute("colorMode", "RGB")
     return zigbee.command(0x0300, 0x06, zigbee.convertToHexString(scaledHue, 2), zigbee.convertToHexString(scaledSat, 2), "0A00")
+}
+
+List<String> setColorTemperature(colortemperature, level = null, transitionTime = null) {
+    int requestedCT = colortemperature as int
+    Map limits = getColorTemperatureMiredLimits()
+    int requestedMireds = Math.round(1000000.0d / Math.max(1, requestedCT))
+    int mireds = Math.max(limits.minMireds as int, Math.min(limits.maxMireds as int, requestedMireds))
+    int actualTargetK = Math.round(1000000.0d / mireds)
+
+    // Zigbee ZCL uint16 command fields are transmitted little-endian.
+    String miredsPayload = toLittleEndianUInt16(mireds)
+    int duration = transitionTime != null ? ((transitionTime as int) * 10) : 10
+    String durationPayload = toLittleEndianUInt16(duration)
+
+    logInfo "Color Temperature request: ${requestedCT}K (${requestedMireds} mireds); allowed=${limits.minKelvin}K-${limits.maxKelvin}K (${limits.minMireds}-${limits.maxMireds} mireds); sending=${actualTargetK}K (${mireds} mireds); payload=${miredsPayload}; transition=${duration} tenths (${durationPayload})"
+    state.isDigital = true
+
+    List<String> cmds = []
+    cmds += zigbee.command(0x0300, 0x0A, miredsPayload, durationPayload)
+
+    // Do not publish requested CT as actual device state. The confirmed value
+    // is updated only when the bulb reports Color Control attribute 0x0007.
+    if (mireds != requestedMireds) {
+        logWarn "Color Temperature request ${requestedCT}K was clamped to the device-supported range; sending approximately ${actualTargetK}K"
+    }
+
+    if (level != null) {
+        cmds += setLevel(level, transitionTime)
+    }
+    return cmds
+}
+
+/**
+ * Returns physical Color Temperature limits in mireds.
+ * Zigbee 0x400B is the coolest endpoint (minimum mireds);
+ * 0x400C is the warmest endpoint (maximum mireds).
+ * Invalid/missing firmware values use the documented model fallback.
+ */
+private Map getColorTemperatureMiredLimits() {
+    int minMireds = (state.ctPhysicalMinMireds ?: DEFAULT_CT_MIN_MIRED) as int
+    int maxMireds = (state.ctPhysicalMaxMireds ?: DEFAULT_CT_MAX_MIRED) as int
+
+    if (minMireds < 1 || minMireds > 1000) minMireds = DEFAULT_CT_MIN_MIRED
+    if (maxMireds < 1 || maxMireds > 1000) maxMireds = DEFAULT_CT_MAX_MIRED
+    if (minMireds > maxMireds) {
+        logWarn "Reported CT physical limits are reversed (${minMireds}/${maxMireds} mireds); using model fallback ${DEFAULT_CT_MIN_MIRED}/${DEFAULT_CT_MAX_MIRED}"
+        minMireds = DEFAULT_CT_MIN_MIRED
+        maxMireds = DEFAULT_CT_MAX_MIRED
+    }
+
+    return [
+        minMireds: minMireds,
+        maxMireds: maxMireds,
+        minKelvin: Math.round(1000000.0d / maxMireds),
+        maxKelvin: Math.round(1000000.0d / minMireds)
+    ]
+}
+
+/**
+ * Encode a Zigbee uint16 command field in little-endian byte order.
+ * Example: decimal 222 (0x00DE) becomes "DE00".
+ */
+private String toLittleEndianUInt16(int value) {
+    int safeValue = Math.max(0, Math.min(65535, value))
+    return String.format("%02X%02X", safeValue & 0xFF, (safeValue >> 8) & 0xFF)
 }
 
 List<String> refresh() {
@@ -317,8 +352,14 @@ List<String> refresh() {
     cmds += zigbee.readAttribute(0x0008, 0x0000) // Level
     cmds += zigbee.readAttribute(0x0300, 0x0000) // Hue
     cmds += zigbee.readAttribute(0x0300, 0x0001) // Saturation
-    cmds += zigbee.readAttribute(0x0400, 0x0000) // Lux
+    cmds += zigbee.readAttribute(0x0300, 0x0007) // Color Temperature
+    cmds += zigbee.readAttribute(0x0300, 0x0008) // Color Mode
     return cmds
+}
+
+List<String> updateFirmware() {
+    logInfo "Checking for firmware updates..."
+    return zigbee.updateFirmware()
 }
 
 /* =========================================================================================
@@ -347,7 +388,6 @@ private void updateColorName(int hue, int saturation) {
             default:       name = "Custom"; break
         }
     }
-    updateAttribute("colorMode", "RGB")
     updateAttribute("colorName", name)
 }
 
@@ -416,19 +456,6 @@ void parse(String description) {
     logDebug "parse(): Raw description -> ${description}"
     if (!description) return
 
-    if (description.startsWith("zone status")) {
-        markDeviceOnline("0x0500")
-        parseIasZoneStatus(description)
-        return
-    }
-
-    if (description.startsWith("enroll request")) {
-        markDeviceOnline("0x0500")
-        logDebug "parse(): Handling IAS zone enrollment request"
-        sendHubCommand(new hubitat.device.HubMultiAction(zigbee.enrollResponse(), hubitat.device.Protocol.ZIGBEE))
-        return
-    }
-
     Map descMap = zigbee.parseDescriptionAsMap(description)
     if (!descMap) return
     logDebug "parse(): Parsed description map -> ${descMap}"
@@ -437,30 +464,8 @@ void parse(String description) {
 
     if (descMap.isClusterSpecific == false && descMap.command == "01") {
         markDeviceOnline(clusterHex)
-        logDebug "parse(): Read attribute response received for cluster 0x${clusterHex}: status=${descMap.status}"
-        
-        if (descMap.status != null && descMap.status != "00") {
-            logDebug "parse(): ZCL Read Attributes Response for cluster 0x${clusterHex} returned status 0x${descMap.status} (ignored)"
-            return
-        }
-
-        if (descMap.attrInt == null) {
-            if (descMap.attrId != null) {
-                try {
-                    descMap.attrInt = Integer.parseInt(descMap.attrId.toString(), 16)
-                } catch (Exception e) {
-                    descMap.attrInt = descMap.attrId as Integer
-                }
-            } else if (descMap.data instanceof List && descMap.data.size() >= 2) {
-                descMap.attrInt = Integer.parseInt(descMap.data[1] + descMap.data[0], 16)
-            }
-        }
-
-        if (descMap.value == null && descMap.data instanceof List && descMap.data.size() >= 4) {
-            if (descMap.data[2] == "00") {
-                descMap.value = descMap.data.subList(4, descMap.data.size()).reverse().join("")
-            }
-        }
+        logDebug "parse(): Read attribute status response received for cluster 0x${clusterHex}: data=${descMap.data}"
+        return
     }
 
     switch (descMap.clusterInt as Integer) {
@@ -501,134 +506,55 @@ void parse(String description) {
                 updateAttribute("saturation", satVal, null, "physical")
                 int currentHue = (device.currentValue("hue") ?: 0) as int
                 updateColorName(currentHue, satVal)
-            }
-            break
+            } else if (descMap.attrInt == 0x0007 && descMap.value != null) { // Color Temperature
+                int mireds = Integer.parseInt(descMap.value, 16)
+                logDebug "parse(): Color Temperature report received; raw=${descMap.value}, mireds=${mireds}"
+                Map limits = getColorTemperatureMiredLimits()
+                int minMireds = limits.minMireds as int
+                int maxMireds = limits.maxMireds as int
 
-        case 0x0400: // Illuminance Measurement Cluster
-            markDeviceOnline(clusterHex)
-            if (descMap.attrInt == 0x0000 && descMap.value != null) {
-                processIlluminanceReport(descMap.value)
-            }
-            break
-
-        case 0x0500: // IAS Zone Cluster (Fallback Path)
-            markDeviceOnline(clusterHex)
-            if (descMap.attrInt == 0x0002 && descMap.value != null) {
-                int val = Integer.parseInt(descMap.value, 16)
-                updateAttribute("motion", (val & 0x01) != 0 ? "active" : "inactive", null, "physical")
-            }
-            break
-
-        case 0xFC00: // Third Reality Private Cluster (Primary Motion Path)
-            markDeviceOnline(clusterHex)
-            if (descMap.attrInt == 0x0002 && descMap.value != null) {
-                String motionState = (descMap.value == "0001" || descMap.value == "01") ? "active" : "inactive"
-                updateAttribute("motion", motionState, null, "physical")
-            } else {
-                logDebug "parse(): Private Cluster 0xFC00 attr 0x${descMap.attrId} payload -> ${descMap.value}"
+                // Reject reserved/sentinel values (notably 0xFFFF / 65535) and
+                // any report outside the bulb's physical CT range. Never turn
+                // an invalid Zigbee value into a bogus Kelvin event.
+                if (mireds >= minMireds && mireds <= maxMireds) {
+                    int ctVal = Math.round(1000000.0d / mireds)
+                    logDebug "Confirmed bulb Color Temperature report: ${ctVal}K (${mireds} mireds)"
+                    updateAttribute("colorTemperature", ctVal, "K", "physical")
+                } else {
+                    logDebug "Ignored invalid/out-of-range Color Temperature report: raw=${descMap.value}, mireds=${mireds}; valid=${minMireds}-${maxMireds} mireds. Retaining last confirmed value."
+                }
+            } else if ((descMap.attrInt == 0x400B || descMap.attrInt == 0x400C) && descMap.value != null) {
+                int reportedMireds = Integer.parseInt(descMap.value, 16)
+                if (reportedMireds > 0 && reportedMireds <= 1000) {
+                    if (descMap.attrInt == 0x400B) {
+                        Integer previous = state.ctPhysicalMinMireds as Integer
+                        state.ctPhysicalMinMireds = reportedMireds
+                        if (previous != reportedMireds) {
+                            logDebug "Bulb physical minimum CT updated: ${reportedMireds} mireds (~${Math.round(1000000.0d / reportedMireds)}K coolest)"
+                        }
+                    } else {
+                        Integer previous = state.ctPhysicalMaxMireds as Integer
+                        state.ctPhysicalMaxMireds = reportedMireds
+                        if (previous != reportedMireds) {
+                            logDebug "Bulb physical maximum CT updated: ${reportedMireds} mireds (~${Math.round(1000000.0d / reportedMireds)}K warmest)"
+                        }
+                    }
+                    Map limits = getColorTemperatureMiredLimits()
+                    updateDataValue("ctMinKelvin", limits.minKelvin.toString())
+                    updateDataValue("ctMaxKelvin", limits.maxKelvin.toString())
+                } else {
+                    logWarn "Bulb returned invalid physical CT limit attribute 0x${zigbee.convertToHexString(descMap.attrInt as Integer, 4)} value=${descMap.value}; fallback/model limits remain active"
+                }
+            } else if (descMap.attrInt == 0x0008 && descMap.value != null) { // Color Mode
+                String modeHex = descMap.value
+                String modeStr = (modeHex == "02") ? "CT" : "RGB"
+                updateAttribute("colorMode", modeStr)
             }
             break
 
         default:
             logDebug "parse(): Unhandled cluster 0x${descMap.clusterId} message -> ${descMap}"
             break
-    }
-}
-
-/* =========================================================================================
-   DEDICATED LUX PROCESSING PIPELINE
-   ========================================================================================= */
-
-private void processIlluminanceReport(String rawHex) {
-    if (!rawHex) return
-    
-    int rawValue
-    try {
-        rawValue = Integer.parseInt(rawHex, 16)
-    } catch (Exception e) {
-        logError "processIlluminanceReport(): Failed to parse raw Hex payload '${rawHex}': ${e.message}"
-        return
-    }
-
-    // 1. Validate payload & reject ZCL invalid measurement code (0xFFFF)
-    if (rawValue == 0xFFFF) {
-        logDebug "processIlluminanceReport(): Sensor reported ZCL invalid measurement (0xFFFF). Ignored."
-        return
-    }
-
-    // 2. Perform non-linear ZCL conversion & apply calibration offset
-    int calculatedLux = (rawValue > 0) ? Math.round(Math.pow(10, (rawValue - 1) / 10000.0)) : 0
-    int finalLux = Math.max(0, calculatedLux + (settings.luxOffset ?: 0))
-
-    // 3. Update internal baseline state tracking
-    state.lastAcceptedRawLux = rawValue
-    state.lastAcceptedLux = finalLux
-
-    logDebug "processIlluminanceReport(): Incoming ZCL Raw=${rawValue} -> Calculated=${calculatedLux} lx -> Final=${finalLux} lx"
-
-    // 4. Update Hubitat Illuminance Attribute whenever calculated integer lux differs
-    String currentAttrVal = device.currentValue("illuminance")?.toString()
-    String newAttrVal = finalLux.toString()
-
-    if (currentAttrVal != newAttrVal) {
-        sendEvent(
-            name: "illuminance", 
-            value: finalLux, 
-            unit: "lx", 
-            type: "physical", 
-            descriptionText: "${device.displayName} illuminance was set to ${finalLux} lx"
-        )
-    } else {
-        logDebug "processIlluminanceReport(): Integer Lux attribute unchanged (${finalLux} lx). Event emission skipped."
-    }
-
-    // 5. Decoupled Informational Logging Path (softwareLuxDelta threshold comparison against state.lastLoggedLux)
-    int minLogDelta = settings.softwareLuxDelta != null ? settings.softwareLuxDelta.toInteger() : 5
-
-    if (state.lastLoggedLux == null) {
-        state.lastLoggedLux = finalLux
-        logInfo "Illuminance baseline established: ${finalLux} lx"
-    } else {
-        int logLuxChange = Math.abs(finalLux - (state.lastLoggedLux as int))
-        if (logLuxChange >= minLogDelta) {
-            logInfo "Illuminance changed: ${state.lastLoggedLux} lx → ${finalLux} lx"
-            state.lastLoggedLux = finalLux
-        } else {
-            logTrace "processIlluminanceReport(): Informational log suppressed (${finalLux} lx vs Baseline=${state.lastLoggedLux} lx | Delta ${logLuxChange} lx < Threshold ${minLogDelta} lx)"
-        }
-    }
-}
-
-private void recalculateLuxOffset() {
-    if (state.lastAcceptedRawLux != null) {
-        int rawValue = state.lastAcceptedRawLux as int
-        int calculatedLux = (rawValue > 0) ? Math.round(Math.pow(10, (rawValue - 1) / 10000.0)) : 0
-        int finalLux = Math.max(0, calculatedLux + (settings.luxOffset ?: 0))
-        
-        state.lastAcceptedLux = finalLux
-        
-        String currentAttrVal = device.currentValue("illuminance")?.toString()
-        if (currentAttrVal != finalLux.toString()) {
-            sendEvent(
-                name: "illuminance", 
-                value: finalLux, 
-                unit: "lx", 
-                type: "digital", 
-                descriptionText: "${device.displayName} illuminance recalibrated to ${finalLux} lx"
-            )
-        }
-        
-        if (state.lastLoggedLux != null) {
-            int logLuxChange = Math.abs(finalLux - (state.lastLoggedLux as int))
-            int minLogDelta = settings.softwareLuxDelta != null ? settings.softwareLuxDelta.toInteger() : 5
-            if (logLuxChange >= minLogDelta) {
-                logInfo "Illuminance recalibrated: ${state.lastLoggedLux} lx → ${finalLux} lx"
-                state.lastLoggedLux = finalLux
-            }
-        } else {
-            state.lastLoggedLux = finalLux
-            logInfo "Illuminance baseline established: ${finalLux} lx"
-        }
     }
 }
 
@@ -639,21 +565,13 @@ private void markDeviceOnline(String clusterHex = "unknown") {
         unschedule("deviceCommandTimeout")
     }
     
+    // Emit healthStatus event with isStateChange: false to refresh lastActivity without cluttering event log history
     sendEvent(
         name: "healthStatus", 
         value: "online", 
         isStateChange: false, 
-        descriptionText: "${device.displayName} health check verified online"
+        descriptionText: "Health check verified online"
     )
-}
-
-private void parseIasZoneStatus(String description) {
-    logDebug "parseIasZoneStatus(): Processing Zone Status -> ${description}"
-    ZoneStatus zoneStatus = zigbee.parseZoneStatus(description)
-    if (zoneStatus != null) {
-        boolean isActive = zoneStatus.isAlarm1Set() || zoneStatus.isAlarm2Set()
-        updateAttribute("motion", isActive ? "active" : "inactive", null, "physical")
-    }
 }
 
 /* =========================================================================================
@@ -701,6 +619,7 @@ private void updateAttribute(final String attribute, final Object value, final S
 
     if (currentVal == valStr) return
 
+    // High-resolution in-memory duplicate debounce guard (< 500ms)
     final String lastVal = state["last_${attribute}"]?.toString()
     final Long lastTime = state["lastTime_${attribute}"] as Long ?: 0L
     final Long now = now()
@@ -713,12 +632,8 @@ private void updateAttribute(final String attribute, final Object value, final S
     state["last_${attribute}"] = valStr
     state["lastTime_${attribute}"] = now
 
-    final String capAttribute = attribute ? attribute.capitalize() : attribute
-    final String logMsg = "${capAttribute} was set to ${value}${unit ?: ''}"
-    
-    logInfo logMsg
-    
-    final String descriptionText = "${device.displayName} - ${logMsg}"
+    final String descriptionText = "${attribute.capitalize()} was set to ${value}${unit ? ' ' + unit : ''}"
+    logDebug descriptionText
     sendEvent(name: attribute, value: value, unit: unit, type: type, descriptionText: descriptionText)
 }
 
@@ -734,7 +649,17 @@ void disableDebugLogging() {
 private void logMessage(String level, String msg) {
     String lowerLevel = level?.toLowerCase() ?: "info"
     String devName = device.displayName ?: "Device Driver"
-    String settingKey = "log${lowerLevel.capitalize()}Enable"
+    
+    String settingKey
+    switch (lowerLevel) {
+        case "info":  settingKey = "logInfoEnable"; break
+        case "error": settingKey = "logErrorEnable"; break
+        case "warn":  settingKey = "logWarnEnable"; break
+        case "debug": settingKey = "logDebugEnable"; break
+        case "trace": settingKey = "logTraceEnable"; break
+        default:      settingKey = "logInfoEnable"; break
+    }
+
     Boolean defaultEnabled = (lowerLevel in ["info", "warn", "error"])
 
     if (getSettingBool(settingKey, defaultEnabled)) {
@@ -752,19 +677,11 @@ private Boolean getSettingBool(String key, Boolean defaultVal = false) {
     return settings[key] != null ? settings[key] as Boolean : defaultVal
 }
 
-@Field static final Map SoftwareLuxSensitivityOpts = [
-    defaultValue: 5,
-    options: [ 1: "1 lx (Very High)", 2: "2 lx (High)", 5: "5 lx (Balanced - Default)", 10: "10 lx (Low)", 20: "20 lx (Minimal)", 50: "50 lx (Coarse)" ]
-]
-
-@Field static final Map HardwareLuxSensitivityOpts = [
-    defaultValue: 5,
-    options: [ 1: "1 lx Target Delta", 2: "2 lx Target Delta", 5: "5 lx Target Delta (Default)", 10: "10 lx Target Delta", 20: "20 lx Target Delta", 50: "50 lx Target Delta" ]
-]
-
 @Field static final Map HealthCheckIntervalOpts = [
     defaultValue: 480,
     options: [ 60: "Every Hour", 240: "Every 4 Hours", 480: "Every 8 Hours", 720: "Every 12 Hours", 1440: "Every 24 Hours", 0: "Disabled" ]
 ]
 
 @Field static final int COMMAND_TIMEOUT = 10
+@Field static final int DEFAULT_CT_MIN_MIRED = 142
+@Field static final int DEFAULT_CT_MAX_MIRED = 454

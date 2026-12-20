@@ -1,12 +1,12 @@
 {
   "packageName": "Third Reality Custom Drivers",
   "author": "James Shimota",
-  "version": "1.0.21",
+  "version": "1.0.22",
   "minimumHEVersion": "2.4.4.156",
-  "dateReleased": "2026-12-18",
+  "dateReleased": "2026-12-19",
   "documentationLink": "https://github.com/jshimota01/hubitat",
   "communityLink": "https://community.hubitat.com/",
-  "releaseNotes": "added new gen 3 full featured drivers - 1 for single outlet, and a dual outlet driver. Currently both only support a single model",
+  "releaseNotes": "Release 1.0.22: Added Third Reality Gen 3 Single and Dual Plug drivers. Standardized production driver filenames and package source locations. Updated the nine production drivers with logging consistency and event-description cleanup.",
   "drivers": [
     {
       "id": "e8a933f1-4b12-4c28-98e1-111111111101",
@@ -17,37 +17,37 @@
     },
     {
       "id": "e8a933f1-4b12-4c28-989a-111111111108",
-      "name": "Third Reality Gen 3 Plug w/ Power Meter Custom",
+      "name": "Third Reality Gen 3 Single Plug (Custom)",
       "namespace": "jshimota",
-      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_gen3_plug_w-power-meter_custom/third_reality_plug_w-power-meter_custom.groovy",
+      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_gen3_plug_w-power-meter_custom/third_reality_gen3_single_plug_custom.groovy",
       "required": false
     },
     {
       "id": "e8a933f1-4b12-4c28-989a-111111111109",
-      "name": "Third Reality Gen 3 Dual Plug w/ Power Meter Custom",
+      "name": "Third Reality Gen 3 Dual Plug ZP1 (Custom)",
       "namespace": "jshimota",
-      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_gen3_dual_plug_w-power-meter_custom/third_reality_gen3_dual_plug_zp1.groovy",
+      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_gen3_dual_plug_w-power-meter_custom/third_reality_gen3_dual_plug_zp1_custom.groovy",
       "required": false
     },
-     {
+    {
       "id": "e8a933f1-4b12-4c28-98e1-111111111102",
       "name": "Third Reality Motion Sensor Custom",
       "namespace": "jshimota",
-      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_motion_sensor_custom/third_reality_motion_driver-custom.groovy",
+      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_motion_sensor_custom/third_reality_motion_sensor_custom.groovy",
       "required": false
     },
     {
       "id": "e8a933f1-4b12-4c28-98e1-111111111103",
       "name": "Third Reality Multifunction Night Light Custom",
       "namespace": "jshimota",
-      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_multifunction_night_light_custom/third_reality_multifunction_night_light_custom.groovy",
+      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_multifunction_night_light_custom/third_reality_night_light_custom.groovy",
       "required": false
     },
     {
       "id": "e8a933f1-4b12-4c28-98e1-111111111104",
       "name": "Third Reality Plug w/ Power Meter Custom",
       "namespace": "jshimota",
-      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_plug_w-power-meter_custom/third_reality_plug_w-power-meter_custom.groovy",
+      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_plug_w-power-meter_custom/third_reality_plug_w_power_meter_custom.groovy",
       "required": false
     },
     {
@@ -61,14 +61,14 @@
       "id": "e8a933f1-4b12-4c28-98e1-111111111105",
       "name": "Third Reality Temp & Humidity Sensor w/ Display Custom",
       "namespace": "jshimota",
-      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_temp-humidity_sensor_w-display_custom/third_reality_temp-humidity_sensor_w-display_custom.groovy",
+      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_temp-humidity_sensor_w-display_custom/third_reality_temp_humidity_display_custom.groovy",
       "required": false
     },
     {
       "id": "e8a933f1-4b12-4c28-98e1-111111111106",
       "name": "Third Reality Temp & Humidity Sensor w/o Display Custom",
       "namespace": "jshimota",
-      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_temp-humidity_sensor_wo-display_custom/third_reality_temp-humidity_sensor_wo-display_custom.groovy",
+      "location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_temp-humidity_sensor_wo-display_custom/third_reality_temp_humidity_no_display_custom.groovy",
       "required": false
     }
   ]

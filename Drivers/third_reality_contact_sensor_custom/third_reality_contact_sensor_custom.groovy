@@ -30,6 +30,7 @@
  **/
 /**
  * Changelog:
+  * v1.6.7    12/19/26    jshimota    Standardized event descriptions and state-change logging to prevent duplicate device labels; retained current-value deduplication and passive health reporting.
  * v1.6.6    09/14/26    jshimota    Enforced lastActivity refresh in parse() on all incoming Zigbee messages (isStateChange: false).
  * v1.6.5    09/12/26    jshimota    Added contactInverted boolean attribute to explicitly report state inversion status for Rule Machine and Dashboard tiles.
  * v1.6.4    09/12/26    jshimota    Merged invertContact preference option from reversible test fork into core production driver and fixed resetDriver to invoke clearAllAttributes.
@@ -61,7 +62,7 @@
  **/
 // [KEEP-EXACT] See possible changelog.txt for past changelog history.
 
-static String version() { return '1.6.6' }
+static String version() { return '1.6.7' }
 def timeStamp() { return "2026/09/14 09:50 AM" }
 
 import groovy.transform.Field
@@ -309,9 +310,9 @@ private void updateAttribute(final String attribute, final Object value, final S
     final String currentVal = device.currentValue(attribute)?.toString()
     if (currentVal == value?.toString()) return
 
-    final String descriptionText = "${device.displayName} - ${attribute} was set to ${value}${unit ?: ''}"
-    logInfo descriptionText
-    sendEvent(name: attribute, value: value, unit: unit, type: type, descriptionText: descriptionText)
+    final String logText = "${attribute.capitalize()} was set to ${value}${unit ? ' ' + unit : ''}"
+    logInfo logText
+    sendEvent(name: attribute, value: value, unit: unit, type: type, descriptionText: logText)
 }
 
 void disableDebugLogging() {
