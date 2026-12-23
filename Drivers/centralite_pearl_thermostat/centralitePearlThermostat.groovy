@@ -21,7 +21,9 @@
  * Notes:
  * Custom Health Check Implementation
  * - Intentionally NOT using Hubitat's native 'Health Check' capability.
- * - Uses active ZCL attribute reading to verify online presence with phase-anchored scheduling.
+ * - Externally powered operation uses active ZCL request/response checks.
+ * - Battery-only operation uses genuine unsolicited Zigbee reports and an internal watchdog.
+ * - Battery voltage and percentage reporting remain independent of power-source health strategy.
  **/
 /**
  * Copyright 2026 James Shimota
@@ -40,6 +42,12 @@
  **/
 /**
  * Changelog:
+ * v0.9.5    12/22/26    jshimota    Removed the automatic Refresh scheduled by initialize() so Refresh is initiated only by the explicit command; removed the unnecessary Refresh debounce.
+ * v0.9.4    12/22/26    jshimota    Debounced duplicate Refresh calls; decoded ZCL Configure Reporting and Write Attributes responses with status diagnostics; identified inbound On/Off cluster commands without changing thermostat behavior; improved handling of unrecognized ZCL commands and frame diagnostics.
+ * v0.9.3    12/22/26    jshimota    Clarified Health Check Interval as externally-powered only; decoded ZDO Bind Responses (cluster 0x8021); implemented Centralite 3157100 voltage-derived battery percentage using the documented Zigbee2MQTT 3V_1500_2800 curve; removed unsupported percentage polling/configuration; decoded ZDO Bind Responses and corrected Basic-cluster power-source labels.
+ * v0.9.2    12/22/26    jshimota    Operational logging improvements: added device-label-prefixed driver logs, lifecycle/command summaries, and Debug/Trace visibility for unchanged Zigbee reports while preserving event deduplication.
+ * v0.9.1    12/22/26    jshimota    Reordered preferences so Health Check Interval appears second for a more compact preference layout.
+ * v0.9.0    12/22/26    jshimota    Added power-source-aware health monitoring; separated continuous battery voltage/percentage reporting; added battery-only passive watchdog and corrected Zigbee battery attribute handling.
  * v0.8.9    10/14/26    jshimota    Log Deduplication Refactor: Removed redundant device.displayName prepending from descriptionText and logMessage to eliminate duplicate device name prefixes in Hubitat system event logs.
  * v0.8.8    10/10/26    jshimota    Narrow Setpoint Logging Fix: Suppressed individual setpoint info logs in parse() for Zigbee clusters 0x0011 and 0x0012 by passing emitLog = false while preserving Hubitat attribute events. Formatted consolidated setpoint logs to 'Heating setpoint is now XX °F and cooling setpoint is now YY °F' in processSetpoint() and initialize(). Bypassed log emission on no-op commands. Consolidated Setpoint Logging: Combined dual-setpoint processSetpoint logs into a single log entry to prevent log splitting and allow deduplication routines to catch redundant commands.
  * v0.8.7    10/10/26    jshimota    Setpoint Description Simplification: Streamlined thermostatSetpoint log descriptors to 'Cooling setpoint' and 'Heating setpoint' for clean descriptionText logs.
@@ -73,7 +81,7 @@
  * v0.5.0    08/31/26    jshimota    Applied Driver Template v1.0.10: Standardized logging engine, phase-anchored custom Health Check, single-shot version demarcation, master utility routines, and updated GUI controls.
  **/
  
-static String version() { return '0.8.9' }
+static String version() { return '0.9.5' }
 def timeStamp() { return "2026/10/14 10:45 AM" }
 
 import hubitat.zigbee.zcl.DataType
@@ -113,6 +121,7 @@ metadata {
         // Attributes
         attribute "healthStatus", "enum", ["unknown", "offline", "online"]
         attribute "powerSource", "string"
+        attribute "batteryVoltage", "number"
         attribute "supportedThermostatModes", "JSON_OBJECT"
         attribute "supportedThermostatFanModes", "JSON_OBJECT"
         attribute "thermostatFanCycleState", "enum", ["on", "off"]
@@ -127,9 +136,9 @@ metadata {
 
     preferences {
         input name: "lockDashboardToAuto", type: "bool", title: "<b>Lock Dashboard Tile to 'Auto' Mode</b>", description: "<i><b>Note:</b> This setting strictly forces the 'thermostatMode' attribute to stay in 'auto' so Hubitat Dashboard tiles preserve the dual-setpoint view. Physical mode commands (heat, cool, off) are tracked independently via 'physicalThermostatMode'.</i>", defaultValue: true, required: true
+        input name: "HealthCheckInterval", type: "enum", title: "<b>Health Check Interval</b>", options: HealthCheckIntervalOpts.options, defaultValue: HealthCheckIntervalOpts.defaultValue, description: "<i>Controls the active Health Check interval when externally powered (24VAC/DC). Battery-only operation uses device-initiated monitoring; this setting does not apply.</i>"
         input name: "tempOffset", type: "decimal", title: "<b>Temperature Offset</b>", description: "<i>Adjust temperature readings by -4.5 to +4.5 degrees. (Applied at driver layer).</i>", defaultValue: 0.0, range: "-4.5..4.5"
         input name: "tempPrecision", type: "enum", title: "<b>Device Temperature Display Precision</b>", options: ["0": "0 Decimals (Whole Number - e.g., 72)", "1": "1 Decimal (e.g., 71.8)", "2": "2 Decimals (e.g., 71.82)"], defaultValue: "1", description: "<i>Controls decimal precision for reported device ambient temperature attribute only.</i>"
-        input name: "HealthCheckInterval", type: "enum", title: "<b>Health Check Interval</b>", options: HealthCheckIntervalOpts.options, defaultValue: HealthCheckIntervalOpts.defaultValue, description: "<i>Changes how often the driver executes a Health Check to verify device online status.<br><b>Note:</b> This is a custom driver routine and is NOT the native Hubitat Elevation platform Health Check service.</i>"
 
         // Independent Logging Switches
         input name: "logInfoEnable", type: "bool", title: "Logging - Enable Info Logging", defaultValue: true, required: true
@@ -183,9 +192,11 @@ void updated() {
 }
 
 void initialize(Boolean isInstall = false) {
+    logInfo "Initialize started${isInstall ? ' (installation)' : ''}..."
     checkAndLogVersionDemarcation()
     unschedule("disableDebugLogging")
     unschedule("deviceCommandTimeout")
+    unschedule("batteryDeviceWatchdog")
 
     state.healthCheckPending = false
 
@@ -199,7 +210,6 @@ void initialize(Boolean isInstall = false) {
     sendEvent(name: "supportedThermostatModes", value: groovy.json.JsonOutput.toJson(systemModesList)) 
 
     if (device.currentValue("thermostatFanControlSource") == null) sendEvent(name: "thermostatFanControlSource", value: "local")
-    if (device.currentValue("battery") == null) sendEvent(name: "battery", value: 100, unit: "%") 
     if (device.currentValue("powerSource") == null) sendEvent(name: "powerSource", value: "unknown") 
     if (device.currentValue("thermostatOperatingState") == null) sendEvent(name: "thermostatOperatingState", value: "idle")
     if (device.currentValue("temperature") == null) updateAttribute("temperature", formatTemperaturePrecision(70.00g), getTemperatureScale(), "digital")
@@ -222,8 +232,9 @@ void initialize(Boolean isInstall = false) {
         sendEvent(name: "thermostatMode", value: "off")
     }
 
-    final int interval = settings?.HealthCheckInterval != null ? settings.HealthCheckInterval.toInteger() : 480
-    if (interval > 0) scheduleHealthCheck("executeHealthCheckScheduled", interval) else unschedule("executeHealthCheckScheduled")
+    // Power-source-aware health strategy. Unknown retains the established active
+    // strategy until the first Basic-cluster power-source response is received.
+    applyPowerSourceHealthStrategy(device.currentValue("powerSource")?.toString() ?: "unknown", true)
 
     if (isInstall) {
         device.updateSetting("logDebugEnable", [type: "bool", value: true])
@@ -236,12 +247,12 @@ void initialize(Boolean isInstall = false) {
         unschedule("disableDebugLogging")
     }
 
-    runIn(2, "refresh")
+    logInfo "Initialize completed. Power source: ${device.currentValue('powerSource') ?: 'unknown'}; health strategy: ${isBatteryOnlyPowerSource(device.currentValue('powerSource')?.toString()) ? 'device-initiated' : 'active request/response'}."
 }
 
 List<String> configure() {
     checkAndLogVersionDemarcation()
-    logInfo "Configuring device reporting and options..."
+    logInfo "Configure started: preparing thermostat and battery attribute reporting..."
 
     List<String> cmds = zigbee.batteryConfig() +
                zigbee.configureReporting(0x0201, 0x0000, DataType.INT16, 10, 600, 50) +
@@ -250,7 +261,8 @@ List<String> configure() {
                zigbee.configureReporting(0x0201, 0x001C, DataType.ENUM8, 5, 300, 1) +
                zigbee.configureReporting(0x0201, 0x0029, DataType.BITMAP16, 5, 300, 1) +
                zigbee.configureReporting(0x0201, 0x0023, DataType.ENUM8, 5, 300, 1) +
-               zigbee.configureReporting(0x0202, 0x0000, DataType.ENUM8, 5, 300, 1)
+               zigbee.configureReporting(0x0202, 0x0000, DataType.ENUM8, 5, 300, 1) +
+               zigbee.configureReporting(0x0001, 0x0020, DataType.UINT8, 3600, 21600, 1)
 
     if (settings?.tempOffset != null) {
         BigDecimal offset = settings.tempOffset as BigDecimal
@@ -259,12 +271,14 @@ List<String> configure() {
         cmds += zigbee.writeAttribute(0x0201, 0x0010, DataType.INT8, rawOffset)
     }
 
+    logInfo "Configure prepared ${cmds?.size() ?: 0} Zigbee command(s), including battery voltage reporting (Pearl battery percentage is derived from voltage)."
+    logDebug "Configure command payload: ${cmds}"
     return cmds
 }
 
 List<String> refresh() {
-    logDebug "Executing refresh()..."
-    return zigbee.readAttribute(0x0000, 0x0007) + 
+    logInfo "Refresh started: requesting power source, thermostat state, setpoints, fan state, and battery readings..."
+    List<String> cmds = zigbee.readAttribute(0x0000, 0x0007) + 
            zigbee.readAttribute(0x0201, 0x0000) + 
            zigbee.readAttribute(0x0201, 0x0010) + 
            zigbee.readAttribute(0x0201, 0x0011) + 
@@ -274,7 +288,10 @@ List<String> refresh() {
            zigbee.readAttribute(0x0201, 0x0023) + 
            zigbee.readAttribute(0x0201, 0x0029) + 
            zigbee.readAttribute(0x0001, 0x0020) + 
-           zigbee.readAttribute(0x0202, 0x0000)   
+           zigbee.readAttribute(0x0202, 0x0000)
+    logInfo "Refresh prepared ${cmds?.size() ?: 0} Zigbee read command(s)."
+    logDebug "Refresh command payload: ${cmds}"
+    return cmds
 }
 
 /* =========================================================================================
@@ -552,18 +569,24 @@ private List<String> processSetpoint(degrees, int attributeId) {
    ========================================================================================= */
 
 void "Health Check"() {
+    logInfo "Manual Health Check command requested."
     List<String> cmds = executeHealthCheck()
     if (cmds) sendHubCommand(new hubitat.device.HubMultiAction(cmds, hubitat.device.Protocol.ZIGBEE))
 }
 
 void executeHealthCheckScheduled() {
-    logTrace "executeHealthCheckScheduled(): Triggering scheduled health check..."
+    logDebug "Scheduled Health Check triggered."
     List<String> cmds = executeHealthCheck()
     if (cmds) sendHubCommand(new hubitat.device.HubMultiAction(cmds, hubitat.device.Protocol.ZIGBEE))
 }
 
 private List<String> executeHealthCheck() {
-    logInfo "Executing Health Check..."
+    // Active requests are only appropriate for externally powered operation.
+    if (isBatteryOnlyPowerSource(device.currentValue("powerSource")?.toString())) {
+        logDebug "Active Health Check skipped because power source is battery-only."
+        return []
+    }
+    logInfo "Health Check started: reading Basic cluster attribute 0x0007 (power source)."
     unschedule("deviceCommandTimeout")
     state.healthCheckPending = true
     scheduleCommandTimeoutCheck()
@@ -578,12 +601,9 @@ private void initializeHealthCheckPhase() {
 private void scheduleHealthCheck(String methodToSchedule, int intervalMin) {
     unschedule(methodToSchedule)
     initializeHealthCheckPhase()
-
     final int h = state.healthCheckStartHour as Integer
     final int m = state.healthCheckStartMinute as Integer
-
-    logInfo "Scheduling Health Check every ${intervalMin} minutes anchored at ${String.format('%02d:%02d', h, m)} daily"
-
+    logInfo "Scheduling active Health Check every ${intervalMin} minutes anchored at ${String.format('%02d:%02d', h, m)} daily"
     switch (intervalMin) {
         case 60: schedule("0 ${m} * ? * * *", methodToSchedule); break
         case 240: schedule("0 ${m} ${[0,4,8,12,16,20].collect{(it+h)%24}.sort().join(',')} ? * * *", methodToSchedule); break
@@ -594,14 +614,59 @@ private void scheduleHealthCheck(String methodToSchedule, int intervalMin) {
     }
 }
 
+private boolean isBatteryOnlyPowerSource(String source) {
+    return source?.equalsIgnoreCase("Battery") || source?.equalsIgnoreCase("Battery-only")
+}
+
+private void applyPowerSourceHealthStrategy(String source, boolean initializing = false) {
+    String normalized = source ?: "unknown"
+    unschedule("executeHealthCheckScheduled")
+    unschedule("deviceCommandTimeout")
+    state.healthCheckPending = false
+
+    if (isBatteryOnlyPowerSource(normalized)) {
+        logInfo "Power source is battery-only; switching to device-initiated health monitoring."
+        unschedule("batteryDeviceWatchdog")
+        Long lastReport = state.lastDeviceReportEpoch instanceof Number ? state.lastDeviceReportEpoch as Long : null
+        if (lastReport != null) {
+            long elapsed = Math.max(0L, now() - lastReport)
+            long remaining = Math.max(1L, BATTERY_DEVICE_TIMEOUT_MS - elapsed)
+            runIn(Math.max(1, (int)Math.ceil(remaining / 1000.0d)), "batteryDeviceWatchdog", [overwrite: true])
+        } else {
+            // Give a newly installed/updated battery-only device one full grace window.
+            runIn((int)(BATTERY_DEVICE_TIMEOUT_MS / 1000L), "batteryDeviceWatchdog", [overwrite: true])
+        }
+    } else {
+        unschedule("batteryDeviceWatchdog")
+        final int interval = settings?.HealthCheckInterval != null ? settings.HealthCheckInterval.toInteger() : 480
+        if (interval > 0) scheduleHealthCheck("executeHealthCheckScheduled", interval)
+        else unschedule("executeHealthCheckScheduled")
+        if (!initializing) logInfo "Power source is externally powered or not yet identified; using active Health Check strategy."
+    }
+}
+
 private void scheduleCommandTimeoutCheck(final int delay = COMMAND_TIMEOUT) {
     runIn(delay, "deviceCommandTimeout", [overwrite: true])
 }
 
 void deviceCommandTimeout() {
+    if (isBatteryOnlyPowerSource(device.currentValue("powerSource")?.toString())) return
     logWarn "Health Check failed: No response received within ${COMMAND_TIMEOUT} seconds (device offline?)"
     state.healthCheckPending = false
     updateAttribute("healthStatus", "offline")
+}
+
+void batteryDeviceWatchdog() {
+    if (!isBatteryOnlyPowerSource(device.currentValue("powerSource")?.toString())) return
+    Long lastReport = state.lastDeviceReportEpoch instanceof Number ? state.lastDeviceReportEpoch as Long : null
+    long elapsed = lastReport == null ? BATTERY_DEVICE_TIMEOUT_MS : Math.max(0L, now() - lastReport)
+    if (elapsed >= BATTERY_DEVICE_TIMEOUT_MS) {
+        logWarn "Battery-only device has not sent a genuine report within ${BATTERY_DEVICE_TIMEOUT_HOURS} hours; marking offline."
+        updateAttribute("healthStatus", "offline")
+    } else {
+        long remaining = BATTERY_DEVICE_TIMEOUT_MS - elapsed
+        runIn(Math.max(1, (int)Math.ceil(remaining / 1000.0d)), "batteryDeviceWatchdog", [overwrite: true])
+    }
 }
 
 /* =========================================================================================
@@ -609,19 +674,63 @@ void deviceCommandTimeout() {
    ========================================================================================= */
 
 void parse(String description) {
-    logDebug "Parsing raw description -> ${description}"
+    logTrace "Received Zigbee frame: ${description}"
+    logDebug "Parsing Zigbee description..."
     if (!description) return
 
     try {
         if (description.startsWith("read attr -") || description.startsWith("catchall:")) {
             Map descMap = zigbee.parseDescriptionAsMap(description)
-            if (!descMap) return
+            if (!descMap) {
+                logDebug "Zigbee description could not be parsed; no attribute processing performed."
+                return
+            }
 
             Integer clusterInt = descMap.cluster ? Integer.parseInt(descMap.cluster, 16) : descMap.clusterInt
             Integer attrInt = descMap.attrId ? Integer.parseInt(descMap.attrId, 16) : descMap.attrInt
             String clusterHex = descMap.cluster ?: (clusterInt != null ? zigbee.convertToHexString(clusterInt, 4) : "unknown")
 
-            markDeviceActivity()
+            // ZDO Bind_rsp is cluster 0x8021, not an application attribute report.
+            // Its payload is transaction sequence followed by a one-byte status.
+            if (clusterInt == 0x8021) {
+                def tailMatch = (description =~ /([0-9A-Fa-f]{4})\s*$/)
+                if (tailMatch.find()) {
+                    String responseBytes = tailMatch.group(1)
+                    String status = responseBytes.substring(2, 4).toUpperCase()
+                    if (status == "00") {
+                        logTrace "Decoded ZDO Bind Response (0x8021): transaction 0x${responseBytes.substring(0, 2)}, success (status 0x00)."
+                    } else {
+                        logWarn "ZDO Bind Response (0x8021) returned status 0x${status} (transaction 0x${responseBytes.substring(0, 2)})."
+                    }
+                } else {
+                    logTrace "Received ZDO Bind Response (0x8021); payload could not be decoded: ${description}"
+                }
+                return
+            }
+
+            String commandHex = descMap.command?.toString()?.replace("0x", "")?.toUpperCase()
+            logTrace "Decoded Zigbee frame: cluster=0x${clusterHex}, attribute=${descMap.attrId ?: attrInt}, value=${descMap.value}, command=${commandHex ?: 'unknown'}"
+
+            if (isUnsolicitedAttributeReport(descMap, description)) markDeviceActivity()
+
+            // ZCL global response commands. These acknowledge configuration/writes;
+            // they are not attribute reports and must not update device activity.
+            if (commandHex == "07") {
+                logZclStatusResponse("Configure Reporting Response", clusterHex, description)
+                return
+            }
+            if (commandHex == "04") {
+                logZclStatusResponse("Write Attributes Response", clusterHex, description)
+                return
+            }
+
+            // Standard On/Off cluster commands are recognized for diagnostics only.
+            // This thermostat driver does not control HVAC state from these frames.
+            if (clusterInt == 0x0006 && commandHex in ["00", "01", "02"]) {
+                String action = ["00":"Off", "01":"On", "02":"Toggle"][commandHex]
+                logTrace "Received standard On/Off cluster command '${action}' (0x${commandHex}); diagnostic only, no thermostat action taken. Frame: ${description}"
+                return
+            }
 
             switch(clusterInt) {
                 case 0x0201: // Thermostat Cluster
@@ -669,16 +778,29 @@ void parse(String description) {
                     
                 case 0x0001: // Power Configuration Cluster
                     if (attrInt == 0x0020) {
-                        Integer batLevel = getBatteryLevel(descMap.value)
-                        updateAttribute("battery", batLevel, "%", "physical")
+                        BigDecimal voltage = getBatteryVoltage(descMap.value)
+                        if (voltage != null) {
+                            updateAttribute("batteryVoltage", voltage, "V", "physical")
+                            Integer estimatedPercent = getBatteryPercentageFromVoltage(voltage)
+                            if (estimatedPercent != null) {
+                                updateAttribute("battery", estimatedPercent, "%", "physical", "Battery (voltage estimate)")
+                            }
+                        }
+                    } else if (attrInt == 0x0021) {
+                        Integer batteryPercent = getBatteryPercentage(descMap.value)
+                        if (batteryPercent != null) updateAttribute("battery", batteryPercent, "%", "physical")
                     }
                     break
                     
                 case 0x0000: // Basic Cluster
                     if (attrInt == 0x0007) {
-                        markHealthCheckSuccess(clusterHex)
-                        String source = getPowerSource()[descMap.value] ?: "unknown"
-                        updateAttribute("powerSource", source, null, "physical")
+                        String rawPowerSource = descMap.value?.toString()?.toUpperCase()
+                        String source = getPowerSource()[rawPowerSource] ?: "unknown"
+                        if (source != device.currentValue("powerSource")) {
+                            updateAttribute("powerSource", source, null, "physical")
+                            applyPowerSourceHealthStrategy(source)
+                        }
+                        if (!isBatteryOnlyPowerSource(source)) markHealthCheckSuccess(clusterHex)
                     }
                     break
             }
@@ -688,35 +810,58 @@ void parse(String description) {
     }
 }
 
+/** Decode ZCL global Configure Reporting / Write Attributes response status. */
+private void logZclStatusResponse(String responseName, String clusterHex, String description) {
+    // Hubitat catchall descriptions end with transaction sequence + status for
+    // these one-record global responses (e.g. ... 07 01 00). Preserve raw frame
+    // in Trace because multi-record failure payloads can vary by implementation.
+    def match = (description =~ /(?:^|\s)(?:04|07)\s+([0-9A-Fa-f]{2})\s+([0-9A-Fa-f]{2})\s*$/)
+    if (match.find()) {
+        String sequence = match.group(1).toUpperCase()
+        String status = match.group(2).toUpperCase()
+        if (status == "00") {
+            logTrace "${responseName} succeeded on cluster 0x${clusterHex} (transaction 0x${sequence}, status 0x00)."
+        } else {
+            logWarn "${responseName} failed on cluster 0x${clusterHex} (transaction 0x${sequence}, status 0x${status}). Raw frame: ${description}"
+        }
+    } else {
+        logTrace "${responseName} received on cluster 0x${clusterHex}; response payload requires further decoding. Raw frame: ${description}"
+    }
+}
+
 private void markHealthCheckSuccess(String clusterHex = "0000") {
     if (state.healthCheckPending == true) {
         logInfo "Valid Health Check response verified on cluster 0x${clusterHex}"
         state.healthCheckPending = false
         unschedule("deviceCommandTimeout")
     }
-    
-    sendEvent(
-        name: "healthStatus", 
-        value: "online", 
-        isStateChange: false, 
-        descriptionText: "health check verified online"
-    )
+    sendEvent(name: "healthStatus", value: "online", isStateChange: false, descriptionText: "health check verified online")
+}
+
+private boolean isUnsolicitedAttributeReport(Map descMap, String description) {
+    // Zigbee ZCL Report Attributes is command 0x0A. Read Attributes Response
+    // (0x01) is deliberately excluded so requested reads cannot refresh the
+    // battery-only device watchdog.
+    String command = descMap?.command?.toString()?.replace("0x", "")?.toUpperCase()
+    if (command in ["0A", "0X0A"]) return true
+    return description?.toLowerCase()?.contains("cluster: 0001, command: 0a") ||
+           description?.toLowerCase()?.contains("cluster: 0201, command: 0a") ||
+           description?.toLowerCase()?.contains("cluster: 0202, command: 0a")
 }
 
 private void markDeviceActivity() {
-    if (device.currentValue("healthStatus") == "offline") {
-        sendEvent(
-            name: "healthStatus", 
-            value: "online", 
-            isStateChange: false, 
-            descriptionText: "healthStatus restored to online via active traffic"
-        )
+    if (!isBatteryOnlyPowerSource(device.currentValue("powerSource")?.toString())) return
+    state.lastDeviceReportEpoch = now()
+    unschedule("batteryDeviceWatchdog")
+    runIn((int)(BATTERY_DEVICE_TIMEOUT_MS / 1000L), "batteryDeviceWatchdog", [overwrite: true])
+    if (device.currentValue("healthStatus") != "online") {
+        sendEvent(name: "healthStatus", value: "online", isStateChange: true, descriptionText: "Device-initiated report received; healthStatus restored to online")
     }
 }
 
 private Map getModeMap() { ["00":"off", "01":"auto", "03":"cool", "04":"heat", "05":"emergencyHeat", "06":"precooling", "07":"fan only", "08":"dry", "09":"sleep"] }
 private Map getHoldModeMap() { ["00":"holdOff", "01":"holdOn"] }
-private Map getPowerSource() { ["01":"24VAC", "03":"Battery", "81":"24VAC"] }
+private Map getPowerSource() { ["00":"unknown", "01":"Mains (single phase)", "02":"Mains 3-phase", "03":"Battery", "04":"DC Power", "05":"Emergency mains", "06":"Emergency mains transfer", "81":"Mains (single phase, battery backup)", "82":"Mains 3-phase (battery backup)", "84":"DC Power (battery backup)"] }
 private Map getFanModeMap() { ["00":"off", "04":"on", "05":"auto"] }
 private Map getThermostatOperatingStateMap() {
     ["0000":"idle", "0001":"heating", "0002":"cooling", "0004":"fan only", "0005":"heating", "0006":"cooling", "0008":"heating", "0009":"heating", "000A":"heating", "000D":"heating", "0010":"cooling", "0012":"cooling", "0014":"cooling", "0015":"cooling"]
@@ -759,13 +904,40 @@ private BigDecimal getSetpointTemperature(String value) {
     return BigDecimal.valueOf(tempVal).setScale(2, RoundingMode.HALF_UP)
 }
 
-private Integer getBatteryLevel(String rawValue) {
+/** Zigbee Power Configuration BatteryVoltage is expressed in 100 mV units. */
+private BigDecimal getBatteryVoltage(String rawValue) {
     if (rawValue == null) return null
-    int intValue = Integer.parseInt(rawValue, 16)
-    int min = 21
-    int max = 30
-    int pct = Math.round(((intValue - min) * 100.0) / (max - min)) as int
-    return Math.max(0, Math.min(pct, 100))
+    try {
+        int raw = Integer.parseInt(rawValue, 16)
+        return BigDecimal.valueOf(raw / 10.0d).setScale(1, RoundingMode.HALF_UP)
+    } catch (Exception ignored) { return null }
+}
+
+/** Zigbee BatteryPercentageRemaining is expressed in half-percent units. */
+private Integer getBatteryPercentage(String rawValue) {
+    if (rawValue == null) return null
+    try {
+        int raw = Integer.parseInt(rawValue, 16)
+        if (raw == 0xFF) return null // Unknown/not available per Zigbee specification.
+        return Math.max(0, Math.min(100, Math.round(raw / 2.0d) as int))
+    } catch (Exception ignored) { return null }
+}
+
+/**
+ * Centralite Pearl 3157100 battery percentage is derived from BatteryVoltage.
+ * This matches Zigbee2MQTT's device-specific "3V_1500_2800" conversion:
+ * percentage = 235 - 370000 / (voltage_mV + 1), clamped to 0..100.
+ * The device's BatteryPercentageRemaining (0x0021) is not reliably readable;
+ * retain parser support if a genuine report is ever received, but do not poll it.
+ */
+private Integer getBatteryPercentageFromVoltage(BigDecimal voltage) {
+    if (voltage == null) return null
+    try {
+        double millivolts = voltage.doubleValue() * 1000.0d
+        if (millivolts <= 0.0d) return null
+        double percentage = 235.0d - (370000.0d / (millivolts + 1.0d))
+        return Math.max(0, Math.min(100, Math.round(percentage) as int))
+    } catch (Exception ignored) { return null }
 }
 
 /* =========================================================================================
@@ -813,7 +985,12 @@ private void updateAttribute(final String attribute, Object value, final String 
     }
 
     final String currentVal = device.currentValue(attribute)?.toString()
-    if (currentVal == value?.toString()) return
+    if (currentVal == value?.toString()) {
+        logTrace "${attribute} report unchanged (${value}); Hubitat event and Info log suppressed."
+        logDebug "${attribute} received unchanged value ${value}; no attribute event generated."
+        return
+    }
+    logTrace "${attribute} changing from ${currentVal} to ${value}."
 
     String formattedUnit = ""
     if (unit) {
@@ -824,7 +1001,7 @@ private void updateAttribute(final String attribute, Object value, final String 
 
     String labelText = customLabel ?: attribute
     
-    Boolean isSensorMetric = attribute in ["temperature", "battery", "powerSource", "healthStatus"]
+    Boolean isSensorMetric = attribute in ["temperature", "battery", "batteryVoltage", "powerSource", "healthStatus"]
     String actionVerb = isSensorMetric ? "was updated to" : "was set to"
     
     final String descriptionText = "${labelText} ${actionVerb} ${value}${formattedUnit}"
@@ -855,7 +1032,10 @@ private void logMessage(String level, String msg) {
     Boolean defaultEnabled = (lowerLevel in ["info", "warn", "error"])
 
     if (getSettingBool(settingKey, defaultEnabled)) {
-        log."${lowerLevel}" "${msg}"
+        String label = device?.label?.toString()?.trim()
+        if (!label) label = device?.name?.toString()?.trim()
+        String prefixedMessage = label ? "${label}: ${msg}" : msg
+        log."${lowerLevel}" "${prefixedMessage}"
     }
 }
 
@@ -875,3 +1055,5 @@ private Boolean getSettingBool(String key, Boolean defaultVal = false) {
 ]
 
 @Field static final int COMMAND_TIMEOUT = 15
+@Field static final String BATTERY_DEVICE_TIMEOUT_HOURS = "24.5"
+@Field static final long BATTERY_DEVICE_TIMEOUT_MS = (24L * 60L * 60L * 1000L) + (30L * 60L * 1000L)

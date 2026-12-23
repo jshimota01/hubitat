@@ -7,7 +7,7 @@
  * Purpose-built custom driver for the Third Reality Temperature & Humidity Sensor (3RTHS0224Z).
  * Implements driver-side delta filtering and software offset calibration to eliminate
  * excessive log chatter and unsolicited Zigbee report spam while providing high-resolution
- * tile visualization attributes and passive activity watchdog monitoring.
+ * tile visualization attributes and standardized passive sleepy-device health monitoring and battery-report tracking.
  **/
 /**
  * Copyright 2026 James Shimota
@@ -26,6 +26,8 @@
  **/
 /**
  * Changelog:
+  * v1.1.24   12/21/26    jshimota    Replaced legacy check-in watchdog with standardized sleepy-device health monitoring; separated valid communication from battery-report tracking.
+  * v1.1.23   12/21/26    jshimota    Hardened temperature, humidity, and battery input validation; enforced integer humidity offsets; corrected offset-change event handling and temperature delta preference range.
   * v1.1.22   12/19/26    jshimota    Standardized event descriptions to prevent duplicate device labels; retained temperature/humidity delta filtering and info/trace separation.
  * v1.1.21   09/23/26   jshimota    Replaced active polling health check with passive activity watchdog in checkIn() and added lastActivity attribute.
  * v1.1.20   09/23/26   jshimota    Cleaned up event description phrasing to eliminate duplicate device name logging and changed log output text to 'temperature/humidity now <value>'.
@@ -51,8 +53,8 @@
  * v1.0.00   09/05/26   jshimota    Initial purpose-built release for 3RTHS0224Z model featuring driver-side delta filtering, software offset calibration, custom tile formatting, and phase-anchored health monitoring.
 **/
 
-static String version() { return '1.1.22' }
-def timeStamp() { return "2026/09/23 01:45 PM" }
+static String version() { return '1.1.24' }
+def timeStamp() { return "2026/12/21 01:00 PM" }
 
 import groovy.transform.Field
 import hubitat.zigbee.zcl.DataType
@@ -75,7 +77,7 @@ metadata {
         command "updateFirmware"
         command "resetDriver"
 
-        attribute "lastActivity", "string"
+        attribute "lastBatteryReport", "string"
         attribute "healthStatus", "enum", ["unknown", "offline", "online"]
         attribute "temperatureText", "string"
         attribute "humidityText", "string"
@@ -89,13 +91,11 @@ metadata {
         
         // Temperature Settings (Decimal)
         input name: "tempOffset", type: "decimal", title: "<b>Temperature Offset</b>", description: "<i>Adjust temperature reading (-10.0 to +10.0 °${tempUnit}).</i>", range: "-10..10", defaultValue: 0.0
-        input name: "tempDelta", type: "decimal", title: "<b>Temperature Minimum Change Delta</b>", description: "<i>Minimum temperature change required to emit an event (0.1 to 10.0 °${tempUnit}). Evaluated on rounded 1-decimal value.</i>", range: "0..10", defaultValue: 0.2
+        input name: "tempDelta", type: "decimal", title: "<b>Temperature Minimum Change Delta</b>", description: "<i>Minimum temperature change required to emit an event (0.1 to 10.0 °${tempUnit}). Evaluated on rounded 1-decimal value.</i>", range: "0.1..10", defaultValue: 0.2
 
         // Humidity Settings (Integer Enforced)
         input name: "humidityOffset", type: "number", title: "<b>Humidity Offset</b>", description: "<i>Adjust relative humidity reading (-20 to +20 %). Integers only; decimals will be rounded.</i>", range: "-20..20", defaultValue: 0
         input name: "humidityDelta", type: "number", title: "<b>Humidity Minimum Change Delta</b>", description: "<i>Minimum humidity % change required to emit an event (1 to 10 %). Integers only; decimals will be rounded.</i>", range: "1..10", defaultValue: 1
-
-        input name: "checkInInterval", type: "enum", title: "<b>Activity Check-In Watchdog Interval</b>", options: ["1":"1 Hour", "3":"3 Hours", "6":"6 Hours", "12":"12 Hours", "24":"24 Hours"], defaultValue: "12", required: true
 
         // Independent Logging Switches
         input name: "logInfoEnable", type: "bool", title: "Logging - Enable Info Logging", description: "Enable to output normal activity to log<br>Default: <b>On</b>", defaultValue: true, required: true
@@ -121,11 +121,84 @@ private String getTimestamp() {
     return new Date().format("yyyy-MM-dd HH:mm:ss", tz)
 }
 
-// Record Inbound Activity Helper Routine
-private void recordActivity() {
-    state.lastActivityTime = now()
-    sendEvent(name: "lastActivity", value: getTimestamp(), displayed: false)
-    updateAttribute("healthStatus", "online")
+/* =========================================================================================
+   STANDARDIZED SLEEPY-DEVICE HEALTH MONITOR
+   ========================================================================================= */
+
+private void initializeSleepyDeviceHealth(Boolean isInstall = false) {
+    if (device.currentValue("healthStatus") == null) {
+        sendEvent(name: "healthStatus", value: "unknown")
+    }
+
+    // Establish a baseline only when missing; normal updates preserve it.
+    if (state.lastDeviceCommunication == null) {
+        state.lastDeviceCommunication = now()
+        logDebug "Initial device communication baseline established; awaiting valid device communication."
+    }
+
+    scheduleSleepyDeviceHealthWatchdog()
+}
+
+private void markDeviceCommunication() {
+    state.lastDeviceCommunication = now()
+
+    if (device.currentValue("healthStatus") != "online") {
+        sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
+        logInfo "Device communication restored; healthStatus is online."
+    }
+}
+
+private void scheduleSleepyDeviceHealthWatchdog() {
+    if (state.healthCheckOffsetMinutes == null) {
+        state.healthCheckOffsetMinutes = new Random().nextInt(60)
+        logDebug "Assigned randomized hourly health-check offset: minute ${state.healthCheckOffsetMinutes}."
+    }
+
+    int offsetMinutes = Math.max(0, Math.min(59, state.healthCheckOffsetMinutes as Integer))
+    unschedule("checkSleepyDeviceHealth")
+    schedule("0 ${offsetMinutes} * * * ?", "checkSleepyDeviceHealth")
+    logDebug "Passive health watchdog scheduled hourly at minute ${offsetMinutes} (24.5-hour offline threshold)."
+}
+
+void checkSleepyDeviceHealth() {
+    Long lastCommunication = state.lastDeviceCommunication as Long
+
+    if (lastCommunication == null) {
+        state.lastDeviceCommunication = now()
+        logWarn "No device communication baseline was present; starting the 24.5-hour monitoring window."
+        return
+    }
+
+    long elapsedMs = now() - lastCommunication
+    final long timeoutMs = (24L * 60L * 60L * 1000L) + (30L * 60L * 1000L)
+
+    if (elapsedMs >= timeoutMs) {
+        if (device.currentValue("healthStatus") != "offline") {
+            sendEvent(name: "healthStatus", value: "offline", type: "digital")
+            logWarn "No valid device communication for 24.5 hours; healthStatus is offline."
+        }
+    } else {
+        logTrace "Passive health watchdog: last communication ${String.format('%.2f', elapsedMs / 3600000.0)} hours ago; device remains ${device.currentValue('healthStatus') ?: 'unknown'}."
+    }
+}
+
+private Integer getZclCommandId(Map descMap) {
+    if (descMap?.commandInt != null) {
+        try {
+            return (descMap.commandInt as Integer)
+        } catch (Exception ignored) {
+            // Fall through to the hexadecimal command string.
+        }
+    }
+
+    String command = descMap?.command?.toString()
+    if (!command) return null
+
+    try {
+        return Integer.parseInt(command, 16)
+    } catch (Exception ignored) {
+        return null
+    }
 }
 
 // NPE-Safe BigDecimal Preference Conversion Helper
@@ -174,12 +247,14 @@ void updated() {
     if (state.lastTempOffset != currentTempOffset) {
         state.remove("last_temperature")
         state.remove("lastTime_temperature")
+        state.forceNext_temperature = true
         state.lastTempOffset = currentTempOffset
     }
 
     if (state.lastHumidityOffset != currentHumidityOffset) {
         state.remove("last_humidity")
         state.remove("lastTime_humidity")
+        state.forceNext_humidity = true
         state.lastHumidityOffset = currentHumidityOffset
     }
 
@@ -191,7 +266,7 @@ List<String> configure() {
     checkAndLogVersionDemarcation()
     logInfo "Configuring device reporting intervals..."
 
-    setupSchedule()
+    initializeSleepyDeviceHealth(false)
 
     List<String> cmds = []
     cmds += zigbee.configureReporting(0x0402, 0x0000, DataType.INT16, 10, 3600, 10, [:], DELAY_MS)
@@ -209,7 +284,7 @@ private void initialize(Boolean isInstall = false) {
         sendEvent(name: "healthStatus", value: "unknown")
     }
 
-    setupSchedule()
+    initializeSleepyDeviceHealth(isInstall)
 
     if (isInstall) {
         device.updateSetting("logDebugEnable", [type: "bool", value: true])
@@ -218,48 +293,6 @@ private void initialize(Boolean isInstall = false) {
     } else if (getSettingBool("logDebugEnable", false)) {
         logInfo "Debug logging active. Automatic turn-off scheduled."
         runIn(1800, "disableDebugLogging", [overwrite: false])
-    }
-}
-
-/* =========================================================================================
-   SCHEDULED WATCHDOG
-   ========================================================================================= */
-
-def checkIn() {
-    logDebug "Executing scheduled passive check-in evaluation"
-    sendEvent(name: "checkIn", value: now(), displayed: false, isStateChange: true)
-
-    Integer checkInHours = (checkInInterval ?: "12").toString().toInteger()
-    Long allowedThresholdMs = (checkInHours * 1.5 * 3600 * 1000) as Long
-    Long lastActivity = state.lastActivityTime != null ? (state.lastActivityTime as Long) : 0L
-    Long elapsedMs = now() - lastActivity
-
-    if (lastActivity > 0 && elapsedMs > allowedThresholdMs) {
-        logWarn "No activity received in ${(elapsedMs / 3600000.0).setScale(1, BigDecimal.ROUND_HALF_UP)} hours (threshold: ${(checkInHours * 1.5)} hours). Device marked offline."
-        updateAttribute("healthStatus", "offline")
-    } else if (lastActivity > 0) {
-        logDebug "Passive check-in verified active (last activity ${(elapsedMs / 60000.0).setScale(1, BigDecimal.ROUND_HALF_UP)} minutes ago)"
-        updateAttribute("healthStatus", "online")
-    }
-}
-
-def setupSchedule() {
-    unschedule("checkIn")
-    String interval = checkInInterval ?: "12"
-    logDebug "Setting activity check-in watchdog interval to ${interval} hour(s)"
-    switch(interval) {
-        case "1":
-            runEvery1Hour("checkIn"); break
-        case "3":
-            runEvery3Hours("checkIn"); break
-        case "6":
-            schedule("0 0 */6 ? * *", "checkIn"); break
-        case "12":
-            schedule("0 0 */12 ? * *", "checkIn"); break
-        case "24":
-            schedule("0 0 0 ? * *", "checkIn"); break
-        default:
-            schedule("0 0 */12 ? * *", "checkIn"); break
     }
 }
 
@@ -286,11 +319,13 @@ List<String> updateFirmware() {
 
 void parse(final String description) {
     logDebug "Raw description -> ${description}"
-    recordActivity()
 
     final Map descMap = zigbee.parseDescriptionAsMap(description)
     if (!descMap) return
 
+    // Preserve the existing global-command handling. This sensor's established
+    // unsolicited attribute-report path is handled below; do not infer general
+    // read-response support from the existence of refresh().
     if (descMap.isClusterSpecific == false) {
         parseGeneralCommandResponse(descMap)
         return
@@ -298,52 +333,81 @@ void parse(final String description) {
 
     if (descMap.clusterInt == null) return
 
+    boolean accepted = false
     switch (descMap.clusterInt as Integer) {
         case zigbee.BASIC_CLUSTER:
-            parseBasicCluster(descMap)
+            accepted = parseBasicCluster(descMap)
             break
         case 0x0001:
-            parsePowerCluster(descMap)
+            accepted = parsePowerCluster(descMap)
             break
         case 0x0402:
-            parseTemperatureCluster(descMap)
+            accepted = parseTemperatureCluster(descMap)
             break
         case 0x0405:
-            parseHumidityCluster(descMap)
+            accepted = parseHumidityCluster(descMap)
             break
         default:
             logDebug "Unhandled cluster message: ${descMap}"
             break
     }
+
+    if (accepted) markDeviceCommunication()
 }
 
-void parseBasicCluster(final Map descMap) {
-    if (descMap.attrInt == null) return
+boolean parseBasicCluster(final Map descMap) {
+    if (descMap.attrInt == null) return false
     switch (descMap.attrInt as Integer) {
         case FIRMWARE_VERSION_ID:
-            final String versionStr = descMap.value ?: "unknown"
+            if (descMap.value == null || !descMap.value.toString().trim()) return false
+            final String versionStr = descMap.value.toString().trim()
             logDebug "Device firmware version is ${versionStr}"
             updateDataValue("softwareBuild", versionStr)
-            break
+            return true
+        default:
+            return false
     }
 }
 
-void parsePowerCluster(final Map descMap) {
-    if (descMap.attrInt == null || descMap.value == null) return
-    final long rawValue = hexStrToUnsignedInt(descMap.value)
+boolean parsePowerCluster(final Map descMap) {
+    if (descMap.attrInt == null || descMap.value == null) return false
 
     switch (descMap.attrInt as Integer) {
         case 0x0021:
-            int pct = Math.min((int)Math.round(rawValue / 2.0), 100)
+            String rawHex = descMap.value.toString().trim()
+            if (!(rawHex ==~ /(?i)[0-9a-f]{1,2}/)) {
+                logWarn "Ignoring malformed battery percentage value: ${descMap.value}"
+                return false
+            }
+            final long rawValue = hexStrToUnsignedInt(rawHex)
+            if (rawValue > 200L) {
+                logWarn "Ignoring out-of-range battery percentage value: ${descMap.value}"
+                return false
+            }
+            int pct = (int)Math.round(rawValue / 2.0)
             updateAttribute("battery", pct, "%", "physical")
-            break
+
+            // Only a confirmed ZCL Report Attributes command is a battery report.
+            if (getZclCommandId(descMap) == 0x0A) {
+                updateAttribute("lastBatteryReport", getTimestamp(), null, "digital")
+            }
+            return true
+        default:
+            return false
     }
 }
 
-void parseTemperatureCluster(final Map descMap) {
-    if (descMap.attrInt != 0x0000 || descMap.value == null || descMap.value == "FFFF") return
+boolean parseTemperatureCluster(final Map descMap) {
+    if (descMap.attrInt != 0x0000 || descMap.value == null) return false
 
-    int rawTemp = hexStrToSignedInt(descMap.value)
+    String rawHex = descMap.value.toString().trim()
+    if (!(rawHex ==~ /(?i)[0-9a-f]{1,4}/)) {
+        logWarn "Ignoring malformed temperature value: ${descMap.value}"
+        return false
+    }
+    if (rawHex.equalsIgnoreCase("FFFF") || rawHex.equalsIgnoreCase("8000")) return false
+
+    int rawTemp = hexStrToSignedInt(rawHex)
     BigDecimal celsius = new BigDecimal(rawTemp).divide(100G, 2, RoundingMode.HALF_UP)
     
     Boolean isFahrenheit = location.temperatureScale == "F"
@@ -357,20 +421,34 @@ void parseTemperatureCluster(final Map descMap) {
     BigDecimal minDelta = getSettingBigDecimal("tempDelta", 0.2G)
     if (minDelta < 0.1G) minDelta = 0.1G
 
-    if (isDelta(finalTemp, currentVal, minDelta)) {
+    Boolean forceNextEvent = state.forceNext_temperature == true
+    if (forceNextEvent || isDelta(finalTemp, currentVal, minDelta)) {
         String unit = isFahrenheit ? "°F" : "°C"
         updateAttribute("temperature", finalTemp, unit, "physical", "trace")
         updateAttribute("temperatureText", "${finalTemp} ${unit}", null, "physical", "info", "temperature")
     }
+    if (forceNextEvent) state.remove("forceNext_temperature")
+    return true
 }
 
-void parseHumidityCluster(final Map descMap) {
-    if (descMap.attrInt != 0x0000 || descMap.value == null || descMap.value == "FFFF") return
+boolean parseHumidityCluster(final Map descMap) {
+    if (descMap.attrInt != 0x0000 || descMap.value == null) return false
 
-    int rawHumidity = hexStrToUnsignedInt(descMap.value)
+    String rawHex = descMap.value.toString().trim()
+    if (!(rawHex ==~ /(?i)[0-9a-f]{1,4}/)) {
+        logWarn "Ignoring malformed humidity value: ${descMap.value}"
+        return false
+    }
+    if (rawHex.equalsIgnoreCase("FFFF")) return false
+
+    int rawHumidity = hexStrToUnsignedInt(rawHex)
+    if (rawHumidity > 10000) {
+        logWarn "Ignoring out-of-range humidity value: ${descMap.value}"
+        return false
+    }
     BigDecimal rawPct = new BigDecimal(rawHumidity).divide(100G, 2, RoundingMode.HALF_UP)
 
-    BigDecimal offset = getSettingBigDecimal("humidityOffset", 0.0G)
+    BigDecimal offset = new BigDecimal(getSettingInteger("humidityOffset", 0))
     BigDecimal calculated = rawPct + offset
     
     if (calculated < 0G) calculated = 0G
@@ -384,10 +462,13 @@ void parseHumidityCluster(final Map descMap) {
     if (minDeltaInt < 1) minDeltaInt = 1
     BigDecimal minDelta = new BigDecimal(minDeltaInt)
 
-    if (isDelta(finalHumidity, currentVal, minDelta)) {
+    Boolean forceNextEvent = state.forceNext_humidity == true
+    if (forceNextEvent || isDelta(finalHumidity, currentVal, minDelta)) {
         updateAttribute("humidity", finalHumidity, "%", "physical", "trace")
         updateAttribute("humidityText", "${finalHumidity}%", null, "physical", "info", "humidity")
     }
+    if (forceNextEvent) state.remove("forceNext_humidity")
+    return true
 }
 
 void parseGeneralCommandResponse(final Map descMap) {

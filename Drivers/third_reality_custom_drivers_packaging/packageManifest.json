@@ -1,12 +1,12 @@
 {
   "packageName": "Third Reality Custom Drivers",
   "author": "James Shimota",
-  "version": "1.0.22",
+  "version": "1.0.23",
   "minimumHEVersion": "2.4.4.156",
-  "dateReleased": "2026-12-19",
+  "dateReleased": "2026-12-22",
   "documentationLink": "https://github.com/jshimota01/hubitat",
   "communityLink": "https://community.hubitat.com/",
-  "releaseNotes": "Release 1.0.22: Added Third Reality Gen 3 Single and Dual Plug drivers. Standardized production driver filenames and package source locations. Updated the nine production drivers with logging consistency and event-description cleanup.",
+  "releaseNotes": "Release 1.0.22: Added Third Reality Gen 3 Single and Dual Plug drivers. Standardized production driver filenames and package source locations. Updated the nine production drivers with logging consistency and event-description cleanup.\nnumerous drivers updates to health Status check work",
   "drivers": [
     {
       "id": "e8a933f1-4b12-4c28-98e1-111111111101",

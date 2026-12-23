@@ -25,6 +25,7 @@
  **/
 /**
  * Changelog:
+ * v1.1.9   12/21/26    jshimota    Hardened malformed sensor/calibration value handling and aligned temperature delta preference range with enforced minimum.
   * v1.1.8    12/19/26    jshimota    Standardized event descriptions to prevent duplicate device labels; retained temperature/humidity delta filtering and info/trace separation.
  * v1.1.7   09/23/26    jshimota    Removed duplicate getSettingBool declaration that caused Groovy compilation error on hub.
  * v1.1.6   09/23/26    jshimota    Replaced active polling health check with passive activity watchdog in checkIn() and added lastActivity attribute.
@@ -46,8 +47,8 @@
  * v1.0.1   09/05/26    jshimota    Adapted driver baseline for Model 3RTHS24BZ (LCD Display Model), updated driver definition name, and set importUrl path to third_reality_temp-humidity_sensor_w-display_custom.
 **/
 
-static String version() { return '1.1.8' }
-def timeStamp() { return "2026/09/23 02:15 PM" }
+static String version() { return '1.1.9' }
+def timeStamp() { return "2026/12/21 12:21 PM" }
 
 import groovy.transform.Field
 import hubitat.zigbee.zcl.DataType
@@ -84,7 +85,7 @@ metadata {
         
         // Software Driver Offset Settings
         input name: "tempOffset", type: "decimal", title: "<b>Driver Temperature Offset</b>", description: "<i>Adjust reported temperature in Hubitat software (-10.0 to +10.0 °${tempUnit}).</i>", range: "-10..10", defaultValue: 0.0
-        input name: "tempDelta", type: "decimal", title: "<b>Temperature Minimum Change Delta</b>", description: "<i>Minimum temperature change required to emit an event (0.1 to 10.0 °${tempUnit}). Evaluated on rounded 1-decimal value.</i>", range: "0..10", defaultValue: 0.2
+        input name: "tempDelta", type: "decimal", title: "<b>Temperature Minimum Change Delta</b>", description: "<i>Minimum temperature change required to emit an event (0.1 to 10.0 °${tempUnit}). Evaluated on rounded 1-decimal value.</i>", range: "0.1..10", defaultValue: 0.2
 
         input name: "humidityOffset", type: "number", title: "<b>Driver Humidity Offset</b>", description: "<i>Adjust reported relative humidity in Hubitat software (-20 to +20 %). Integers only.</i>", range: "-20..20", defaultValue: 0
         input name: "humidityDelta", type: "number", title: "<b>Humidity Minimum Change Delta</b>", description: "<i>Minimum humidity % change required to emit an event (1 to 10 %). Integers only.</i>", range: "1..10", defaultValue: 1
@@ -156,13 +157,21 @@ private Boolean getSettingBool(String key, Boolean defaultVal = false) {
 
 // Safe Signed 16-Bit Hex Conversion Routine
 private Integer parseSignedInt16(String hex) {
-    if (!hex) return 0
+    if (!hex) {
+        logWarn "Cannot parse empty 16-bit hex value"
+        return null
+    }
     try {
-        int val = Integer.parseInt(hex, 16)
+        String normalized = hex.toString().trim()
+        if (!(normalized ==~ /(?i)[0-9a-f]{1,4}/)) {
+            logWarn "Invalid 16-bit hex string [${hex}]"
+            return null
+        }
+        int val = Integer.parseInt(normalized, 16)
         return (val & 0x8000) ? (val - 0x10000) : val
     } catch (Exception e) {
         logWarn "Failed to parse 16-bit hex string [${hex}]: ${e.message}"
-        return 0
+        return null
     }
 }
 
@@ -389,7 +398,8 @@ void parsePowerCluster(final Map descMap) {
 void parseTemperatureCluster(final Map descMap) {
     if (descMap.attrInt != 0x0000 || descMap.value == null || descMap.value == "FFFF") return
 
-    int rawTemp = parseSignedInt16(descMap.value)
+    Integer rawTemp = parseSignedInt16(descMap.value)
+    if (rawTemp == null) return
     BigDecimal celsius = new BigDecimal(rawTemp).divide(100G, 2, RoundingMode.HALF_UP)
     
     Boolean isFahrenheit = location.temperatureScale == "F"
@@ -413,7 +423,18 @@ void parseTemperatureCluster(final Map descMap) {
 void parseHumidityCluster(final Map descMap) {
     if (descMap.attrInt != 0x0000 || descMap.value == null || descMap.value == "FFFF") return
 
-    int rawHumidity = hexStrToUnsignedInt(descMap.value)
+    String rawHex = descMap.value.toString().trim()
+    if (!(rawHex ==~ /(?i)[0-9a-f]{1,4}/)) {
+        logWarn "Ignoring invalid humidity value [${descMap.value}]"
+        return
+    }
+
+    int rawHumidity = hexStrToUnsignedInt(rawHex)
+    // Zigbee measuredValue is expressed in hundredths of a percent; values above 100% are invalid.
+    if (rawHumidity > 10000) {
+        logWarn "Ignoring out-of-range humidity value [${rawHex}] (${rawHumidity / 100.0G}% RH)"
+        return
+    }
     BigDecimal rawPct = new BigDecimal(rawHumidity).divide(100G, 2, RoundingMode.HALF_UP)
 
     BigDecimal offset = getSettingBigDecimal("humidityOffset", 0.0G)
@@ -439,7 +460,8 @@ void parseHumidityCluster(final Map descMap) {
 void parsePrivateCluster(final Map descMap) {
     if (descMap.attrInt == null || descMap.value == null) return
 
-    int rawVal = parseSignedInt16(descMap.value)
+    Integer rawVal = parseSignedInt16(descMap.value)
+    if (rawVal == null) return
     Boolean isFahrenheit = location.temperatureScale == "F"
     
     switch (descMap.attrInt as Integer) {

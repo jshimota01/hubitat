@@ -39,11 +39,14 @@
  **/
 /**
  * Changelog:
+  * v1.4.1 12/21/26    jshimota    Distinguishes unsolicited battery Report Attributes (0x0A) from requested Read Attributes Responses (0x01); extracts reusable sleepy-device passive health monitor template.
+  * v1.3.8    12/21/26    jshimota    Added persisted randomized hourly watchdog offset and retained machine-readable last device communication timestamp in driver state.
+  * v1.3.7    12/21/26    jshimota    Added passive sleepy-device health watchdog using genuine device communication and a 24.5-hour offline threshold.
   * v1.3.6    12/19/26    jshimota    Standardized event descriptions to prevent duplicate device labels; retained current-value deduplication and existing motion/battery logging levels.
  * v1.3.5  	 10/14/26	 jshimota 	 logging duplication and capitalization fixes
  * v1.3.4    09/19/26    jshimota    Promoted hardware-level Motion Cool-Down Time (Cluster 0xFF01, Attr 0x0001) implementation to production release.
  * v1.4.1-dev 09/19/26    jshimota    Updated coolDownTimeSetting preference description to note that hardware changes apply only on initialization or battery removal.
- * v1.4.0-dev 09/19/26    jshimota    Added hardware-level Motion Cool-Down Time (Cluster 0xFF01, Attr 0x0001) configuration command and preferences.
+ * v1.4.0 09/19/26    jshimota    Added hardware-level Motion Cool-Down Time (Cluster 0xFF01, Attr 0x0001) configuration command and preferences.
  * v1.3.3    09/14/26    jshimota    Enforced lastActivity refresh in parse() on all incoming Zigbee messages (isStateChange: false).
  * v1.3.2    08/31/26    jshimota    Stripped legacy MFR state variables, DataUpdate flags, and HTML icon/donation routines.
  * v1.3.1    08/31/26    jshimota    Fixed 0% battery clamping floor bug, moved passive healthStatus updates into validated parser branches, and cleaned unused Field import.
@@ -61,8 +64,8 @@
  **/
 // [KEEP-EXACT] See possible changelog.txt for past changelog history.
 
-static String version() { return '1.3.6' }
-def timeStamp() { return "2026/10/14 11:05 AM" }
+static String version() { return '1.4.1' }
+def timeStamp() { return "2026/12/21 07:00 PM" }
 
 import hubitat.zigbee.clusters.iaszone.ZoneStatus
 import hubitat.zigbee.zcl.DataType
@@ -84,7 +87,7 @@ metadata {
         // Attributes
         attribute "batteryVoltage", "number"
         attribute "healthStatus", "enum", ["unknown", "offline", "online"]
-        attribute "lastBatteryReport", "string"
+        attribute "lastBatteryReport", "string" // Updated only by ZCL Report Attributes (0x0A), never read responses.
         attribute "coolDownTime", "number"
 
         // Custom Commands
@@ -179,10 +182,18 @@ private void initialize(Boolean isInstall = false) {
     checkAndLogVersionDemarcation()
     unschedule("disableDebugLogging")
 
-    // Ensure healthStatus attribute exists on initialize/reset
+    // Ensure healthStatus attribute exists on initialize/reset.
     if (device.currentValue("healthStatus") == null) {
         sendEvent(name: "healthStatus", value: "unknown")
     }
+
+    // Establish a baseline on first installation/reset only. Existing communication
+    // timestamps are preserved across preference updates and normal initialization.
+    if (state.lastDeviceCommunication == null) {
+        state.lastDeviceCommunication = now()
+        logDebug "Initial device communication baseline established; awaiting a valid device report."
+    }
+    scheduleDeviceHealthWatchdog()
 
     if (isInstall) {
         device.updateSetting("logDebugEnable", [type: "bool", value: true])
@@ -193,6 +204,57 @@ private void initialize(Boolean isInstall = false) {
         runIn(1800, "disableDebugLogging", [overwrite: false])
     } else {
         unschedule("disableDebugLogging")
+    }
+}
+
+/* =========================================================================================
+   PASSIVE DEVICE HEALTH MONITOR
+   ========================================================================================= */
+
+private void markDeviceCommunication() {
+    // Epoch milliseconds: kept in driver state for reliable elapsed-time calculations.
+    // This is intentionally not exposed as a device attribute.
+    state.lastDeviceCommunication = now()
+
+    if (device.currentValue("healthStatus") != "online") {
+        sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
+        logInfo "Device communication restored; healthStatus is online."
+    }
+}
+
+private void scheduleDeviceHealthWatchdog() {
+    // Keep a stable per-device minute offset so battery-powered devices do not
+    // all execute their hourly watchdog at the same time.
+    if (state.healthCheckOffsetMinutes == null) {
+        state.healthCheckOffsetMinutes = new Random().nextInt(60)
+        logDebug "Assigned randomized hourly health-check offset: minute ${state.healthCheckOffsetMinutes}."
+    }
+
+    int offsetMinutes = (state.healthCheckOffsetMinutes as Integer)
+    offsetMinutes = Math.max(0, Math.min(59, offsetMinutes))
+
+    unschedule("checkDeviceHealth")
+    schedule("0 ${offsetMinutes} * * * ?", "checkDeviceHealth")
+    logDebug "Passive device health watchdog scheduled hourly at minute ${offsetMinutes} (24.5-hour offline threshold)."
+}
+
+void checkDeviceHealth() {
+    Long lastCommunication = state.lastDeviceCommunication as Long
+    if (lastCommunication == null) {
+        state.lastDeviceCommunication = now()
+        logWarn "No device communication baseline was present; starting the 24.5-hour monitoring window."
+        return
+    }
+
+    long elapsedMs = now() - lastCommunication
+    final long timeoutMs = (24L * 60L * 60L * 1000L) + (30L * 60L * 1000L)
+    if (elapsedMs >= timeoutMs) {
+        if (device.currentValue("healthStatus") != "offline") {
+            sendEvent(name: "healthStatus", value: "offline", type: "digital")
+            logWarn "No valid device communication for 24.5 hours; healthStatus is offline."
+        }
+    } else {
+        logTrace "Device health watchdog: last communication ${String.format('%.2f', elapsedMs / 3600000.0)} hours ago; device remains ${device.currentValue('healthStatus') ?: 'unknown'}."
     }
 }
 
@@ -235,13 +297,12 @@ void parse(String description) {
     if (!description) return
 
     if (description.startsWith("zone status")) {
-        sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
-        parseIasZoneStatus(description)
+        if (parseIasZoneStatus(description)) markDeviceCommunication()
         return
     }
 
     if (description.startsWith("enroll request")) {
-        sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
+        markDeviceCommunication()
         logDebug "Handling IAS zone enrollment request"
         sendHubCommand(new hubitat.device.HubMultiAction(zigbee.enrollResponse(), hubitat.device.Protocol.ZIGBEE))
         return
@@ -254,11 +315,11 @@ void parse(String description) {
     // Basic Cluster (0x0000)
     if (descMap.clusterInt == 0x0000) {
         if (descMap.attrInt == 0x0004 && descMap.value) {
-            sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
+            markDeviceCommunication()
             updateDataValue("manufacturer", descMap.value)
             logDebug "Manufacturer identified: ${descMap.value}"
         } else if (descMap.attrInt == 0x0005 && descMap.value) {
-            sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
+            markDeviceCommunication()
             updateDataValue("model", descMap.value)
             logDebug "Model identified: ${descMap.value}"
         }
@@ -266,19 +327,30 @@ void parse(String description) {
     }
 
     // Power Configuration Cluster (0x0001) - Battery Voltage
+    // ZCL global command 0x0A = Report Attributes (device-originated report).
+    // ZCL global command 0x01 = Read Attributes Response (response to a driver read).
+    // Both carry a valid battery value, but only 0x0A is a battery-report occurrence.
     if (descMap.clusterInt == 0x0001 && descMap.attrInt == 0x0020 && descMap.value) {
-        sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
-        parseBatteryVoltage(descMap.value)
+        Integer commandId = getZclCommandId(descMap)
+        boolean isBatteryReport = (commandId == 0x0A)
+
+        if (commandId == 0x0A || commandId == 0x01) {
+            if (parseBatteryVoltage(descMap.value, isBatteryReport)) {
+                markDeviceCommunication()
+            }
+        } else {
+            logTrace "Ignoring battery attribute in unexpected ZCL command ${descMap.command ?: commandId}: ${descMap}"
+        }
         return
     }
 
     // IAS Zone Cluster (0x0500)
     if (descMap.clusterInt == 0x0500) {
         if (descMap.attrInt == 0x0002 && descMap.value != null) {
-            sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
             logDebug "Processing IAS Zone attribute 0x0002 fallback: ${descMap.value}"
             int value = Integer.parseInt(descMap.value, 16)
             processMotionState((value & 0x01) != 0)
+            markDeviceCommunication()
         }
         return
     }
@@ -286,22 +358,23 @@ void parse(String description) {
     // Third Reality Proprietary Cluster (0xFF01)
     if (descMap.clusterInt == 0xFF01) {
         if (descMap.attrInt == 0x0001 && descMap.value != null) {
-            sendEvent(name: "healthStatus", value: "online", isStateChange: false, type: "physical")
             int parsedSeconds = Integer.parseInt(descMap.value, 16)
             logDebug "Third Reality proprietary coolDownTime attribute reported: ${parsedSeconds}s"
             updateAttribute("coolDownTime", parsedSeconds, "s", "physical")
+            markDeviceCommunication()
         }
         return
     }
 }
 
-private void parseIasZoneStatus(String description) {
+private Boolean parseIasZoneStatus(String description) {
     logDebug "parseIasZoneStatus(): Processing IAS status string -> ${description}"
     ZoneStatus zoneStatus = zigbee.parseZoneStatus(description)
-    if (zoneStatus != null) {
-        boolean isMotion = zoneStatus.isAlarm1Set() || zoneStatus.isAlarm2Set()
-        processMotionState(isMotion)
-    }
+    if (zoneStatus == null) return false
+
+    boolean isMotion = zoneStatus.isAlarm1Set() || zoneStatus.isAlarm2Set()
+    processMotionState(isMotion)
+    return true
 }
 
 private void processMotionState(boolean isActive) {
@@ -309,12 +382,42 @@ private void processMotionState(boolean isActive) {
     updateAttribute("motion", newState, null, "physical")
 }
 
-private void parseBatteryVoltage(String hexValue) {
-    if (hexValue == null) return
+/**
+ * Resolve the ZCL command identifier from Hubitat's parsed description map.
+ * Hubitat commonly supplies command as a two-character hexadecimal string;
+ * commandInt is accepted when available.
+ */
+private Integer getZclCommandId(Map descMap) {
+    if (descMap?.commandInt != null) {
+        try {
+            return (descMap.commandInt as Integer)
+        } catch (Exception ignored) {
+            // Fall through to the hexadecimal command string.
+        }
+    }
+
+    String command = descMap?.command?.toString()
+    if (!command) return null
+
+    try {
+        return Integer.parseInt(command, 16)
+    } catch (Exception ignored) {
+        return null
+    }
+}
+
+private Boolean parseBatteryVoltage(String hexValue, Boolean isBatteryReport = false) {
+    if (hexValue == null) return false
     logDebug "parseBatteryVoltage(): Raw hex -> ${hexValue}"
-    
-    int rawValue = Integer.parseInt(hexValue, 16)
-    if (rawValue == 0 || rawValue == 0xFF) return
+
+    int rawValue
+    try {
+        rawValue = Integer.parseInt(hexValue, 16)
+    } catch (Exception e) {
+        logWarn "Ignoring invalid battery voltage payload: ${hexValue}"
+        return false
+    }
+    if (rawValue < 1 || rawValue > 0xFE) return false
 
     // Attribute 0x0020 is unsigned 8-bit in 100mV units (30 = 3.0V)
     BigDecimal batteryVoltage = (rawValue / 10.0).setScale(1, RoundingMode.HALF_UP)
@@ -332,9 +435,14 @@ private void parseBatteryVoltage(String hexValue) {
 
     logDebug "parseBatteryVoltage(): Voltage=${batteryVoltage}V, Calculated=${batteryPercentage}% (MinV threshold=${minV}V)"
 
-    updateAttribute("lastBatteryReport", getTimestamp(), null, "digital")
+    // lastBatteryReport represents an actual unsolicited Report Attributes
+    // message only. Requested reads still refresh the battery measurements.
+    if (isBatteryReport) {
+        updateAttribute("lastBatteryReport", getTimestamp(), null, "digital")
+    }
     updateAttribute("batteryVoltage", batteryVoltage, "V", "physical")
     updateAttribute("battery", batteryPercentage, "%", "physical")
+    return true
 }
 
 /* =========================================================================================

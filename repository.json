@@ -53,10 +53,10 @@
 		  {
 			"name": "Centralite Pearl Zigbee Thermostat",
 			"category": "Control",
-			"version": "0.8.9",
+			"version": "0.9.5",
 			"tags": [ "Dashboards", "Monitoring", "Thermostat", "Zigbee", "Driver", "Temperature & Humidity", "Climate Control" ],
 			"location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/centralite_pearl_thermostat/packageManifest.json",
-			"description": "A Zigbee Thermostat driver specific to the Centralite Pearl Thermostat device, (aka Centralite model 3157100). Driver includes FanCirculate feature and accounts for thermostat hardware lack of Auto mode "
+			"description": "A Zigbee Thermostat driver specific to the Centralite Pearl Thermostat device, (aka Centralite model 3157100). Driver includes FanCirculate feature and accounts for thermostat hardware lack of Auto mode\n extended health check to handle either battery or mains\n better battery percentage curve "
 		  },
 		  {
 			"name": "Twilight Parser",
@@ -85,10 +85,10 @@
 		  {
 			"name": "Third Reality Custom Drivers",
 			"category": "Control",
-			"version": "1.0.22",
+			"version": "1.0.23",
 			"tags": [ "Zigbee", "Driver", "Sensors", "Lights & Switches", "Temperature & Humidity", "Motion", "Presence", "Open/Closed", "Misc. Devices" ],
 			"location": "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_custom_drivers_packaging/packageManifest.json",
-			"description": "A collection of production-grade custom drivers for Third Reality Zigbee devices. Select and install only the drivers you need (Contact, Motion, Night Light, Power Plug with Metering, and Temp/Humidity Display/Non-Display sensors, RGBW bulb), and 2 Gen 3 full featured outlets (a single and a dual)."
+			"description": "A collection of production-grade custom drivers for Third Reality Zigbee devices. Select and install only the drivers you need (Contact, Motion, Night Light, Power Plug with Metering, and Temp/Humidity Display/Non-Display sensors, RGBW bulb), and 2 Gen 3 full featured outlets (a single and a dual).\noverhaul health check on most drivers\nbetter identification of mains vs sleepy device health"
 		  }
 	]
 }
