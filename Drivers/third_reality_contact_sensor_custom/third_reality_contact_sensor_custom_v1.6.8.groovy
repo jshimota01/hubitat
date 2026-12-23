@@ -74,7 +74,7 @@ metadata {
         name: "Third Reality Contact Sensor (Custom)", 
         namespace: "jshimota", 
         author: "James Shimota", 
-        importUrl: "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_contact_sensor/third_reality_contact_sensor.groovy"
+        importUrl: "https://raw.githubusercontent.com/jshimota01/hubitat/main/Drivers/third_reality_contact_sensor/third_reality_contact_sensor_custom.groovy"
     ) {
         capability "Battery"
         capability "Configuration"
