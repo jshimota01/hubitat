@@ -31,7 +31,9 @@
  **/
 /**
  * Changelog:
-  * v1.6.8    12/21/26    jshimota    Applied sleepy-device passive health template; separated genuine battery reports from read responses; removed unsupported user control of reporting interval; hardened message validation.\n * v1.6.7    12/19/26    jshimota    Standardized event descriptions and state-change logging to prevent duplicate device labels; retained current-value deduplication and passive health reporting.
+ * v1.6.9    12/24/26    jshimota    Standardized lastBatteryReport logging with Third Reality Motion Sensor driver. 
+ * v1.6.8    12/21/26    jshimota    Applied sleepy-device passive health template; separated genuine battery reports from read responses; removed unsupported user control of reporting interval; hardened message validation.
+ * v1.6.7    12/19/26    jshimota    Standardized event descriptions and state-change logging to prevent duplicate device labels; retained current-value deduplication and passive health reporting.
  * v1.6.6    09/14/26    jshimota    Enforced lastActivity refresh in parse() on all incoming Zigbee messages (isStateChange: false).
  * v1.6.5    09/12/26    jshimota    Added contactInverted boolean attribute to explicitly report state inversion status for Rule Machine and Dashboard tiles.
  * v1.6.4    09/12/26    jshimota    Merged invertContact preference option from reversible test fork into core production driver and fixed resetDriver to invoke clearAllAttributes.
@@ -63,8 +65,8 @@
  **/
 // [KEEP-EXACT] See possible changelog.txt for past changelog history.
 
-static String version() { return '1.6.8' }
-def timeStamp() { return "2026/12/21 12:00 PM" }
+static String version() { return '1.6.9' }
+def timeStamp() { return "2026/12/24 11:30 AM" }
 
 import groovy.transform.Field
 import hubitat.zigbee.zcl.DataType
@@ -301,9 +303,7 @@ private Boolean parseBattery(String hexValue, Boolean isBatteryReport) {
     logDebug "parseBattery(): Computed battery percentage -> ${pct}%"
 
     if (isBatteryReport) {
-        String newTimestamp = getTimestamp()
-        sendEvent(name: "lastBatteryReport", value: newTimestamp, type: "digital")
-        logInfo "Actual battery attribute report received; lastBatteryReport updated to ${newTimestamp}."
+        updateAttribute("lastBatteryReport", getTimestamp(), null, "digital")
     }
     updateAttribute("battery", pct, "%", "physical")
     return true
