@@ -26,6 +26,14 @@
  * Uses local REST API endpoints to serve a standalone HTML/JS Single Page Application (SPA) dashboard and matrix editor.
  *
  * Changelog:
+ * v4.0.9 - 2026/12/26 - Separate Dashboard Reconciliation Controls:
+ *                         - Adds an explicit Sync Environment Now action to re-evaluate and apply the active mode matrix.
+ *                         - Adds Clear Pending Commands for queued commands that have not yet dispatched.
+ *                         - Keeps Refresh Fleet Status read-only and clarifies the distinction in dashboard feedback.
+ *                         - Shows reconciliation results separately from fleet refresh results.
+ * v4.0.8 - 2026/12/24 - Hubitat Device ID Visibility:
+ *                         - Displays each Echo's numeric Hubitat device ID beside its Amazon serial number in the fleet and matrix tables.
+ *                         - Preserves existing table layout, fleet status, and matrix interactions.
  * v4.0.7 - 2026/12/14 - Device Serial Identification & Console Version:
  *                         - Displays each Echo serial number beside its device name in the Fleet Live Status table and all matrix tables.
  *                         - Adds a persistent bottom-left UI version label to the console action bar.
@@ -488,7 +496,7 @@
     <div id="dynamic-action-bar" class="action-bar"></div>
 
     <script>
-        const CONSOLE_VERSION = "4.0.7";
+        const CONSOLE_VERSION = "4.0.9";
         const ACCESS_TOKEN = "__ACCESS_TOKEN__";
         const API_BASE = "__API_BASE__";
 
@@ -625,7 +633,7 @@
                 const finished = new Date().toLocaleTimeString();
                 if (statusBox) {
                     statusBox.className = 'fleet-refresh-status visible success';
-                    statusBox.innerHTML = `<strong>✓ FLEET REFRESH COMPLETE</strong><span>${finished} · ${result.found ?? result.requested ?? 0} units found · ${result.managed ?? 0} managed · ${result.succeeded ?? 0} refreshes successful · ${result.failed ?? 0} failed. This checks device status; it does not apply the environment matrix.</span>`;
+                    statusBox.innerHTML = `<strong>✓ FLEET REFRESH COMPLETE</strong><span>${finished} · ${result.found ?? result.requested ?? 0} units found · ${result.managed ?? 0} managed · ${result.succeeded ?? 0} refreshes successful · ${result.failed ?? 0} failed. Read-only device-state refresh; it does not evaluate or apply the environment matrix.</span>`;
                 }
                 await fetchLiveData();
             } catch (err) {
@@ -638,6 +646,74 @@
                     button.disabled = false;
                     button.textContent = originalLabel;
                 }
+            }
+        }
+
+        async function syncEnvironmentNow(button) {
+            const statusBox = document.getElementById('fleet-refresh-status');
+            const originalLabel = button ? button.textContent : '⚡ Sync Environment Now';
+            if (button) { button.disabled = true; button.textContent = '⏳ Syncing Environment…'; }
+            if (statusBox) {
+                statusBox.className = 'fleet-refresh-status visible';
+                statusBox.textContent = 'Re-evaluating the active mode matrix and queuing required device commands…';
+            }
+            try {
+                const result = await apiCall('/api/matrix/apply', 'POST', {});
+                if (!result || result.success !== true) {
+                    const message = result?.error || 'The reconciliation endpoint did not confirm success.';
+                    if (statusBox) {
+                        statusBox.className = 'fleet-refresh-status visible error';
+                        statusBox.innerHTML = `<strong>⚠ ENVIRONMENT SYNC FAILED</strong><span>${escapeHtml(message)}</span>`;
+                    }
+                    return;
+                }
+                if (statusBox) {
+                    statusBox.className = 'fleet-refresh-status visible success';
+                    statusBox.innerHTML = `<strong>✓ ENVIRONMENT RECONCILIATION STARTED</strong><span>${new Date().toLocaleTimeString()} · Active mode evaluated · ${Number(result.queuedCommands || 0)} command(s) queued. Device execution proceeds through the existing command queue.</span>`;
+                }
+                await fetchLiveData();
+            } catch (err) {
+                if (statusBox) {
+                    statusBox.className = 'fleet-refresh-status visible error';
+                    statusBox.innerHTML = `<strong>⚠ ENVIRONMENT SYNC FAILED</strong><span>${escapeHtml(err.message || String(err))}</span>`;
+                }
+            } finally {
+                if (button) { button.disabled = false; button.textContent = originalLabel; }
+            }
+        }
+
+        async function clearPendingCommands(button) {
+            const confirmed = confirm('Clear commands that are still waiting in the Environment Manager queue? A command already dispatched to a device cannot be cancelled.');
+            if (!confirmed) return;
+            const statusBox = document.getElementById('fleet-refresh-status');
+            const originalLabel = button ? button.textContent : '✖ Clear Pending';
+            if (button) { button.disabled = true; button.textContent = '⏳ Clearing…'; }
+            if (statusBox) {
+                statusBox.className = 'fleet-refresh-status visible';
+                statusBox.textContent = 'Clearing commands still waiting in the queue…';
+            }
+            try {
+                const result = await apiCall('/api/queue/clear', 'POST', {});
+                if (!result || result.success !== true) {
+                    const message = result?.error || 'The queue-clear endpoint did not confirm success.';
+                    if (statusBox) {
+                        statusBox.className = 'fleet-refresh-status visible error';
+                        statusBox.innerHTML = `<strong>⚠ QUEUE CLEAR FAILED</strong><span>${escapeHtml(message)}</span>`;
+                    }
+                    return;
+                }
+                if (statusBox) {
+                    statusBox.className = 'fleet-refresh-status visible success';
+                    statusBox.innerHTML = `<strong>✓ PENDING QUEUE CLEARED</strong><span>${Number(result.clearedCommands || 0)} pending command(s) removed. Any command already dispatched was not cancelled.</span>`;
+                }
+                await fetchLiveData();
+            } catch (err) {
+                if (statusBox) {
+                    statusBox.className = 'fleet-refresh-status visible error';
+                    statusBox.innerHTML = `<strong>⚠ QUEUE CLEAR FAILED</strong><span>${escapeHtml(err.message || String(err))}</span>`;
+                }
+            } finally {
+                if (button) { button.disabled = false; button.textContent = originalLabel; }
             }
         }
 
@@ -681,8 +757,12 @@
         function renderDeviceName(dev) {
             const label = escapeHtml(dev.label || 'Unknown Device');
             const serial = escapeHtml(dev.serialNumber || dev.id || '');
-            return serial
-                ? `${label} <span class="device-serial">(${serial})</span>`
+            const hubitatId = dev.hubitatId !== null && dev.hubitatId !== undefined
+                ? escapeHtml(dev.hubitatId)
+                : '';
+            const identifiers = [serial, hubitatId ? `Hub ID: ${hubitatId}` : ''].filter(Boolean).join(' · ');
+            return identifiers
+                ? `${label} <span class="device-serial">(${identifiers})</span>`
                 : label;
         }
 
@@ -890,6 +970,8 @@
                 container.innerHTML = `
                     ${versionLabel}
                     <button class="btn btn-secondary" onclick="refreshFleetStatus(this)">🔄 Refresh Fleet Status</button>
+                    <button class="btn btn-success" onclick="syncEnvironmentNow(this)">⚡ Sync Environment Now</button>
+                    <button class="btn btn-secondary" onclick="clearPendingCommands(this)">✖ Clear Pending</button>
                 `;
             } else {
                 const title = TAB_TITLES[tabId] || 'Section';

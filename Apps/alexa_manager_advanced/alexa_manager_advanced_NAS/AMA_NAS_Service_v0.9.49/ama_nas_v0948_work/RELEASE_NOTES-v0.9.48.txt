@@ -1,0 +1,20 @@
+AMA NAS Service v0.9.48
+Release date: 2026-12-24
+
+Purpose
+This is a diagnostic development release for the voice-activity pipeline.
+
+Changes
+- Amazon push command names are now logged at INFO level.
+- PUSH_ACTIVITY receipt and queueing are logged at INFO level.
+- Push-triggered voice-history processing reports the number of fetched records, resolved records, newly stored interactions, and response updates.
+- Failed delivery of normal heard/responded events to the registered Hubitat Parent is logged as a warning.
+- Routine diagnostics do not log transcript contents, Amazon entry IDs, or device serial numbers.
+
+Behavior preserved
+- Event-driven processing only; no periodic voice-history polling.
+- Existing Parent Normal and Verbose preference behavior is unchanged.
+- Existing arbitration filtering, utterance deduplication, persistent history, and Alexa command handling are unchanged.
+
+Deployment
+Preserve the existing .env and data/ directory. Replace the application source with this package, then rebuild and start the Docker Compose service.

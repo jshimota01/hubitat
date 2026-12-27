@@ -1,0 +1,8 @@
+AMA NAS Service v0.9.46 — 2026-12-24
+
+- Enables alexa-remote2's existing autoQueryActivityOnTrigger setting.
+- Logs raw PUSH_ACTIVITY notifications and unknown push command/message diagnostics.
+- Logs resolved Echo voice-history activity through ws-device-activity.
+- No Hubitat forwarding or command-pipeline changes. No independent polling loop added.
+
+Deploy using the existing Docker Compose procedure. Preserve the live .env and data/ directory.

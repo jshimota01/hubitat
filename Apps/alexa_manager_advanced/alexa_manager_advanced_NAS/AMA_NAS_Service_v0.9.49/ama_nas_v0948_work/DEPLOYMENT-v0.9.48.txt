@@ -1,0 +1,24 @@
+AMA NAS Service v0.9.48 deployment
+
+1. Back up the current source directory and retain the existing .env and data/ directory.
+2. Extract this package over the AMA NAS source directory, preserving .env and data/.
+3. Rebuild and restart:
+   sudo docker compose down
+   sudo docker compose build --no-cache
+   sudo docker compose up -d
+4. Verify:
+   curl -fsS http://192.168.1.23:4100/api/health
+
+Expected version: 0.9.48
+
+After startup, issue one spoken Alexa command while following the container logs:
+   sudo docker compose logs -f --since 1m
+
+Look for:
+- Amazon push command received
+- Amazon PUSH_ACTIVITY received
+- Amazon voice activity push queued
+- Amazon push-triggered voice history processed
+- Voice activity ... was not delivered to Hubitat (only if callback delivery fails)
+
+This release is diagnostic. It does not change Alexa command routing or add polling.

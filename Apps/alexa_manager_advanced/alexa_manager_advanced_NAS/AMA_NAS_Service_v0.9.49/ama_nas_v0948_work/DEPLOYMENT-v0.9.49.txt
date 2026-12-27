@@ -1,0 +1,22 @@
+AMA NAS Service v0.9.49 deployment
+
+1. Back up the current application directory and preserve the existing .env file and data/ directory.
+2. Extract this package over the application source, replacing the existing application files.
+3. Rebuild and restart the Docker Compose service:
+
+   docker compose down
+   docker compose build --no-cache
+   docker compose up -d
+
+4. Confirm startup and Amazon push connection:
+
+   docker compose logs --tail=150
+
+5. Issue a spoken command to an Echo and inspect:
+
+   docker compose logs -f --since 2m | grep --line-buffered -Ei 'ws-device-activity|resolved voice activity|voice activity|heard|responded'
+
+Expected processing log when a qualifying CUSTOMER_TRANSCRIPT record is received:
+   Amazon resolved voice activity processed
+
+The existing raw PUSH_ACTIVITY-triggered history refresh remains enabled as a fallback. Do not delete or replace the data/ directory.

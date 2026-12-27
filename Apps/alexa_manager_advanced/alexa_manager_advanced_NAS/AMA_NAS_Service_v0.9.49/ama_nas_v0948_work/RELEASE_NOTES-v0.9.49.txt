@@ -1,0 +1,20 @@
+AMA NAS Service v0.9.49
+Release date: 2026-12-25
+
+Purpose
+Fix the resolved Amazon voice-activity event path so activity records already resolved by alexa-remote2 reach the existing voice-activity processor.
+
+Changes
+- The ws-device-activity listener now passes activity.data to the existing voice-history processor.
+- Resolved records use the existing Parent registration preferences, persistent history store, utterance-ID deduplication, and heard/responded forwarding.
+- Logs whether the library's resolved activity event contains a history record and reports successful inserts or response updates.
+- Retains the existing raw PUSH_ACTIVITY-triggered history refresh path as a fallback.
+
+Behavior preserved
+- No periodic voice-history polling.
+- No new store or parallel normalization pipeline.
+- Existing arbitration filtering and Parent Normal/Verbose preferences remain in effect.
+- Alexa command handling and device command pipelines are unchanged.
+
+Deployment
+Preserve the existing .env and data/ directory. Replace the application source with this package, then rebuild and start the Docker Compose service.

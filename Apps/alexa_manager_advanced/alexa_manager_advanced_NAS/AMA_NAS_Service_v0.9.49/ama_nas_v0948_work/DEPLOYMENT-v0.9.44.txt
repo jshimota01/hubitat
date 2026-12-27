@@ -1,0 +1,10 @@
+AMA NAS Service v0.9.44 deployment
+
+1. Back up the existing service folder.
+2. Extract the release source over the application source.
+3. Preserve the live .env file, data/ directory, and node_modules/ directory.
+4. Rebuild/restart with the existing Docker Compose workflow.
+5. Confirm /health reports version 0.9.44.
+6. With Amazon authenticated, call POST /v1/amazon/voice-history/refresh using the existing AMA API key.
+
+The voice-history route is manual and read-only. It does not run automatically and does not modify Hubitat or Alexa command execution.

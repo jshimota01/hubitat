@@ -1,0 +1,17 @@
+AMA NAS Service v0.9.44
+
+Adds an authenticated, manual, read-only Amazon voice-history retrieval endpoint:
+POST /v1/amazon/voice-history/refresh
+
+The endpoint uses the existing Amazon-authenticated alexa-remote2 client and requests VOICE_HISTORY with filtering disabled. It returns the records and retrieval duration directly for inspection.
+
+This is intentionally a retrieval-only diagnostic phase:
+- No scheduled polling.
+- No persistent history store.
+- No deduplication or command filtering.
+- No Hubitat forwarding or logging of transcript contents.
+- No changes to Amazon Smart Home directives or the command pipeline.
+
+The endpoint is protected by the existing AMA API key. Use the normal API-key header configured for the service.
+
+Deployment: preserve the live .env file, data/ directory, and node_modules/. Replace application source/package files only, then rebuild/restart using the existing Docker Compose procedure.
