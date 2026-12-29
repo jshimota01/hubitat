@@ -26,6 +26,10 @@
  * Uses local REST API endpoints to serve a standalone HTML/JS Single Page Application (SPA) dashboard and matrix editor.
  *
  * Changelog:
+ * v4.0.10 - 2026/12/28 - Hubitat UI Identity:
+ *                         - Header identifies this as "Echos Speak Environment Manager (HUBITAT)".
+ *                         - Footer identifies this as "Echos Speak Environment Manager HE UI".
+ *                         - No parent app or control behavior changes.
  * v4.0.9 - 2026/12/26 - Separate Dashboard Reconciliation Controls:
  *                         - Adds an explicit Sync Environment Now action to re-evaluate and apply the active mode matrix.
  *                         - Adds Clear Pending Commands for queued commands that have not yet dispatched.
@@ -417,7 +421,7 @@
 <body>
 
     <div class="header-bar">
-        <h1 class="header-title">Echos Speak Environment Manager</h1>
+        <h1 class="header-title">Echos Speak Environment Manager (HUBITAT)</h1>
         <div>
             <span class="mode-badge-label">Active Mode:</span>
             <span id="active-mode" class="mode-badge">Loading...</span>
@@ -496,7 +500,7 @@
     <div id="dynamic-action-bar" class="action-bar"></div>
 
     <script>
-        const CONSOLE_VERSION = "4.0.9";
+        const CONSOLE_VERSION = "4.0.10";
         const ACCESS_TOKEN = "__ACCESS_TOKEN__";
         const API_BASE = "__API_BASE__";
 
@@ -965,7 +969,7 @@
 
         function renderActionBar(tabId) {
             const container = document.getElementById('dynamic-action-bar');
-            const versionLabel = `<span class="console-version">Echos Speak Environment Manager UI v${CONSOLE_VERSION}</span>`;
+            const versionLabel = `<span class="console-version">Echos Speak Environment Manager HE UI</span>`;
             if (tabId === 'dashboard') {
                 container.innerHTML = `
                     ${versionLabel}

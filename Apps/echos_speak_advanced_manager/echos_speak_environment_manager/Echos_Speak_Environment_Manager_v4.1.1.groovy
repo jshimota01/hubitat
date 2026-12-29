@@ -95,7 +95,7 @@
  *                [KEEP] Prior change history is found in changelog_parent.txt (v0.0.0 - v3.7.9)
  **/
 
-static String version() { return '4.1.0' }
+static String version() { return '4.1.1' }
 def timeStamp() { return "2026/12/23 11:00 AM" }
 
 definition(
